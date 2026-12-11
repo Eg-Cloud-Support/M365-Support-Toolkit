@@ -1,38 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en" dir="ltr"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>M365 Support Toolkit</title>
 <meta name="description" content="Free, read-only PowerShell scripts to check and troubleshoot Microsoft 365. Designed by Khaled Wefky.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='kw0' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23E60000'/%3E%3Cstop offset='1' stop-color='%23FF7A59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url%28%23kw0%29'/%3E%3Cpath d='M15 21l12 11-12 11' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='30' y='39' width='17' height='5.5' rx='2.75' fill='%23fff'/%3E%3Ccircle cx='47' cy='19' r='9.5' fill='%23fff'/%3E%3Cpath d='M42.6 19.3l3.2 3.1 5.6-6' fill='none' stroke='%2316A34A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='kw0' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23E60000'/%3E%3Cstop offset='1' stop-color='%23FF7A59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url%28%23kw0%29'/%3E%3Cpath d='M15 21l12 11-12 11' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='30' y='39' width='17' height='5.5' rx='2.75' fill='%23fff'/%3E%3Ccircle cx='47' cy='19' r='9.5' fill='%23fff'/%3E%3Cpath d='M42.6 19.3l3.2 3.1 5.6-6' fill='none' stroke='%2316A34A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<meta name="theme-color" content="#E60000">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='kw0' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23E60000'/%3E%3Cstop offset='1' stop-color='%23FF7A59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url%28%23kw0%29'/%3E%3Cpath d='M15 21l12 11-12 11' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='30' y='39' width='17' height='5.5' rx='2.75' fill='%23fff'/%3E%3Ccircle cx='47' cy='19' r='9.5' fill='%23fff'/%3E%3Cpath d='M42.6 19.3l3.2 3.1 5.6-6' fill='none' stroke='%2316A34A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='kw0' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23E60000'/%3E%3Cstop offset='1' stop-color='%23FF7A59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url%28%23kw0%29'/%3E%3Cpath d='M15 21l12 11-12 11' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='30' y='39' width='17' height='5.5' rx='2.75' fill='%23fff'/%3E%3Ccircle cx='47' cy='19' r='9.5' fill='%23fff'/%3E%3Cpath d='M42.6 19.3l3.2 3.1 5.6-6' fill='none' stroke='%2316A34A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><meta name="theme-color" content="#E60000">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f7f8fb; --surface:#fff; --surface2:#f1f3f7; --text:#0f172a; --muted:#5b6478; --border:#e4e8ef;
-  --brand:#e60000; --brand2:#ff7a59; --ink:#111827; --ok:#16a34a;
-  --shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.05);
-  --font-en:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
-  --font-ar:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
-}
-[data-theme="dark"]{
-  --bg:#0b0f19; --surface:#121826; --surface2:#1a2233; --text:#e6e9f2; --muted:#9aa4ba; --border:#243049; --ink:#e6e9f2;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
+:root{--bg:#f7f8fb;--surface:#fff;--surface2:#f1f3f7;--text:#0f172a;--muted:#5b6478;--border:#e4e8ef;--brand:#e60000;--brand2:#ff7a59;--ink:#111827;--ok:#16a34a;
+--shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.05);
+--font-en:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--font-ar:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+[data-theme="dark"]{--bg:#0b0f19;--surface:#121826;--surface2:#1a2233;--text:#e6e9f2;--muted:#9aa4ba;--border:#243049;--ink:#e6e9f2;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--font-en);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
 html[lang="ar"] body{font-family:var(--font-ar);line-height:1.85}
 bdi{unicode-bidi:isolate}
 code{direction:ltr;unicode-bidi:isolate;font-family:Consolas,"Cascadia Code",monospace;font-size:.86em;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:6px;white-space:nowrap}
-a{color:inherit}
-.container{max-width:1120px;margin:0 auto;padding:0 22px}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-
+a{color:inherit}.container{max-width:1120px;margin:0 auto;padding:0 22px}:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--border)}
 .nav .container{display:flex;align-items:center;justify-content:space-between;height:64px;gap:10px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:16.5px;white-space:nowrap}
@@ -43,11 +26,8 @@ a{color:inherit}
 .pill-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);height:38px;padding:0 14px;border-radius:10px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;font-family:var(--font-ar)}
 html[lang="ar"] .pill-btn{font-family:var(--font-en)}
 .icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);width:38px;height:38px;border-radius:10px;cursor:pointer;display:grid;place-items:center}
-
 .hero{position:relative;overflow:hidden;padding:72px 0 40px;text-align:center}
-.hero:before{content:"";position:absolute;inset:-30% -10% auto -10%;height:520px;pointer-events:none;background:
- radial-gradient(38% 50% at 30% 40%,rgba(230,0,0,.12),transparent 70%),
- radial-gradient(34% 46% at 72% 32%,rgba(255,122,89,.14),transparent 70%)}
+.hero:before{content:"";position:absolute;inset:-30% -10% auto -10%;height:520px;pointer-events:none;background:radial-gradient(38% 50% at 30% 40%,rgba(230,0,0,.12),transparent 70%),radial-gradient(34% 46% at 72% 32%,rgba(255,122,89,.14),transparent 70%)}
 .hero .container{position:relative;max-width:860px}
 .badge-top{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,transparent);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);padding:6px 14px;border-radius:999px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(22,163,74,.16)}
@@ -59,24 +39,17 @@ html[lang="ar"] h1{letter-spacing:0;line-height:1.35}
 .search input{width:100%;padding:16px 18px;padding-inline-start:50px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:16px;box-shadow:var(--shadow)}
 .search svg{position:absolute;inset-inline-start:18px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .trust{display:flex;justify-content:center;gap:10px 22px;flex-wrap:wrap;margin-top:18px;font-size:13.5px;color:var(--muted)}
-.trust span{display:inline-flex;align-items:center;gap:6px}
-.trust i{font-style:normal;color:var(--ok);font-weight:800}
-
+.trust span{display:inline-flex;align-items:center;gap:6px}.trust i{font-style:normal;color:var(--ok);font-weight:800}
 section{padding:44px 0}
 .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand)}
 html[lang="ar"] .eyebrow{letter-spacing:0;font-size:14px}
-h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.6px;margin:4px 0 8px}
-html[lang="ar"] h2{letter-spacing:0}
-.sub{color:var(--muted);margin:0;max-width:680px}
-.head{margin-bottom:22px}
-
+h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.6px;margin:4px 0 8px}html[lang="ar"] h2{letter-spacing:0}
+.sub{color:var(--muted);margin:0;max-width:680px}.head{margin-bottom:22px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .chip{border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:7px 15px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 .chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pinned{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--brand);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14.5px}
-.pinned.show{display:flex}
-.link-btn{border:none;background:none;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;padding:4px 2px}
-
+.pinned.show{display:flex}.link-btn{border:none;background:none;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;padding:4px 2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s;scroll-margin-top:90px}
 .card:hover{border-color:color-mix(in srgb,var(--brand) 30%,var(--border))}
@@ -90,10 +63,10 @@ html[lang="ar"] .card h3{text-align:right}
 .tag.ro{color:var(--ok);background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.25)}
 .tag.xl{color:#107c41;background:rgba(16,124,65,.08);border-color:rgba(16,124,65,.25)}
 .tag.wd{color:#185abd;background:rgba(24,90,189,.08);border-color:rgba(24,90,189,.25)}
-[data-theme="dark"] .tag.xl{color:#4ade80}[data-theme="dark"] .tag.wd{color:#7aa7ff}
+.tag.mu{color:#7c3aed;background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.25)}
+[data-theme="dark"] .tag.xl{color:#4ade80}[data-theme="dark"] .tag.wd{color:#7aa7ff}[data-theme="dark"] .tag.mu{color:#c4b5fd}
 .card p.desc{margin:0;color:var(--muted);font-size:14.5px}
-.role{font-size:13px;color:var(--muted)}
-.role b{color:var(--text);font-weight:600}
+.role{font-size:13px;color:var(--muted)}.role b{color:var(--text);font-weight:600}
 details.checks{border-top:1px dashed var(--border);padding-top:8px}
 details.checks summary{cursor:pointer;font-size:13.5px;font-weight:600;list-style:none;display:flex;align-items:center}
 details.checks summary::-webkit-details-marker{display:none}
@@ -103,156 +76,111 @@ details.checks ul{margin:8px 0 0;padding-inline-start:20px;font-size:13.5px;colo
 .actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:11px;font:inherit;font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap}
 .btn:hover{background:var(--surface2)}
-.btn.primary{flex:1;background:var(--brand);border-color:var(--brand);color:#fff}
-.btn.primary:hover{filter:brightness(.95);background:var(--brand)}
-.btn.sq{width:42px;padding:0}
-.empty{text-align:center;color:var(--muted);padding:34px;display:none}
-
+.btn.primary{flex:1;background:var(--brand);border-color:var(--brand);color:#fff}.btn.primary:hover{filter:brightness(.95);background:var(--brand)}
+.btn.sq{width:42px;padding:0}.empty{text-align:center;color:var(--muted);padding:34px;display:none}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .step{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
 .step .n{width:32px;height:32px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;font-weight:800;color:var(--brand);margin-bottom:10px}
-.step h3{margin:0 0 6px;font-size:16px}
-.step p{margin:0;font-size:14px;color:var(--muted)}
-
+.step h3{margin:0 0 6px;font-size:16px}.step p{margin:0;font-size:14px;color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.opt{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.opt b.k{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;margin-bottom:8px}
+.opt h3{margin:0 0 4px;font-size:15px}.opt p{margin:0;font-size:13.5px;color:var(--muted)}
+.callout{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--ok);border-radius:12px;padding:12px 16px;font-size:14.5px;color:var(--muted)}
 .faq{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:6px 20px}
-.faq details{border-top:1px solid var(--border);padding:14px 0}
-.faq details:first-child{border-top:none}
+.faq details{border-top:1px solid var(--border);padding:14px 0}.faq details:first-child{border-top:none}
 .faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary:after{content:"+";margin-inline-start:auto;padding-inline-start:12px;color:var(--muted);font-size:20px;line-height:1}
-.faq details[open] summary:after{content:"–"}
-.faq p{margin:8px 0 0;color:var(--muted);font-size:14.5px}
-
+.faq details[open] summary:after{content:"–"}.faq p{margin:8px 0 0;color:var(--muted);font-size:14.5px}
 footer{border-top:1px solid var(--border);padding:28px 0;margin-top:20px}
 footer .container{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.signature{display:flex;align-items:center;gap:12px}
-.signature svg{width:40px;height:40px}
-.signature small{display:block;color:var(--muted);font-size:12px}
-.signature b{font-size:16px;direction:ltr;unicode-bidi:isolate}
+.signature{display:flex;align-items:center;gap:12px}.signature svg{width:40px;height:40px}
+.signature small{display:block;color:var(--muted);font-size:12px}.signature b{font-size:16px;direction:ltr;unicode-bidi:isolate}
 .copy{color:var(--muted);font-size:13px}
-
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:99;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
+@media (max-width:980px){.opts{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.steps{grid-template-columns:1fr 1fr}}
-@media (max-width:640px){.nav-right a{display:none}.steps{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.hero{padding:48px 0 26px}section{padding:34px 0}.logo span{font-size:15px}}
+@media (max-width:640px){.nav-right a{display:none}.steps,.opts{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.hero{padding:48px 0 26px}section{padding:34px 0}.logo span{font-size:15px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-</style>
-</head>
-<body>
+</style></head><body>
+<nav class="nav"><div class="container">
+<a class="logo" href="#top" aria-label="M365 Support Toolkit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E60000"/><stop offset="1" stop-color="#FF7A59"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#kw1)"/><path d="M15 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="39" width="17" height="5.5" rx="2.75" fill="#fff"/><circle cx="47" cy="19" r="9.5" fill="#fff"/><path d="M42.6 19.3l3.2 3.1 5.6-6" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>M365 Support Toolkit</span></a>
+<div class="nav-right">
+<a href="#scripts" data-i18n="nav_scripts"></a><a href="#many" data-i18n="nav_many"></a><a href="#how" data-i18n="nav_how"></a><a href="#faq" data-i18n="nav_faq"></a>
+<button class="pill-btn" id="langBtn" type="button"></button>
+<button class="icon-btn" id="themeBtn" type="button" aria-label="Light / dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</div></div></nav>
 
-<nav class="nav">
-  <div class="container">
-    <a class="logo" href="#top" aria-label="M365 Support Toolkit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E60000"/><stop offset="1" stop-color="#FF7A59"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#kw1)"/><path d="M15 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="39" width="17" height="5.5" rx="2.75" fill="#fff"/><circle cx="47" cy="19" r="9.5" fill="#fff"/><path d="M42.6 19.3l3.2 3.1 5.6-6" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>M365 Support Toolkit</span></a>
-    <div class="nav-right">
-      <a href="#scripts" data-i18n="nav_scripts"></a>
-      <a href="#how" data-i18n="nav_how"></a>
-      <a href="#faq" data-i18n="nav_faq"></a>
-      <button class="pill-btn" id="langBtn" type="button"></button>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="Light / dark">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
-    </div>
-  </div>
-</nav>
+<header class="hero" id="top"><div class="container">
+<span class="badge-top"><span class="dot"></span><span data-i18n="pill"></span></span>
+<h1 data-i18n="h1"></h1><p class="lead" data-i18n="lead"></p>
+<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" dir="auto" autocomplete="off"></label>
+<div class="trust"><span><i>&#10003;</i><span data-i18n="trust1"></span></span><span><i>&#10003;</i><span data-i18n="trust2"></span></span><span><i>&#10003;</i><span data-i18n="trust3"></span></span></div>
+</div></header>
 
-<header class="hero" id="top">
-  <div class="container">
-    <span class="badge-top"><span class="dot"></span><span data-i18n="pill"></span></span>
-    <h1 data-i18n="h1"></h1>
-    <p class="lead" data-i18n="lead"></p>
-    <label class="search">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" dir="auto" autocomplete="off">
-    </label>
-    <div class="trust">
-      <span><i>&#10003;</i><span data-i18n="trust1"></span></span>
-      <span><i>&#10003;</i><span data-i18n="trust2"></span></span>
-      <span><i>&#10003;</i><span data-i18n="trust3"></span></span>
-    </div>
-  </div>
-</header>
+<section id="scripts"><div class="container">
+<div class="head"><div class="eyebrow" data-i18n="sc_eyebrow"></div><h2 data-i18n="sc_title"></h2><p class="sub" data-i18n="sc_sub"></p></div>
+<div class="chips" id="chips"></div>
+<div class="pinned" id="pinned" role="status"><span><span data-i18n="showing"></span> <b id="pinnedName"></b></span><button type="button" class="link-btn" id="showAll" data-i18n="showall"></button></div>
+<div class="grid" id="grid"></div><div class="empty" id="empty" data-i18n="empty"></div>
+</div></section>
 
-<section id="scripts">
-  <div class="container">
-    <div class="head">
-      <div class="eyebrow" data-i18n="sc_eyebrow"></div>
-      <h2 data-i18n="sc_title"></h2>
-      <p class="sub" data-i18n="sc_sub"></p>
-    </div>
-    <div class="chips" id="chips"></div>
-    <div class="pinned" id="pinned" role="status">
-      <span><span data-i18n="showing"></span> <b id="pinnedName"></b></span>
-      <button type="button" class="link-btn" id="showAll" data-i18n="showall"></button>
-    </div>
-    <div class="grid" id="grid"></div>
-    <div class="empty" id="empty" data-i18n="empty"></div>
-  </div>
-</section>
+<section id="many" style="padding-top:10px"><div class="container">
+<div class="head"><div class="eyebrow" data-i18n="mu_eyebrow"></div><h2 data-i18n="mu_title"></h2><p class="sub" data-i18n="mu_sub"></p></div>
+<div class="opts">
+<div class="opt"><b class="k">1</b><h3 data-i18n="o1t"></h3><p data-i18n="o1d"></p></div>
+<div class="opt"><b class="k">2</b><h3 data-i18n="o2t"></h3><p data-i18n="o2d"></p></div>
+<div class="opt"><b class="k">3</b><h3 data-i18n="o3t"></h3><p data-i18n="o3d"></p></div>
+<div class="opt"><b class="k">4</b><h3 data-i18n="o4t"></h3><p data-i18n="o4d"></p></div>
+<div class="opt"><b class="k">5</b><h3 data-i18n="o5t"></h3><p data-i18n="o5d"></p></div>
+</div>
+<div class="callout" data-i18n="mu_note"></div>
+</div></section>
 
-<section id="how">
-  <div class="container">
-    <div class="head">
-      <div class="eyebrow" data-i18n="how_eyebrow"></div>
-      <h2 data-i18n="how_title"></h2>
-      <p class="sub" data-i18n="how_sub"></p>
-    </div>
-    <div class="steps">
-      <div class="step"><div class="n">1</div><h3 data-i18n="s1t"></h3><p data-i18n="s1d"></p></div>
-      <div class="step"><div class="n">2</div><h3 data-i18n="s2t"></h3><p data-i18n="s2d"></p></div>
-      <div class="step"><div class="n">3</div><h3 data-i18n="s3t"></h3><p data-i18n="s3d"></p></div>
-      <div class="step"><div class="n">4</div><h3 data-i18n="s4t"></h3><p data-i18n="s4d"></p></div>
-    </div>
-  </div>
-</section>
+<section id="how"><div class="container">
+<div class="head"><div class="eyebrow" data-i18n="how_eyebrow"></div><h2 data-i18n="how_title"></h2><p class="sub" data-i18n="how_sub"></p></div>
+<div class="steps">
+<div class="step"><div class="n">1</div><h3 data-i18n="s1t"></h3><p data-i18n="s1d"></p></div>
+<div class="step"><div class="n">2</div><h3 data-i18n="s2t"></h3><p data-i18n="s2d"></p></div>
+<div class="step"><div class="n">3</div><h3 data-i18n="s3t"></h3><p data-i18n="s3d"></p></div>
+<div class="step"><div class="n">4</div><h3 data-i18n="s4t"></h3><p data-i18n="s4d"></p></div>
+</div></div></section>
 
-<section id="faq">
-  <div class="container">
-    <div class="head">
-      <div class="eyebrow" data-i18n="faq_eyebrow"></div>
-      <h2 data-i18n="faq_title"></h2>
-    </div>
-    <div class="faq">
-      <details><summary><span data-i18n="q0"></span></summary><p data-i18n="a0"></p></details>
-      <details><summary><span data-i18n="q1"></span></summary><p data-i18n="a1"></p></details>
-      <details><summary><span data-i18n="q2"></span></summary><p data-i18n="a2"></p></details>
-      <details><summary><span data-i18n="q3"></span></summary><p data-i18n="a3"></p></details>
-      <details><summary><span data-i18n="q4"></span></summary><p data-i18n="a4"></p></details>
-      <details><summary><span data-i18n="q5"></span></summary><p data-i18n="a5"></p></details>
-      <details><summary><span data-i18n="q6"></span></summary><p data-i18n="a6"></p></details>
-      <details><summary><span data-i18n="q7"></span></summary><p data-i18n="a7"></p></details>
-    </div>
-  </div>
-</section>
+<section id="faq"><div class="container">
+<div class="head"><div class="eyebrow" data-i18n="faq_eyebrow"></div><h2 data-i18n="faq_title"></h2></div>
+<div class="faq"><details><summary><span data-i18n="q0"></span></summary><p data-i18n="a0"></p></details><details><summary><span data-i18n="q8"></span></summary><p data-i18n="a8"></p></details><details><summary><span data-i18n="q9"></span></summary><p data-i18n="a9"></p></details><details><summary><span data-i18n="q1"></span></summary><p data-i18n="a1"></p></details><details><summary><span data-i18n="q2"></span></summary><p data-i18n="a2"></p></details><details><summary><span data-i18n="q3"></span></summary><p data-i18n="a3"></p></details><details><summary><span data-i18n="q4"></span></summary><p data-i18n="a4"></p></details><details><summary><span data-i18n="q5"></span></summary><p data-i18n="a5"></p></details><details><summary><span data-i18n="q6"></span></summary><p data-i18n="a6"></p></details><details><summary><span data-i18n="q7"></span></summary><p data-i18n="a7"></p></details></div>
+</div></section>
 
-<footer>
-  <div class="container">
-    <div class="signature">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kw2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E60000"/><stop offset="1" stop-color="#FF7A59"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#kw2)"/><path d="M15 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="39" width="17" height="5.5" rx="2.75" fill="#fff"/><circle cx="47" cy="19" r="9.5" fill="#fff"/><path d="M42.6 19.3l3.2 3.1 5.6-6" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div><small>Designed by</small><b>Khaled Wefky</b></div>
-    </div>
-    <div class="copy">&copy; <span id="yr"></span> M365 Support Toolkit &middot; <a id="repoLink" href="#" target="_blank" rel="noopener">GitHub</a></div>
-  </div>
-</footer>
-
+<footer><div class="container">
+<div class="signature"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kw2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E60000"/><stop offset="1" stop-color="#FF7A59"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#kw2)"/><path d="M15 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="39" width="17" height="5.5" rx="2.75" fill="#fff"/><circle cx="47" cy="19" r="9.5" fill="#fff"/><path d="M42.6 19.3l3.2 3.1 5.6-6" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><small>Designed by</small><b>Khaled Wefky</b></div></div>
+<div class="copy">&copy; <span id="yr"></span> M365 Support Toolkit &middot; <a id="repoLink" href="#" target="_blank" rel="noopener">GitHub</a></div>
+</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
 <script>
 /* =========================================================
    EDIT ONLY THIS PART
    To add a script: upload the .ps1 to the repo, then copy one
    block in SCRIPTS and change the values (English + Arabic).
+   multi:true = the script can check many users at once.
    ========================================================= */
 const GITHUB_USER = "Eg-Cloud-Support";
 const REPO_NAME   = "M365-Support-Toolkit";
 
 const SCRIPTS = [
-  { file:"Get-UserInfo.ps1", icon:"👤", cat:"Users", report:"Word",
+  { file:"Get-UserInfo.ps1", icon:"👤", cat:"Users", report:"Word", multi:true,
     role:{ en:"Global Reader + Exchange Administrator", ar:"Global Reader + Exchange Administrator" },
-    en:"Everything about one user in one report: profile, licenses (manual or automatic) and their change history, mailbox and archive storage (used, free, and total), OneDrive, MFA, groups, Teams, devices, and recent sign-ins.",
-    ar:"كل حاجة عن اليوزر في تقرير واحد: البيانات الأساسية، واللايسنسز (manual ولا automatic) وتاريخ تغييرها، ومساحة الـ mailbox والـ archive (المستخدم والفاضي والإجمالي)، والـ OneDrive، والـ MFA، والجروبات، والـ Teams، والأجهزة، وآخر Sign-ins.",
-    checks:{ en:["Mailbox: used, free, and total size","Archive (extra storage) and auto-expanding archive","OneDrive: used, free, and total","Each license: assigned manually or automatically through a group","License change history: what changed, when, and who changed it","License errors and apps turned off","MFA methods, admin roles, and recent sign-ins","Forwarding, risky inbox rules, and delegates"],
-             ar:["الـ Mailbox: المستخدم والفاضي والإجمالي","الـ Archive (مساحة إضافية) والـ auto-expanding archive","الـ OneDrive: المستخدم والفاضي والإجمالي","كل لايسنس: اتضاف manual ولا automatic عن طريق group","تاريخ تغيير اللايسنس: إيه اللي اتغيّر، وإمتى، ومين غيّره","أخطاء اللايسنس والـ apps المقفولة","طرق الـ MFA والـ Admin roles وآخر Sign-ins","الـ Forwarding والـ inbox rules الخطيرة والـ delegates"] } },
+    en:"Everything about one user, or many users at once: profile, licenses (manual or automatic) and their change history, mailbox and archive storage (used, free, and total), OneDrive, MFA, groups, Teams, devices, and recent sign-ins.",
+    ar:"كل حاجة عن يوزر واحد، أو عن يوزرز كتير مرة واحدة: البيانات الأساسية، واللايسنسز (manual ولا automatic) وتاريخ تغييرها، ومساحة الـ mailbox والـ archive (المستخدم والفاضي والإجمالي)، والـ OneDrive، والـ MFA، والجروبات، والـ Teams، والأجهزة، وآخر Sign-ins.",
+    checks:{ en:["One user, several users, a file, a group, or all users","Mailbox: used, free, and total size","Archive (extra storage) and auto-expanding archive","OneDrive: used, free, and total","Each license: assigned manually or automatically through a group","License change history: what changed, when, and who changed it","MFA methods, admin roles, and recent sign-ins","Forwarding, risky inbox rules, and delegates"],
+             ar:["يوزر واحد، أو كذا يوزر، أو من ملف، أو group، أو كل اليوزرز","الـ Mailbox: المستخدم والفاضي والإجمالي","الـ Archive (مساحة إضافية) والـ auto-expanding archive","الـ OneDrive: المستخدم والفاضي والإجمالي","كل لايسنس: اتضاف manual ولا automatic عن طريق group","تاريخ تغيير اللايسنس: إيه اللي اتغيّر، وإمتى، ومين غيّره","طرق الـ MFA والـ Admin roles وآخر Sign-ins","الـ Forwarding والـ inbox rules الخطيرة والـ delegates"] } },
+  { file:"Check-MailboxIssues.ps1", icon:"📬", cat:"Exchange", report:"Word", multi:true,
+    role:{ en:"Exchange Administrator", ar:"Exchange Administrator" },
+    en:"Finds why emails go missing, in one mailbox or many: forwarding, hidden inbox rules, a full mailbox, blocked senders, and delegates.",
+    ar:"بيعرف الميلات بتضيع ليه، في mailbox واحد أو كذا mailbox: Forwarding، أو inbox rules مستخبية، أو mailbox مليان، أو senders متعملهم Block، أو delegates.",
+    checks:{ en:["One mailbox, several, a file, a group, or all mailboxes","Forwarding (with or without a copy)","Inbox rules that delete, move, or forward","Mailbox: used, free, and total size","Blocked senders","Delegates, Send As, and disabled access (OWA, mobile)"],
+             ar:["mailbox واحد، أو كذا واحد، أو من ملف، أو group، أو كل الـ mailboxes","الـ Forwarding (بنسخة أو من غير نسخة)","Inbox rules بتمسح أو بتنقل أو بتعمل forward","الـ Mailbox: المستخدم والفاضي والإجمالي","الـ Blocked senders","الـ Delegates والـ Send As والـ access المقفول (OWA والموبايل)"] } },
   { file:"Get-LicenseReport.ps1", icon:"🎫", cat:"Licenses", report:"Excel",
     role:{ en:"Global Reader", ar:"Global Reader" },
     en:"All licenses in the tenant: total, assigned, and free, plus who has what and whether it was assigned manually or through a group. Finds wasted and over-assigned licenses.",
@@ -265,12 +193,6 @@ const SCRIPTS = [
     ar:"بيوضح مين عامل MFA ومين لأ، وبيركّز على الـ admins اللي من غير MFA، وبيشوف هل الـ MFA مفروض فعلًا على اليوزرز ولا لأ.",
     checks:{ en:["Admins without MFA (critical)","Users without MFA","MFA coverage %","Security Defaults on or off","Enabled Conditional Access policies"],
              ar:["Admins من غير MFA (خطر)","يوزرز من غير MFA","نسبة تغطية الـ MFA","الـ Security Defaults شغالة ولا لأ","الـ Conditional Access policies المفعّلة"] } },
-  { file:"Check-MailboxIssues.ps1", icon:"📬", cat:"Exchange", report:"Word",
-    role:{ en:"Exchange Administrator", ar:"Exchange Administrator" },
-    en:"Finds why emails go missing: forwarding, hidden inbox rules, a full mailbox, blocked senders, and delegates.",
-    ar:"بيعرف الميلات بتضيع ليه: Forwarding، أو inbox rules مستخبية، أو mailbox مليان، أو senders متعملهم Block، أو delegates.",
-    checks:{ en:["Forwarding (with or without a copy)","Inbox rules that delete, move, or forward","Mailbox: used, free, and total size","Blocked senders","Delegates, Send As, and disabled access (OWA, mobile)"],
-             ar:["الـ Forwarding (بنسخة أو من غير نسخة)","Inbox rules بتمسح أو بتنقل أو بتعمل forward","الـ Mailbox: المستخدم والفاضي والإجمالي","الـ Blocked senders","الـ Delegates والـ Send As والـ access المقفول (OWA والموبايل)"] } },
   { file:"Check-DomainDNS.ps1", icon:"🌐", cat:"Exchange", report:"Word",
     role:{ en:"No sign-in needed", ar:"مش محتاج Sign in" },
     en:"Checks a domain's email DNS records for Microsoft 365 and explains how to fix each problem.",
@@ -280,9 +202,10 @@ const SCRIPTS = [
 ];
 /* ========================================================= */
 
+const FAQ_KEYS = ["q0","q8","q9","q1","q2","q3","q4","q5","q6","q7"];
 const T = {
   en:{
-    nav_scripts:"Scripts", nav_how:"How to run", nav_faq:"FAQ", lang_btn:"عربي",
+    nav_scripts:"Scripts", nav_many:"Many users", nav_how:"How to run", nav_faq:"FAQ", lang_btn:"عربي",
     pill:"Free · Read-only · Safe",
     h1:'Check your Microsoft 365 tenant <span class="grad">in minutes</span>, not hours.',
     lead:"Ready-to-run PowerShell scripts that find common problems in users, licenses, MFA, mailboxes, and domains, then save a clean report you can send to support right away.",
@@ -291,16 +214,26 @@ const T = {
     sc_eyebrow:"Library", sc_title:"Scripts",
     sc_sub:"Pick the script you need, click <b>Download</b>, and run it. Every script only reads data.",
     all:"All", role:"Required role", checks:"What it checks", download:"Download", code:"View code",
-    copylink:"Copy link to this script", copied:"Link copied ✓", report_Word:"Word report", report_Excel:"Excel report", readonly:"Read-only",
+    copylink:"Copy link to this script", copied:"Link copied ✓", report_Word:"Word report", report_Excel:"Excel report", readonly:"Read-only", multi:"One or many users",
     showing:"Showing:", showall:"Show all scripts", empty:"No script matches your search. Try another word.",
+    mu_eyebrow:"Many users", mu_title:"Check one user or hundreds",
+    mu_sub:"Scripts marked <b>One or many users</b> ask who you want to check. Pick one of these options:",
+    o1t:"One", o1d:"Type one email address.",
+    o2t:"Several", o2d:"Type the email addresses, separated by commas.",
+    o3t:"From a file", o3d:"Drag a CSV, Excel, or TXT file into the window. Type <b>T</b> to get a ready template.",
+    o4t:"A group", o4d:"All members of a group or distribution list, including nested groups.",
+    o5t:"Everyone", o5d:"All users or mailboxes. You can filter by department or domain.",
+    mu_note:"With many users, you get <b>one Excel file</b> with a row for each user, a sheet with all the problems, and a sheet for anyone who couldn't be checked. A separate Word report for each user is optional.",
     how_eyebrow:"Get started", how_title:"Just 4 steps",
-    how_sub:"No coding and no setup needed. The script prepares PowerShell by itself, explains what it's doing, and only closes when you press Enter.",
+    how_sub:"No coding and no setup needed. Every script shows its steps at the start, prepares PowerShell by itself, and only closes when you press Enter.",
     s1t:"Download", s1d:"Pick the script you need above and click <b>Download</b>.",
     s2t:"Run", s2d:"Right-click the file and choose <b>Run with PowerShell</b>. Double-clicking opens Notepad. That's normal.",
     s3t:"Sign in", s3d:"On the first run, the script installs what it needs (type <b>Y</b> when asked). Then sign in with an admin account.",
     s4t:"Send the report", s4d:"The report is saved automatically in <code>Desktop\\M365 Toolkit Reports</code>. Send that folder to support.",
     faq_eyebrow:"Help", faq_title:"Common questions",
-    q0:"I've never used PowerShell on this PC. Will it work?", a0:"Yes. On the first run, the script checks PowerShell and fixes the usual setup problems by itself: it turns on TLS 1.2, allows scripts in that window only, sets up NuGet and the PowerShell Gallery, and installs the Microsoft modules it needs. Everything is installed for your Windows account only, so no admin rights on the PC are needed.",
+    q0:"I've never used PowerShell on this PC. Will it work?", a0:"Yes. On the first run, the script checks PowerShell and fixes the usual setup problems by itself: it turns on TLS 1.2, allows scripts in that window only, sets up NuGet and the PowerShell Gallery, and installs the official modules it needs. Everything is installed for your Windows account only, so no admin rights on the PC are needed.",
+    q8:"How do I prepare a file with many users?", a8:"Run the script and type <b>T</b>. It creates <code>Users-Template.csv</code> in <code>Desktop\\M365 Toolkit Reports</code>. Keep the first row (<b>UserPrincipalName</b>), put one email per row, save, then choose option <b>3</b> and drag the file into the window. An Excel file or a TXT file with one email per line also works.",
+    q9:"What do the colored boxes in the PowerShell window mean?", a9:"<b>Green</b> = safe, nothing will change. <b>Blue</b> = please read. <b>Yellow</b> = the script will change something. <b>Red</b> = a change that is hard to undo. Red text with a red background is a critical problem.",
     q1:"Windows says the file is blocked", a1:"Right-click the file → <b>Properties</b> → tick <b>Unblock</b> → <b>OK</b>, then run it again.",
     q2:"What's saved in the report folder?", a2:"A Word or Excel report, a web page you can open in any browser (with a <b>Copy JSON</b> button), and the same data as a <b>.json</b> file.",
     q3:"Do I need Excel or Word installed?", a3:"Excel reports work without Excel. Word reports need Word. If it isn't installed, the web page still has everything.",
@@ -311,7 +244,7 @@ const T = {
     toast_dl:"Downloading {f}. Right-click it and choose Run with PowerShell."
   },
   ar:{
-    nav_scripts:"الـ Scripts", nav_how:"طريقة التشغيل", nav_faq:"أسئلة شائعة", lang_btn:"English",
+    nav_scripts:"الـ Scripts", nav_many:"يوزرز كتير", nav_how:"طريقة التشغيل", nav_faq:"أسئلة شائعة", lang_btn:"English",
     pill:"مجاني · Read-only · آمن",
     h1:'اعمل Check على الـ Microsoft 365 tenant بتاعتك <span class="grad">في دقايق</span>، مش ساعات.',
     lead:"PowerShell scripts جاهزة، بتكشف المشاكل المعروفة في اليوزرز واللايسنسز والـ MFA والـ mailboxes والدومينات، وبتحفظ تقرير مرتب لوحدها تقدر تبعته للـ support على طول.",
@@ -320,16 +253,26 @@ const T = {
     sc_eyebrow:"المكتبة", sc_title:"الـ Scripts",
     sc_sub:"اختار الـ script اللي محتاجه، ودوس <b>تحميل</b>، وشغّله. كل الـ scripts بتقرا البيانات بس، ومش بتغيّر أي حاجة.",
     all:"الكل", role:"الصلاحية المطلوبة", checks:"بيفحص إيه؟", download:"تحميل", code:"شوف الكود",
-    copylink:"انسخ لينك الـ script ده", copied:"اتنسخ اللينك ✓", report_Word:"تقرير Word", report_Excel:"تقرير Excel", readonly:"Read-only",
+    copylink:"انسخ لينك الـ script ده", copied:"اتنسخ اللينك ✓", report_Word:"تقرير Word", report_Excel:"تقرير Excel", readonly:"Read-only", multi:"يوزر واحد أو أكتر",
     showing:"معروض دلوقتي:", showall:"اعرض كل الـ scripts", empty:"مفيش script بالاسم ده. جرّب كلمة تانية.",
+    mu_eyebrow:"يوزرز كتير", mu_title:"اعمل Check على يوزر واحد أو على المئات",
+    mu_sub:"الـ scripts اللي عليها <b>يوزر واحد أو أكتر</b> بتسألك عايز تعمل Check على مين. اختار واحدة من دول:",
+    o1t:"واحد", o1d:"اكتب إيميل واحد.",
+    o2t:"كذا واحد", o2d:"اكتب الإيميلات وافصل بينهم بـ comma.",
+    o3t:"من ملف", o3d:"اسحب ملف CSV أو Excel أو TXT جوه الشباك. واكتب <b>T</b> لو عايز template جاهز.",
+    o4t:"Group", o4d:"كل أعضاء الـ group أو الـ distribution list، ومعاهم أعضاء الـ groups اللي جواها.",
+    o5t:"الكل", o5d:"كل اليوزرز أو الـ mailboxes، وتقدر تفلترهم بالقسم أو بالدومين.",
+    mu_note:"لما تختار يوزرز كتير، بيطلعلك <b>ملف Excel واحد</b> فيه صف لكل يوزر، وSheet فيه كل المشاكل، وSheet للي مقدرش يعملهم Check. وتقرير Word لكل يوزر لوحده اختياري.",
     how_eyebrow:"ابدأ", how_title:"4 خطوات بس",
-    how_sub:"مش محتاج تكون مبرمج ولا تجهّز أي حاجة. الـ script بيجهّز الـ PowerShell لوحده، وبيشرحلك بيعمل إيه، ومش بيقفل غير لما تدوس Enter.",
+    how_sub:"مش محتاج تكون مبرمج ولا تجهّز أي حاجة. كل script بيعرض خطواته في الأول، وبيجهّز الـ PowerShell لوحده، ومش بيقفل غير لما تدوس Enter.",
     s1t:"حمّل الـ script", s1d:"اختار الـ script اللي محتاجه من فوق، ودوس <b>تحميل</b>.",
     s2t:"شغّله", s2d:"اعمل Right-click على الملف واختار <b>Run with PowerShell</b>. لو دوست دبل كليك هيفتح في Notepad، وده طبيعي.",
     s3t:"اعمل Sign in", s3d:"أول مرة، الـ script بيسطّب الحاجات اللي محتاجها (اكتب <b>Y</b> لما يسألك). وبعدين ادخل بحساب Admin.",
     s4t:"ابعت التقرير", s4d:"التقرير بيتحفظ لوحده في <code>Desktop\\M365 Toolkit Reports</code>. ابعت الفولدر ده للـ support.",
     faq_eyebrow:"مساعدة", faq_title:"أسئلة شائعة",
-    q0:"عمري ما استخدمت PowerShell على الجهاز ده، هيشتغل؟", a0:"أيوه. أول مرة، الـ script بيعمل Check على الـ PowerShell وبيحل مشاكل الإعداد المعروفة لوحده: بيشغّل TLS 1.2، وبيسمح بتشغيل الـ scripts في الشباك ده بس، وبيجهّز NuGet والـ PowerShell Gallery، وبيسطّب الـ modules اللي محتاجها من Microsoft. كل ده بيتسطّب على حساب الـ Windows بتاعك بس، فمش محتاج صلاحيات Admin على الجهاز.",
+    q0:"عمري ما استخدمت PowerShell على الجهاز ده، هيشتغل؟", a0:"أيوه. أول مرة، الـ script بيعمل Check على الـ PowerShell وبيحل مشاكل الإعداد المعروفة لوحده: بيشغّل TLS 1.2، وبيسمح بتشغيل الـ scripts في الشباك ده بس، وبيجهّز NuGet والـ PowerShell Gallery، وبيسطّب الـ modules الرسمية اللي محتاجها. كل ده بيتسطّب على حساب الـ Windows بتاعك بس، فمش محتاج صلاحيات Admin على الجهاز.",
+    q8:"أجهّز ملف فيه يوزرز كتير إزاي؟", a8:"شغّل الـ script واكتب <b>T</b>. هيعمل ملف اسمه <code>Users-Template.csv</code> في <code>Desktop\\M365 Toolkit Reports</code>. سيب أول سطر زي ما هو (<b>UserPrincipalName</b>)، واكتب إيميل واحد في كل سطر، واحفظ الملف. بعدين اختار <b>3</b> واسحب الملف جوه الشباك. ملف Excel أو ملف TXT فيه إيميل في كل سطر بيشتغلوا برضو.",
+    q9:"الصناديق الملوّنة في شباك الـ PowerShell معناها إيه؟", a9:"<b>الأخضر</b> = آمن ومفيش حاجة هتتغيّر. <b>الأزرق</b> = اقرا الكلام ده. <b>الأصفر</b> = الـ script هيغيّر حاجة. <b>الأحمر</b> = تغيير صعب يترجع. والكلام الأبيض على خلفية حمرا معناه مشكلة Critical.",
     q1:"Windows بيقول إن الملف Blocked", a1:"اعمل Right-click على الملف ← <b>Properties</b> ← علّم على <b>Unblock</b> ← <b>OK</b>، وبعدين شغّله تاني.",
     q2:"إيه اللي بيتحفظ في فولدر التقرير؟", a2:"تقرير Word أو Excel، وصفحة Web تفتحها في أي متصفح (فيها زرار <b>Copy JSON</b>)، ونفس البيانات في ملف <b>.json</b>.",
     q3:"لازم يكون عندي Excel أو Word؟", a3:"تقارير Excel بتشتغل من غير Excel. وتقارير Word محتاجة Word، ولو مش موجود هتلاقي صفحة الـ Web فيها كل حاجة برضو.",
@@ -360,7 +303,6 @@ const T = {
   let pinned = (SCRIPTS.find(s => baseName(s.file).toLowerCase() === wanted) || {}).file || null;
   let active = "All";
 
-  /* Keep English words readable inside Arabic sentences (RTL) */
   const LATIN = /[A-Za-z0-9][\w .:\-\\\/+%&@#=~']*[A-Za-z0-9%]|[A-Za-z0-9]/g;
   function isolate(el){
     if (!el || lang !== "ar") return;
@@ -407,15 +349,10 @@ const T = {
     store.set("tk-theme", dark ? "light" : "dark");
   });
 
-  /* ---------- Filters ---------- */
   const cats = ["All", ...new Set(SCRIPTS.map(s => s.cat))];
   function renderChips(){
     $("chips").innerHTML = cats.map(c => '<button type="button" class="chip' + (c === active && !pinned ? " active" : "") + '" data-cat="' + esc(c) + '">' + esc(c === "All" ? T[lang].all : c) + '</button>').join("");
-    $("chips").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
-      active = b.dataset.cat;
-      clearPin(true);          /* clicking a category clears the shared-link search too */
-      renderChips(); render();
-    }));
+    $("chips").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { active = b.dataset.cat; clearPin(true); renderChips(); render(); }));
   }
   $("q").addEventListener("input", () => { if (pinned) { clearPin(false); renderChips(); } render(); });
   $("showAll").addEventListener("click", () => { active = "All"; clearPin(true); renderChips(); render(); });
@@ -431,15 +368,14 @@ const T = {
     if (pinned) list = SCRIPTS.filter(s => s.file === pinned);
     else list = SCRIPTS.filter(s => (active === "All" || s.cat === active) &&
       [s.file, s.cat, s.report, s.en, s.ar, ...s.checks.en, ...s.checks.ar].join(" ").toLowerCase().includes(q));
-
     $("pinned").classList.toggle("show", !!pinned);
     $("pinnedName").textContent = pinned || "";
-
     $("grid").innerHTML = list.map(s => {
       const id = baseName(s.file);
       return '<article class="card' + (pinned ? " focus" : "") + '" id="' + esc(id) + '">' +
         '<div class="card-head"><div class="ico" aria-hidden="true">' + s.icon + '</div><div><h3>' + esc(s.file) + '</h3>' +
-        '<div class="tags"><span class="tag ro">' + L.readonly + '</span><span class="tag ' + (s.report === "Excel" ? "xl" : "wd") + '">' + L["report_" + s.report] + '</span><span class="tag">' + esc(s.cat) + '</span></div></div></div>' +
+        '<div class="tags"><span class="tag ro">' + L.readonly + '</span><span class="tag ' + (s.report === "Excel" ? "xl" : "wd") + '">' + L["report_" + s.report] + '</span>' +
+        (s.multi ? '<span class="tag mu">' + L.multi + '</span>' : '') + '<span class="tag">' + esc(s.cat) + '</span></div></div></div>' +
         '<p class="desc">' + esc(lang === "ar" ? s.ar : s.en) + '</p>' +
         '<div class="role">🔑 ' + L.role + ': <b>' + esc(s.role[lang]) + '</b></div>' +
         '<details class="checks"' + (pinned ? " open" : "") + '><summary><span>' + L.checks + '</span></summary><ul>' + s.checks[lang].map(c => '<li>' + esc(c) + '</li>').join("") + '</ul></details>' +
@@ -449,7 +385,6 @@ const T = {
           '<button class="btn sq" type="button" data-link="' + esc(id) + '" title="' + esc(L.copylink) + '" aria-label="' + esc(L.copylink) + '">🔗</button>' +
         '</div></article>';
     }).join("");
-
     $("empty").style.display = list.length ? "none" : "block";
     $("grid").querySelectorAll("[data-dl]").forEach(a => a.addEventListener("click", () => toast(L.toast_dl.replace("{f}", a.dataset.dl))));
     $("grid").querySelectorAll("[data-link]").forEach(b => b.addEventListener("click", () => copyLink(b.dataset.link)));
@@ -468,7 +403,6 @@ const T = {
     const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
     document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch(e) { prompt("Copy:", text); } t.remove();
   }
-
   let tt;
   function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 3200); }
 
@@ -476,6 +410,4 @@ const T = {
   applyLang();
   if (pinned) setTimeout(() => { const c = document.getElementById(baseName(pinned)); if (c) c.scrollIntoView({ behavior:"smooth", block:"center" }); }, 250);
 })();
-</script>
-</body>
-</html>
+</script></body></html>

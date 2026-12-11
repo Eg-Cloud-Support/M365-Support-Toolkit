@@ -1,25 +1,28 @@
 ﻿<#
 .SYNOPSIS
-    Check-MailboxIssues.ps1 - Finds the usual reasons for "missing emails": forwarding, hidden inbox rules, full mailbox, blocked senders, delegates, and more.
+    Check-MailboxIssues.ps1 - Finds the usual reasons for "missing emails" in one mailbox or many mailboxes:
+    forwarding, hidden inbox rules, full mailbox, blocked senders, delegates, and disabled access.
 .DESCRIPTION
     READ-ONLY. This script does NOT change anything in your tenant.
+    Mailboxes: One, several, a CSV/Excel/TXT file, a group, or all mailboxes.
     Setup    : Prepares PowerShell automatically on first run (TLS 1.2, NuGet, PowerShell Gallery, modules).
-    Report   : Saved automatically -> Word report + web report (with a "Copy JSON" button) + .json data file
+    Report   : One mailbox    -> Word report + web report + .json file
+               Many mailboxes -> one Excel summary for all + web report + .json file (+ optional Word per mailbox)
     Role     : Exchange Administrator (or View-Only Organization Management / Global Reader)
     Modules  : ExchangeOnlineManagement (installed automatically if missing)
     How to run: Right-click the file > Run with PowerShell
 .NOTES
-    Version 1.3 - M365 Support Toolkit - Designed by Khaled Wefky
+    Version 2.0 - M365 Support Toolkit - Designed by Khaled Wefky
 #>
-param([string]$Mailbox)
 
 #region ================= Shared helpers (M365 Support Toolkit) =================
 # You don't need to change anything in this section.
-$Script:ToolkitVersion = '2.3'
+$Script:ToolkitVersion = '2.4'
 $Script:ReportRoot     = Join-Path ([Environment]::GetFolderPath('Desktop')) 'M365 Toolkit Reports'
 $Script:Inv            = [Globalization.CultureInfo]::InvariantCulture
 $Script:G              = 'https://graph.microsoft.com/v1.0'
 $Script:WaitText       = 'Please wait, we are working for you...'
+$Script:Quiet          = $false
 
 # ---------------- Console helpers ----------------
 function Wait-BeforeExit {
@@ -28,8 +31,8 @@ function Wait-BeforeExit {
 }
 
 function Write-Wait {
-    # Shown before anything that takes time
     param([string]$Text)
+    if ($Script:Quiet) { return }
     if ($Text) { Write-Host "`n  $Text" -ForegroundColor Cyan }
     Write-Host "  $($Script:WaitText)" -ForegroundColor Yellow
 }
@@ -61,6 +64,47 @@ function Write-Step {
         'Fail' { Write-Host "  [X]    $Text" -ForegroundColor Red }
         'Info' { Write-Host "  [i]    $Text" -ForegroundColor Gray }
     }
+}
+
+function Split-TextLines {
+    param([string]$Text, [int]$Width = 62)
+    $out = @(); $line = ''
+    foreach ($w in ($Text -split '\s+')) {
+        if (($line.Length + $w.Length + 1) -gt $Width -and $line) { $out += $line; $line = $w }
+        elseif ($line) { $line += " $w" } else { $line = $w }
+    }
+    if ($line) { $out += $line }
+    $out
+}
+
+function Write-Highlight {
+    <#
+      Prints a colored box so important text stands out.
+      Danger = red (changes that are hard to undo), Change = yellow (the script will change something),
+      Safe = green (nothing will change), Notice = blue (please read).
+    #>
+    param([ValidateSet('Danger','Change','Safe','Notice')][string]$Level, [string[]]$Lines)
+    switch ($Level) {
+        'Danger' { $bg = 'DarkRed';    $fg = 'White'; $tag = '!! DANGER' }
+        'Change' { $bg = 'DarkYellow'; $fg = 'Black'; $tag = 'CHANGE' }
+        'Safe'   { $bg = 'DarkGreen';  $fg = 'White'; $tag = 'SAFE' }
+        default  { $bg = 'DarkBlue';   $fg = 'White'; $tag = 'NOTE' }
+    }
+    $w = 66
+    Write-Host ""
+    Write-Host ("  " + (" {0,-$($w - 1)}" -f $tag)) -BackgroundColor $bg -ForegroundColor $fg
+    foreach ($l in @($Lines)) {
+        foreach ($p in (Split-TextLines $l ($w - 4))) { Write-Host ("  " + ("   {0,-$($w - 3)}" -f $p)) -BackgroundColor $bg -ForegroundColor $fg }
+    }
+    Write-Host ("  " + (" " * $w)) -BackgroundColor $bg
+}
+
+function Show-Steps {
+    # Prints the numbered steps of the script, so the user always knows what happens next
+    param([string[]]$Steps)
+    Write-Title "HOW THIS SCRIPT WORKS"
+    $i = 0
+    foreach ($s in $Steps) { $i++; Write-Host ("  {0}. {1}" -f $i, $s) }
 }
 
 # ---------------- PowerShell environment setup ----------------
@@ -119,7 +163,7 @@ function Initialize-Toolkit {
     if ($todo.Count) {
         Write-Host ""
         foreach ($t in $todo) { Write-Step Warn "Module $($t.Name): $($t.Why)" }
-        Write-Host "  These modules are free and official from Microsoft. They install for your Windows account only (no admin rights needed)." -ForegroundColor Gray
+        Write-Host "  These modules are free and official. They install for your Windows account only (no admin rights needed)." -ForegroundColor Gray
         if (-not (Read-YesNo "  Install them now?")) {
             Write-Step Fail "The script cannot run without these modules."
             return $false
@@ -238,6 +282,176 @@ function Show-ConnectError {
     elseif ($msg -match 'cancel') { Write-Host "The sign-in window was closed. Run the script again and complete the sign-in." -ForegroundColor Yellow }
 }
 
+# ---------------- Choosing users (one, many, file, group, all) ----------------
+function ConvertTo-IdentityList {
+    param([string]$Text)
+    @(([string]$Text -split '[,;\s]+') | ForEach-Object { $_.Trim().Trim('"').Trim("'") } | Where-Object { $_ -match '^[^@\s]+@[^@\s]+\.[^@\s]+$' } | Select-Object -Unique)
+}
+
+function New-UserTemplate {
+    if (-not (Test-Path $Script:ReportRoot)) { New-Item -ItemType Directory -Path $Script:ReportRoot -Force | Out-Null }
+    $p = Join-Path $Script:ReportRoot 'Users-Template.csv'
+    "UserPrincipalName`r`nuser1@contoso.com`r`nuser2@contoso.com`r`n" | Set-Content -LiteralPath $p -Encoding UTF8
+    Write-Step OK "Template created: $p"
+    Write-Host "  1. Replace the examples with the real email addresses (one per row)." -ForegroundColor Gray
+    Write-Host "  2. Keep the first row as it is: UserPrincipalName" -ForegroundColor Gray
+    Write-Host "  3. Save the file, then choose option [3] and drag the file into this window." -ForegroundColor Gray
+    if (Read-YesNo "  Open the template now?") { Invoke-Item $p }
+}
+
+function Import-IdentityFile {
+    Write-Host "  Drag the file into this window (or type its full path), then press Enter." -ForegroundColor Gray
+    Write-Host "  Supported: .csv, .xlsx, .txt (one email per line)." -ForegroundColor DarkGray
+    $p = ([string](Read-Host "  File")).Trim().Trim('"').Trim("'").Trim()
+    if (-not $p -or -not (Test-Path -LiteralPath $p)) { Write-Step Fail "File not found: $p"; return @() }
+    $ext = [IO.Path]::GetExtension($p).ToLower()
+    $rows = @()
+    try {
+        if ($ext -eq '.xlsx') {
+            if (-not (Get-Module -ListAvailable -Name ImportExcel)) { if (-not (Initialize-Toolkit -Modules @('ImportExcel'))) { return @() } }
+            Import-Module ImportExcel -ErrorAction Stop
+            $rows = @(Import-Excel -Path $p)
+        } elseif ($ext -eq '.csv') {
+            $rows = @(Import-Csv -LiteralPath $p)
+            if ($rows.Count -and @($rows[0].PSObject.Properties).Count -eq 1 -and $rows[0].PSObject.Properties.Name -match ';') { $rows = @(Import-Csv -LiteralPath $p -Delimiter ';') }
+        } else {
+            return ConvertTo-IdentityList ((Get-Content -LiteralPath $p) -join ',')
+        }
+    } catch { Write-Step Fail "Could not read the file: $($_.Exception.Message)"; return @() }
+    if (-not $rows.Count) { Write-Step Fail "The file is empty."; return @() }
+    $cols = @($rows[0].PSObject.Properties.Name)
+    $col = $cols | Where-Object { $_ -match '^\s*(UserPrincipalName|UPN|Email|E-mail|EmailAddress|Mail|PrimarySmtpAddress|User|Mailbox)\s*$' } | Select-Object -First 1
+    if ($col) { Write-Step OK "Using the column: $col" } else { $col = $cols[0]; Write-Step Info "No 'UserPrincipalName' column found. Using the first column: $col" }
+    ConvertTo-IdentityList (($rows | ForEach-Object { $_.$col }) -join ',')
+}
+
+function Get-GroupIdentities {
+    param([ValidateSet('Graph','Exchange')][string]$Source)
+    $g = ([string](Read-Host "  Enter the group name or email address")).Trim()
+    if (-not $g) { return @() }
+    Write-Wait "Reading the group members"
+    if ($Source -eq 'Exchange') {
+        $m = @()
+        try { $m = @(Get-DistributionGroupMember -Identity $g -ResultSize Unlimited -ErrorAction Stop) } catch {
+            try { $m = @(Get-UnifiedGroupLinks -Identity $g -LinkType Members -ResultSize Unlimited -ErrorAction Stop) } catch { Write-Step Fail "Group '$g' was not found."; return @() }
+        }
+        return ConvertTo-IdentityList (($m | ForEach-Object { [string]$_.PrimarySmtpAddress }) -join ',')
+    }
+    $f = [uri]::EscapeDataString("mail eq '$($g -replace "'", "''")' or displayName eq '$($g -replace "'", "''")'")
+    $found = @()
+    try { $found = @(Invoke-Graph "$($Script:G)/groups?`$filter=$f&`$select=id,displayName,mail" -List) } catch {}
+    if (-not $found.Count) { Write-Step Fail "Group '$g' was not found. Type the exact name or email address."; return @() }
+    $grp = $found[0]
+    if ($found.Count -gt 1) {
+        $i = 0; foreach ($x in $found) { $i++; Write-Host ("  [{0}] {1}  {2}" -f $i, $x['displayName'], $x['mail']) }
+        $n = 0; [void][int]::TryParse((Read-Host "  More than one group has this name. Choose a number"), [ref]$n)
+        if ($n -lt 1 -or $n -gt $found.Count) { return @() }
+        $grp = $found[$n - 1]
+    }
+    $members = @()
+    try { $members = @(Invoke-Graph "$($Script:G)/groups/$($grp['id'])/transitiveMembers?`$select=id,userPrincipalName&`$top=999" -List) } catch { Write-Step Fail "Could not read the members: $($_.Exception.Message)"; return @() }
+    $ups = @($members | Where-Object { $_['@odata.type'] -eq '#microsoft.graph.user' } | ForEach-Object { $_['userPrincipalName'] })
+    Write-Step OK "Group '$($grp['displayName'])': $($ups.Count) user(s), including members of nested groups"
+    ConvertTo-IdentityList ($ups -join ',')
+}
+
+function Get-AllIdentities {
+    param([ValidateSet('Graph','Exchange')][string]$Source)
+    if ($Source -eq 'Exchange') {
+        Write-Host "  [1] All user mailboxes"
+        Write-Host "  [2] All shared mailboxes"
+        Write-Host "  [3] User and shared mailboxes"
+        Write-Host "  [4] Only mailboxes in one email domain"
+        $c = ([string](Read-Host "  Choose")).Trim()
+        $types = if ($c -eq '2') { 'SharedMailbox' } elseif ($c -eq '3') { 'UserMailbox','SharedMailbox' } else { 'UserMailbox' }
+        $dom = if ($c -eq '4') { ([string](Read-Host "  Domain (example: contoso.com)")).Trim().TrimStart('@') } else { '' }
+        Write-Wait "Reading the mailboxes"
+        $m = @()
+        try { $m = @(Get-EXOMailbox -ResultSize Unlimited -RecipientTypeDetails $types -Properties PrimarySmtpAddress -ErrorAction Stop) }
+        catch { try { $m = @(Get-Mailbox -ResultSize Unlimited -RecipientTypeDetails $types -ErrorAction Stop) } catch { Write-Step Fail "Could not read the mailboxes: $($_.Exception.Message)"; return @() } }
+        $ids = @($m | ForEach-Object { [string]$_.PrimarySmtpAddress })
+        if ($dom) { $ids = @($ids | Where-Object { $_ -like "*@$dom" }) }
+        return ConvertTo-IdentityList ($ids -join ',')
+    }
+    Write-Host "  [1] All active users with a license (recommended)"
+    Write-Host "  [2] Only users in one department"
+    Write-Host "  [3] Only users in one email domain"
+    Write-Host "  [4] All member users (including blocked and unlicensed)"
+    $c = ([string](Read-Host "  Choose")).Trim()
+    $dep = if ($c -eq '2') { ([string](Read-Host "  Department name (as written in Microsoft 365)")).Trim() } else { '' }
+    $dom = if ($c -eq '3') { ([string](Read-Host "  Domain (example: contoso.com)")).Trim().TrimStart('@') } else { '' }
+    Write-Wait "Reading the users"
+    $u = @()
+    try { $u = @(Invoke-Graph "$($Script:G)/users?`$select=userPrincipalName,accountEnabled,department,userType,assignedLicenses&`$top=999" -List) }
+    catch { Write-Step Fail "Could not read the users: $($_.Exception.Message)"; return @() }
+    $u = @($u | Where-Object { $_['userType'] -ne 'Guest' })
+    if ($c -eq '1')  { $u = @($u | Where-Object { $_['accountEnabled'] -and @($_['assignedLicenses']).Count -gt 0 }) }
+    if ($dep)        { $u = @($u | Where-Object { [string]$_['department'] -eq $dep }) }
+    if ($dom)        { $u = @($u | Where-Object { [string]$_['userPrincipalName'] -like "*@$dom" }) }
+    ConvertTo-IdentityList (@($u | ForEach-Object { $_['userPrincipalName'] }) -join ',')
+}
+
+function Select-ToolkitUsers {
+    <#
+      Asks who to check: one, several, a file, a group, or everyone.
+      Returns a list of email addresses (empty list = the user chose to quit).
+    #>
+    param([ValidateSet('Graph','Exchange')][string]$Source, [string]$Noun = 'user', [int]$SecondsEach = 5)
+    while ($true) {
+        Write-Title "WHO DO YOU WANT TO CHECK?"
+        Write-Host "  [1] One $Noun"
+        Write-Host "  [2] Several ${Noun}s (type the email addresses, separated by commas)"
+        Write-Host "  [3] From a file (CSV, Excel, or TXT)"
+        Write-Host "  [4] Members of a group or distribution list"
+        Write-Host "  [5] All ${Noun}s (you can filter them)"
+        Write-Host "  [T] Create a CSV template to fill in" -ForegroundColor DarkGray
+        Write-Host "  [Q] Quit" -ForegroundColor DarkGray
+        $c = ([string](Read-Host "  Choose")).Trim().ToUpper()
+        $list = @(); $valid = $true
+        if     ($c -eq '1') { $x = ([string](Read-Host "  Enter the email address")).Trim(); if ($x) { $list = @($x) } }
+        elseif ($c -eq '2') { $list = @(ConvertTo-IdentityList (Read-Host "  Enter the email addresses, separated by commas")) }
+        elseif ($c -eq '3') { $list = @(Import-IdentityFile) }
+        elseif ($c -eq '4') { $list = @(Get-GroupIdentities -Source $Source) }
+        elseif ($c -eq '5') { $list = @(Get-AllIdentities -Source $Source) }
+        elseif ($c -eq 'T') { New-UserTemplate; $valid = $false }
+        elseif ($c -eq 'Q') { return @() }
+        else { Write-Host "  Please type 1, 2, 3, 4, 5, T, or Q." -ForegroundColor DarkGray; $valid = $false }
+        if (-not $valid) { continue }
+
+        $list = @($list | Where-Object { $_ } | Select-Object -Unique)
+        if (-not $list.Count) { Write-Step Warn "No valid email addresses were found. Please try again."; continue }
+        if ($list.Count -eq 1) { return $list }
+
+        Write-Host ""
+        Write-Step OK "$($list.Count) ${Noun}s selected"
+        $list | Select-Object -First 10 | ForEach-Object { Write-Host "         - $_" -ForegroundColor Gray }
+        if ($list.Count -gt 10) { Write-Host "         ... and $($list.Count - 10) more" -ForegroundColor DarkGray }
+        $mins = [math]::Ceiling(($list.Count * $SecondsEach) / 60)
+        if ($list.Count -ge 20) { Write-Highlight Notice @("This will check $($list.Count) ${Noun}s and can take about $mins minute(s).", "Keep this window open until it finishes.") }
+        if (Read-YesNo "  Continue with these $($list.Count) ${Noun}s?") { return $list }
+    }
+}
+
+function Write-BatchLine {
+    param([int]$Index, [int]$Total, [string]$Name, $Result)
+    $w = ([string]$Total).Length
+    $prefix = "  [{0}/{1}] " -f ([string]$Index).PadLeft($w), $Total
+    if (-not $Result.Ok) { Write-Host ($prefix + "$Name  ->  NOT CHECKED: $($Result.Error)") -ForegroundColor Red; return }
+    $c = @($Result.Findings | Where-Object { $_.Level -eq 'Critical' }).Count
+    $wn = @($Result.Findings | Where-Object { $_.Level -eq 'Warning' }).Count
+    if ($c) { Write-Host ($prefix + "$Name  ->  Critical: $c, Warning: $wn") -ForegroundColor Red }
+    elseif ($wn) { Write-Host ($prefix + "$Name  ->  Warning: $wn") -ForegroundColor Yellow }
+    else { Write-Host ($prefix + "$Name  ->  Healthy") -ForegroundColor Green }
+}
+
+function Get-WorstLevel {
+    param($Findings)
+    $f = @($Findings)
+    if ($f | Where-Object { $_.Level -eq 'Critical' }) { return 'Critical' }
+    if ($f | Where-Object { $_.Level -eq 'Warning' })  { return 'Warning' }
+    return 'Healthy'
+}
+
 # ---------------- Formatting helpers ----------------
 function ConvertTo-PlainText {
     param($Value)
@@ -271,7 +485,6 @@ function Format-Size {
 }
 
 function Get-FreeBytes {
-    # Total - Used, never below zero (works for any size, including very large mailboxes)
     param($Total, $Used)
     $f = [double]$Total - [double]$Used
     if ($f -lt 0) { return [double]0 }
@@ -345,12 +558,11 @@ function Show-Findings {
     if (-not $Findings) { Write-Host "  No findings."; return }
     foreach ($f in $Findings) {
         switch ($f.Level) {
-            'Critical' { $c = 'Red';    $i = '[X] ' }
-            'Warning'  { $c = 'Yellow'; $i = '[!] ' }
-            'Healthy'  { $c = 'Green';  $i = '[OK]' }
-            default    { $c = 'Gray';   $i = '[i] ' }
+            'Critical' { Write-Host "  [X]  $($f.Text) " -BackgroundColor DarkRed -ForegroundColor White }
+            'Warning'  { Write-Host "  [!]  $($f.Text)" -ForegroundColor Yellow }
+            'Healthy'  { Write-Host "  [OK] $($f.Text)" -ForegroundColor Green }
+            default    { Write-Host "  [i]  $($f.Text)" -ForegroundColor Gray }
         }
-        Write-Host "  $i $($f.Text)" -ForegroundColor $c
     }
 }
 
@@ -428,7 +640,7 @@ function Get-BarHtml {
 }
 
 function New-ReportBody {
-    param($Findings, $Sections)
+    param($Findings, $Sections, [int]$MaxHtmlRows = 2000)
     $sb = New-Object System.Text.StringBuilder
     $f = @($Findings)
     $counts = @(
@@ -468,7 +680,9 @@ function New-ReportBody {
                         if ($isUsage -and $c -eq 'Storage') { [void]$sb.Append("<th style='width:26%'>Usage</th>") }
                     }
                     [void]$sb.Append("</tr>")
+                    $n = 0
                     foreach ($r in $rows) {
+                        $n++; if ($n -gt $MaxHtmlRows) { break }
                         [void]$sb.Append("<tr>")
                         foreach ($c in $cols) {
                             $v = $r.$c
@@ -479,6 +693,7 @@ function New-ReportBody {
                         [void]$sb.Append("</tr>")
                     }
                     [void]$sb.Append("</table></div>")
+                    if ($rows.Count -gt $MaxHtmlRows) { [void]$sb.Append("<p class='note'>Showing the first $MaxHtmlRows of $($rows.Count) rows. All rows are in the Excel and JSON files.</p>") }
                 }
             }
         }
@@ -518,7 +733,7 @@ function New-ViewerHtml {
     param($Meta, $Body, [string]$Json)
     $css = @'
 *{box-sizing:border-box}body{margin:0;background:#F6F7FB;color:#0F172A;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.55}
-.wrap{max-width:1150px;margin:0 auto;padding:26px 22px 40px}
+.wrap{max-width:1250px;margin:0 auto;padding:26px 22px 40px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -531,7 +746,7 @@ h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.4px}
 h2{font-size:17px;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid #E60000;display:inline-block}
 .tw{overflow-x:auto;background:#fff;border:1px solid #E3E7EF;border-radius:12px}
 table{border-collapse:collapse;width:100%}
-th{background:#1F2937;color:#fff;text-align:start;padding:9px 11px;font-size:13px}
+th{background:#1F2937;color:#fff;text-align:start;padding:9px 11px;font-size:13px;white-space:nowrap}
 td{padding:8px 11px;border-top:1px solid #EEF1F6;vertical-align:top;font-size:13px}
 td.key{background:#F8FAFC;font-weight:600;width:34%}
 table.score{margin:6px 0 4px;border-collapse:separate;border-spacing:10px 0;margin-inline:-10px}
@@ -620,7 +835,7 @@ function Export-WordDocument {
         $doc.Close($false)
         return $true
     } catch {
-        Write-Host "  Microsoft Word is not installed, so no .docx was created. The web report has everything." -ForegroundColor Yellow
+        if (-not $Script:Quiet) { Write-Host "  Microsoft Word is not installed, so no .docx was created. The web report has everything." -ForegroundColor Yellow }
         return $false
     } finally {
         if ($word) {
@@ -692,65 +907,80 @@ function Copy-ToClipboard {
     try { $Text | clip.exe; return $true } catch { return $false }
 }
 
-function Save-ToolkitReport {
-    # Always saves: Word or Excel report + web report (with a Copy JSON button) + .json data file.
-    param([string]$Tool, [string]$Title, [string]$Subject, [string]$Tenant, $Findings, $Sections,
-          [ValidateSet('Word','Excel')][string]$Format, [switch]$Landscape)
-    Write-Title "SAVING THE REPORT"
-    Write-Host "  $($Script:WaitText)" -ForegroundColor Yellow
-    $stamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
-    $safe = ($Subject -replace '[\\/:*?"<>|\s]', '_')
-    if ($safe.Length -gt 60) { $safe = $safe.Substring(0, 60) }
-    $base = "{0}_{1}_{2}" -f $Tool, $safe, $stamp
+function Get-SafeName {
+    param([string]$Text, [int]$Max = 60)
+    $s = ($Text -replace '[\\/:*?"<>|\s]', '_')
+    if ($s.Length -gt $Max) { $s = $s.Substring(0, $Max) }
+    $s
+}
+
+function New-ReportFolder {
+    param([string]$Tool, [string]$Subject)
+    $base = "{0}_{1}_{2}" -f $Tool, (Get-SafeName $Subject), (Get-Date -Format 'yyyy-MM-dd_HHmmss')
     $folder = Join-Path $Script:ReportRoot $base
     New-Item -ItemType Directory -Path $folder -Force | Out-Null
+    $folder
+}
+
+function Save-ToolkitReport {
+    <#
+      Always saves: Word or Excel report + web report (with a Copy JSON button) + .json data file.
+      -Folder : save inside an existing folder (used for many users).
+      -NoMenu : save quietly without the Open/Copy menu (used for the per-user files).
+    #>
+    param([string]$Tool, [string]$Title, [string]$Subject, [string]$Tenant, $Findings, $Sections,
+          [ValidateSet('Word','Excel')][string]$Format, [switch]$Landscape, [string]$Folder, [switch]$NoMenu)
+    if (-not $NoMenu) { Write-Title "SAVING THE REPORT"; Write-Host "  $($Script:WaitText)" -ForegroundColor Yellow }
+    if ($Folder) { if (-not (Test-Path $Folder)) { New-Item -ItemType Directory -Path $Folder -Force | Out-Null } }
+    else { $Folder = New-ReportFolder -Tool $Tool -Subject $Subject }
+    $base = "{0}_{1}" -f $Tool, (Get-SafeName $Subject)
 
     $meta = [pscustomobject]@{ Tool = $Tool; Title = $Title; Subject = $Subject; Tenant = $Tenant; Generated = (Get-Date).ToString('yyyy-MM-dd HH:mm', $Script:Inv); Version = $Script:ToolkitVersion }
 
     $json = New-ReportJson -Meta $meta -Findings $Findings -Sections $Sections
-    $jsonPath = Join-Path $folder "$base.json"
+    $jsonPath = Join-Path $Folder "$base.json"
     [System.IO.File]::WriteAllText($jsonPath, $json, (New-Object System.Text.UTF8Encoding($false)))
 
     $body = New-ReportBody -Findings $Findings -Sections $Sections
-    $viewPath = Join-Path $folder "$base.html"
+    $viewPath = Join-Path $Folder "$base.html"
     [System.IO.File]::WriteAllText($viewPath, (New-ViewerHtml -Meta $meta -Body $body -Json $json), (New-Object System.Text.UTF8Encoding($true)))
 
     $main = $viewPath
     if ($Format -eq 'Word') {
-        $docx = Join-Path $folder "$base.docx"
+        $docx = Join-Path $Folder "$base.docx"
         if (Export-WordDocument -Html (New-WordHtml -Meta $meta -Body $body -Json $json) -DocxPath $docx -Landscape:$Landscape) { $main = $docx }
     } else {
-        $xlsx = Join-Path $folder "$base.xlsx"
+        $xlsx = Join-Path $Folder "$base.xlsx"
         if (Export-ExcelFromSections -Path $xlsx -Meta $meta -Findings $Findings -Sections $Sections) { $main = $xlsx }
         else {
             Write-Host "  Saving CSV files instead (they open in Excel)." -ForegroundColor Yellow
             foreach ($s in @($Sections)) {
                 $n = ($s.Title -replace '[^A-Za-z0-9]+', '_')
-                @(Get-SheetRows $s) | Export-Csv -Path (Join-Path $folder "$n.csv") -NoTypeInformation -Encoding UTF8
+                @(Get-SheetRows $s) | Export-Csv -Path (Join-Path $Folder "$n.csv") -NoTypeInformation -Encoding UTF8
             }
         }
     }
+    if ($NoMenu) { return $main }
 
     Write-Host ""
     Write-Host "  Report saved in:" -ForegroundColor Green
-    Write-Host "  $folder" -ForegroundColor Green
+    Write-Host "  $Folder" -ForegroundColor Green
     Write-Host "    - $(Split-Path $main -Leaf)"
     if ($main -ne $viewPath) { Write-Host "    - $(Split-Path $viewPath -Leaf)   (web view with a 'Copy JSON' button)" }
     Write-Host "    - $(Split-Path $jsonPath -Leaf)   (raw data in JSON format)"
+    if (Test-Path (Join-Path $Folder 'Per-user reports')) { Write-Host "    - Per-user reports\   (one Word report for each one)" }
     Write-Host "  Send this folder to your support team if you need help." -ForegroundColor DarkGray
 
     while ($true) {
         Write-Host ""
         Write-Host "  [O] Open report   [W] Open web view   [F] Open folder   [J] Copy JSON   [Enter] Continue" -ForegroundColor Cyan
         $k = ([string](Read-Host "  Choose")).Trim().ToUpper()
-        switch ($k) {
-            'O' { Invoke-Item $main }
-            'W' { Invoke-Item $viewPath }
-            'F' { Invoke-Item $folder }
-            'J' { if (Copy-ToClipboard $json) { Write-Host "  JSON copied to the clipboard." -ForegroundColor Green } else { Write-Host "  Could not copy. Open the .json file instead." -ForegroundColor Yellow } }
-            ''  { return }
-            default { Write-Host "  Please type O, W, F, J, or just press Enter." -ForegroundColor DarkGray }
-        }
+        if     ($k -eq 'O') { Invoke-Item $main }
+        elseif ($k -eq 'W') { Invoke-Item $viewPath }
+        elseif ($k -eq 'F') { Invoke-Item $Folder }
+        elseif ($k -eq 'J') { if (Copy-ToClipboard $json) { Write-Host "  JSON copied to the clipboard." -ForegroundColor Green } else { Write-Host "  Could not copy. Open the .json file instead." -ForegroundColor Yellow } }
+        elseif ($k -eq '')  { return $main }
+        else { Write-Host "  Please type O, W, F, J, or just press Enter." -ForegroundColor DarkGray }
     }
 }
 
@@ -775,29 +1005,18 @@ function Get-LicenseName { param([string]$Sku) if ($Script:LicenseNames[$Sku]) {
 #endregion ======================================================================
 
 
-try {
-    Write-Title "M365 SUPPORT TOOLKIT  |  Mailbox Issues Check"
-    if (-not (Initialize-Toolkit -Modules @('ExchangeOnlineManagement') -MinVersions @{ 'ExchangeOnlineManagement' = '3.2.0' })) { return }
+# =====================================================================
+#  Checks ONE mailbox. Returns a result object.
+# =====================================================================
+function Get-OneMailboxCheck {
+    param([string]$Id)
+    Write-Wait "Checking $Id"
+    $mbx = $null
+    try { $mbx = Get-Mailbox -Identity $Id -ErrorAction Stop } catch {}
+    if (-not $mbx) { return [pscustomobject]@{ Ok = $false; Id = $Id; Error = 'Mailbox not found' } }
 
-    try { $conn = Connect-ToolkitExchange } catch { Show-ConnectError $_; return }
-    $tenant = $conn.Tenant
-
-    do {
-        $again = $true
-        if (-not $Mailbox) { $Mailbox = ([string](Read-Host "`nEnter the mailbox email address")).Trim() }
-        if (-not $Mailbox) { continue }
-
-        Write-Wait "Checking $Mailbox"
-        $mbx = $null
-        try { $mbx = Get-Mailbox -Identity $Mailbox -ErrorAction Stop } catch {}
-        if (-not $mbx) {
-            Write-Host "Mailbox '$Mailbox' was not found. Check the spelling and try again." -ForegroundColor Red
-            $Mailbox = $null
-            continue
-        }
+    try {
         $findings = @()
-
-        # ---------- Size and quota ----------
         $stats = $null
         try { $stats = Get-MailboxStatistics -Identity $mbx.Identity -ErrorAction Stop } catch {}
         $sizeB  = if ($stats) { Get-Bytes $stats.TotalItemSize } else { $null }
@@ -809,13 +1028,13 @@ try {
             elseif ($pct -ge 85) { $findings += New-Finding Warning "Mailbox is $pct% full. Archive or clean up soon." }
         }
         $storage = @(New-UsageRow -Name 'Mailbox' -Used $sizeB -Total $totalB)
-        if (([string]$mbx.ArchiveStatus -eq 'Active') -or ([string]$mbx.ArchiveGuid -and [string]$mbx.ArchiveGuid -ne '00000000-0000-0000-0000-000000000000')) {
+        $archOn = ([string]$mbx.ArchiveStatus -eq 'Active') -or ([string]$mbx.ArchiveGuid -and [string]$mbx.ArchiveGuid -ne '00000000-0000-0000-0000-000000000000')
+        if ($archOn) {
             $aUsed = $null; try { $aUsed = Get-Bytes (Get-MailboxStatistics -Identity $mbx.Identity -Archive -ErrorAction Stop).TotalItemSize } catch {}
             $storage += New-UsageRow -Name 'Archive mailbox (extra storage)' -Used $aUsed -Total (Get-Bytes $mbx.ArchiveQuota)
         }
         if ($stats) { $storage += New-UsageRow -Name 'Recoverable Items (deleted items)' -Used (Get-Bytes $stats.TotalDeletedItemSize) -Total (Get-Bytes $mbx.RecoverableItemsQuota) }
 
-        # ---------- Forwarding ----------
         $fwd = @()
         if ($mbx.ForwardingSmtpAddress) { $fwd += "To external/SMTP: $($mbx.ForwardingSmtpAddress -replace '^smtp:', '')" }
         if ($mbx.ForwardingAddress)     { $fwd += "To internal recipient: $($mbx.ForwardingAddress)" }
@@ -824,7 +1043,6 @@ try {
             else { $findings += New-Finding Critical "Mail forwarding is ON and NO copy is kept in the mailbox: $($fwd -join ' | ')" }
         }
 
-        # ---------- Inbox rules ----------
         $rules = @()
         try {
             foreach ($r in @(Get-InboxRule -Mailbox $mbx.Identity -ErrorAction Stop)) {
@@ -843,23 +1061,16 @@ try {
                 if ($r.SubjectOrBodyContainsWords) { $conds += "Subject/body has: $(@($r.SubjectOrBodyContainsWords) -join ', ')" }
                 if ($r.SentTo)                   { $conds += "Sent to: $(@($r.SentTo) -join ', ')" }
                 if (-not $conds.Count)           { $conds += 'ALL messages' }
-
                 $status = 'Healthy'
                 $risky = $r.Enabled -and ($r.DeleteMessage -or $r.SoftDeleteMessage -or $r.ForwardTo -or $r.RedirectTo -or $r.ForwardAsAttachmentTo -or ($r.MarkAsRead -and $r.MoveToFolder) -or ($r.MoveToFolder -match 'RSS|Deleted Items|Conversation History|Archive|Junk'))
                 if ($risky) { $status = 'Warning' }
                 if ($risky -and $conds -contains 'ALL messages') { $status = 'Critical' }
-                $rules += [pscustomobject][ordered]@{
-                    'Rule'    = $r.Name
-                    'Enabled' = [bool]$r.Enabled
-                    'When'    = ($conds -join ' | ')
-                    'Action'  = ($actions -join ' | ')
-                    'Status'  = $status
-                }
+                $rules += [pscustomobject][ordered]@{ 'Rule' = $r.Name; 'Enabled' = [bool]$r.Enabled; 'When' = ($conds -join ' | '); 'Action' = ($actions -join ' | '); 'Status' = $status }
             }
         } catch { $findings += New-Finding Info 'Could not read inbox rules (missing permission).' }
-        foreach ($b in @($rules | Where-Object { $_.Status -ne 'Healthy' })) { $findings += New-Finding $b.Status "Inbox rule '$($b.Rule)' may hide emails: $($b.Action)" }
+        $badRules = @($rules | Where-Object { $_.Status -ne 'Healthy' })
+        foreach ($b in $badRules) { $findings += New-Finding $b.Status "Inbox rule '$($b.Rule)' may hide emails: $($b.Action)" }
 
-        # ---------- Junk / blocked senders ----------
         $blocked = @()
         try {
             $junk = Get-MailboxJunkEmailConfiguration -Identity $mbx.Identity -ErrorAction Stop
@@ -867,7 +1078,6 @@ try {
             if ($blocked.Count -gt 0) { $findings += New-Finding Info "$($blocked.Count) blocked sender(s)/domain(s) in Junk settings. Check if the missing sender is one of them." }
         } catch {}
 
-        # ---------- Delegates ----------
         $perms = @()
         try {
             Get-MailboxPermission -Identity $mbx.Identity -ErrorAction Stop | Where-Object { $_.User -notlike 'NT AUTHORITY\*' -and -not $_.IsInherited -and $_.User -notlike 'S-1-5-*' } | ForEach-Object {
@@ -882,12 +1092,11 @@ try {
         foreach ($s in @($mbx.GrantSendOnBehalfTo)) { if ($s) { $perms += [pscustomobject][ordered]@{ 'Who' = [string]$s; 'Access' = 'Send on behalf'; 'Type' = 'Send on behalf' } } }
         if ($perms.Count) { $findings += New-Finding Info "$($perms.Count) delegate permission(s) on this mailbox. Delegates can read, move, or delete emails." }
 
-        # ---------- Auto reply and access ----------
         $auto = $null; try { $auto = Get-MailboxAutoReplyConfiguration -Identity $mbx.Identity -ErrorAction Stop } catch {}
         if ($auto -and $auto.AutoReplyState -ne 'Disabled') { $findings += New-Finding Info "Automatic replies (Out of Office) are $($auto.AutoReplyState)." }
         $cas = $null; try { $cas = Get-CASMailbox -Identity $mbx.Identity -ErrorAction Stop } catch {}
+        $off = @()
         if ($cas) {
-            $off = @()
             if (-not $cas.OWAEnabled)        { $off += 'Outlook on the web' }
             if (-not $cas.MAPIEnabled)       { $off += 'Outlook desktop (MAPI)' }
             if (-not $cas.ActiveSyncEnabled) { $off += 'Mobile (ActiveSync)' }
@@ -895,7 +1104,7 @@ try {
             if ($off.Count) { $findings += New-Finding Warning "These access methods are DISABLED: $($off -join ', ')" }
         }
         if ($mbx.HiddenFromAddressListsEnabled) { $findings += New-Finding Info 'Mailbox is hidden from the address book (GAL).' }
-        if ($mbx.AccountDisabled) { $findings += New-Finding Critical 'The account linked to this mailbox is disabled.' }
+        if ($mbx.AccountDisabled -and [string]$mbx.RecipientTypeDetails -eq 'UserMailbox') { $findings += New-Finding Critical 'The account linked to this mailbox is disabled.' }
         if (-not ($findings | Where-Object { $_.Level -in 'Critical','Warning' })) { $findings += New-Finding Healthy 'No forwarding, risky rules, or quota problems found.' }
 
         $details = [ordered]@{
@@ -923,23 +1132,6 @@ try {
             'Outlook on the web' = [bool]$cas.OWAEnabled; 'Outlook desktop (MAPI)' = [bool]$cas.MAPIEnabled; 'Mobile (ActiveSync)' = [bool]$cas.ActiveSyncEnabled
             'EWS' = [bool]$cas.EwsEnabled; 'POP' = [bool]$cas.PopEnabled; 'IMAP' = [bool]$cas.ImapEnabled } } else { [ordered]@{ 'Access' = 'Could not read' } }
 
-        # ---------- Show on screen ----------
-        Write-Title "MAILBOX DETAILS"
-        Show-KeyValue $details
-        Write-Title "STORAGE"
-        Show-Usage $storage
-        Write-Title "INBOX RULES ($($rules.Count))"
-        foreach ($r in $rules) {
-            $c = switch ($r.Status) { 'Critical' {'Red'} 'Warning' {'Yellow'} default {'Gray'} }
-            Write-Host "  - $($r.Rule)  [Enabled: $($r.Enabled)]" -ForegroundColor $c
-            Write-Host "      When: $($r.When)" -ForegroundColor DarkGray
-            Write-Host "      Then: $($r.Action)" -ForegroundColor DarkGray
-        }
-        Write-Title "DELEGATES ($($perms.Count))"
-        $perms | ForEach-Object { Write-Host "  - $($_.Who): $($_.Access)" }
-        Show-Findings $findings
-
-        # ---------- Save the report (always) ----------
         $sections = @(
             New-ReportSection -Title 'Mailbox details' -Type KeyValue -Data $details
             New-ReportSection -Title 'Storage (used / free / total)' -Type Usage -Data $storage
@@ -948,10 +1140,146 @@ try {
             New-ReportSection -Title 'Access methods'  -Type KeyValue -Data $access
             New-ReportSection -Title 'Blocked senders and domains' -Type Text -Data $(if ($blocked.Count) { ($blocked | Select-Object -First 200) -join ', ' } else { 'None' })
         )
-        Save-ToolkitReport -Tool 'MailboxCheck' -Title 'Mailbox Health Report' -Subject ([string]$mbx.PrimarySmtpAddress) -Tenant $tenant -Findings $findings -Sections $sections -Format Word -Landscape
 
-        $Mailbox = $null
-        $again = Read-YesNo "`nCheck another mailbox?"
+        $smtp = [string]$mbx.PrimarySmtpAddress
+        $summaryRow = [pscustomobject][ordered]@{
+            'Mailbox'         = $smtp
+            'Display name'    = $mbx.DisplayName
+            'Type'            = $mbx.RecipientTypeDetails
+            'Used'            = $details['Used']
+            'Free'            = $details['Free (remaining)']
+            'Total'           = $details['Mailbox size limit (total)']
+            'Used %'          = $details['Used %']
+            'Archive'         = $(if ($archOn) { 'Enabled' } else { 'Not enabled' })
+            'Forwarding'      = $details['Forwarding']
+            'Risky rules'     = $badRules.Count
+            'Delegates'       = $perms.Count
+            'Blocked senders' = $blocked.Count
+            'Disabled access' = ($off -join ', ')
+            'Critical'        = @($findings | Where-Object { $_.Level -eq 'Critical' }).Count
+            'Warnings'        = @($findings | Where-Object { $_.Level -eq 'Warning' }).Count
+            'Status'          = Get-WorstLevel $findings
+        }
+
+        [pscustomobject]@{
+            Ok = $true; Id = $Id; Smtp = $smtp; Findings = $findings; Sections = $sections; Summary = $summaryRow
+            Details = $details; Storage = $storage; Rules = $rules; Perms = $perms
+        }
+    } catch {
+        return [pscustomobject]@{ Ok = $false; Id = $Id; Error = $_.Exception.Message }
+    }
+}
+
+function Show-OneMailboxCheck {
+    param($R)
+    Write-Title "MAILBOX DETAILS"
+    Show-KeyValue $R.Details
+    Write-Title "STORAGE"
+    Show-Usage $R.Storage
+    Write-Title "INBOX RULES ($(@($R.Rules).Count))"
+    foreach ($r in @($R.Rules)) {
+        $c = switch ($r.Status) { 'Critical' {'Red'} 'Warning' {'Yellow'} default {'Gray'} }
+        Write-Host "  - $($r.Rule)  [Enabled: $($r.Enabled)]" -ForegroundColor $c
+        Write-Host "      When: $($r.When)" -ForegroundColor DarkGray
+        Write-Host "      Then: $($r.Action)" -ForegroundColor DarkGray
+    }
+    Write-Title "DELEGATES ($(@($R.Perms).Count))"
+    $R.Perms | ForEach-Object { Write-Host "  - $($_.Who): $($_.Access)" }
+    Show-Findings $R.Findings
+}
+
+# =====================================================================
+#  MAIN
+# =====================================================================
+try {
+    Write-Title "M365 SUPPORT TOOLKIT  |  Mailbox Issues Check"
+    Write-Highlight Safe @('READ-ONLY: this script only reads information.', 'It does NOT change anything in your Microsoft 365 tenant.')
+    Show-Steps @(
+        'Check PowerShell on this PC and install what is missing (one time).'
+        'Sign in to Exchange Online with an admin account.'
+        'Choose which mailboxes to check: one, several, a file, a group, or all.'
+        'The script checks forwarding, inbox rules, storage, delegates, and access.'
+        'The report is saved automatically on your Desktop in "M365 Toolkit Reports".'
+    )
+    if (-not (Initialize-Toolkit -Modules @('ExchangeOnlineManagement') -MinVersions @{ 'ExchangeOnlineManagement' = '3.2.0' })) { return }
+
+    try { $conn = Connect-ToolkitExchange } catch { Show-ConnectError $_; return }
+    $tenant = $conn.Tenant
+
+    do {
+        $ids = @(Select-ToolkitUsers -Source Exchange -Noun 'mailbox' -SecondsEach 5)
+        if (-not $ids.Count) { break }
+
+        if ($ids.Count -eq 1) {
+            $res = Get-OneMailboxCheck $ids[0]
+            if (-not $res.Ok) { Write-Host "`n  $($ids[0]): $($res.Error). Check the spelling and try again." -ForegroundColor Red }
+            else {
+                Show-OneMailboxCheck $res
+                [void](Save-ToolkitReport -Tool 'MailboxCheck' -Title 'Mailbox Health Report' -Subject $res.Smtp -Tenant $tenant -Findings $res.Findings -Sections $res.Sections -Format Word -Landscape)
+            }
+        } else {
+            Write-Host ""
+            $perUser = Read-YesNo "Also create a separate Word report for each mailbox? (slower - choose N for many mailboxes)"
+            Write-Title "CHECKING $($ids.Count) MAILBOXES"
+            Write-Host "  $($Script:WaitText)" -ForegroundColor Yellow
+            $results = @(); $i = 0
+            $Script:Quiet = $true
+            try {
+                foreach ($id in $ids) {
+                    $i++
+                    Write-Progress -Activity $Script:WaitText -Status "Mailbox $i of $($ids.Count): $id" -PercentComplete (($i / $ids.Count) * 100)
+                    $r = Get-OneMailboxCheck $id
+                    $results += $r
+                    Write-BatchLine -Index $i -Total $ids.Count -Name $id -Result $r
+                }
+            } finally { $Script:Quiet = $false; Write-Progress -Activity $Script:WaitText -Completed }
+
+            $ok  = @($results | Where-Object { $_.Ok })
+            $bad = @($results | Where-Object { -not $_.Ok })
+            $folder = New-ReportFolder -Tool 'MailboxCheck' -Subject "$($ids.Count)_mailboxes"
+
+            if ($perUser -and $ok.Count) {
+                Write-Wait "Creating one Word report for each mailbox"
+                $Script:Quiet = $true
+                try {
+                    $j = 0
+                    foreach ($r in $ok) {
+                        $j++
+                        Write-Progress -Activity $Script:WaitText -Status "Word report $j of $($ok.Count): $($r.Smtp)" -PercentComplete (($j / $ok.Count) * 100)
+                        [void](Save-ToolkitReport -Tool 'MailboxCheck' -Title 'Mailbox Health Report' -Subject $r.Smtp -Tenant $tenant -Findings $r.Findings -Sections $r.Sections -Format Word -Landscape -Folder (Join-Path $folder 'Per-user reports') -NoMenu)
+                    }
+                } finally { $Script:Quiet = $false; Write-Progress -Activity $Script:WaitText -Completed }
+            }
+
+            $allFindings = @(foreach ($r in $ok) { foreach ($f in $r.Findings) { if ($f.Level -ne 'Healthy') { [pscustomobject][ordered]@{ 'Mailbox' = $r.Smtp; 'Status' = $f.Level; 'Finding' = $f.Text } } } })
+            $allFindings = @($allFindings | Sort-Object @{ Expression = { @{ Critical = 0; Warning = 1; Info = 2 }[$_.Status] } }, Mailbox)
+            $allRules    = @(foreach ($r in $ok) { foreach ($x in $r.Rules) { if ($x.Status -ne 'Healthy') { $o = [ordered]@{ 'Mailbox' = $r.Smtp }; foreach ($p in $x.PSObject.Properties) { $o[$p.Name] = $p.Value }; [pscustomobject]$o } } })
+            $allPerms    = @(foreach ($r in $ok) { foreach ($x in $r.Perms) { $o = [ordered]@{ 'Mailbox' = $r.Smtp }; foreach ($p in $x.PSObject.Properties) { $o[$p.Name] = $p.Value }; [pscustomobject]$o } })
+            $failedRows  = @($bad | ForEach-Object { [pscustomobject][ordered]@{ 'Mailbox' = $_.Id; 'Reason' = $_.Error } })
+
+            $nCrit = @($ok | Where-Object { $_.Summary.Status -eq 'Critical' }).Count
+            $nWarn = @($ok | Where-Object { $_.Summary.Status -eq 'Warning' }).Count
+            $nOk   = @($ok | Where-Object { $_.Summary.Status -eq 'Healthy' }).Count
+            $batchFindings = @()
+            if ($nCrit) { $batchFindings += New-Finding Critical "$nCrit mailbox(es) have CRITICAL problems. Filter the 'Summary' sheet by Status = Critical." }
+            if ($nWarn) { $batchFindings += New-Finding Warning "$nWarn mailbox(es) have warnings." }
+            if ($nOk)   { $batchFindings += New-Finding Healthy "$nOk mailbox(es) have no problems." }
+            if ($bad.Count) { $batchFindings += New-Finding Warning "$($bad.Count) mailbox(es) could not be checked. See the 'Could not check' sheet." }
+
+            Write-Title "RESULT FOR $($ids.Count) MAILBOXES"
+            Write-Host ("  Critical: {0}    Warning: {1}    Healthy: {2}    Not checked: {3}" -f $nCrit, $nWarn, $nOk, $bad.Count)
+            Show-Findings $batchFindings
+
+            $sections = @(
+                New-ReportSection -Title 'Summary' -Type Table -Data @($ok | ForEach-Object { $_.Summary } | Sort-Object @{ Expression = { @{ Critical = 0; Warning = 1; Healthy = 2 }[$_.Status] } }, Mailbox) -Note 'One row per mailbox. Use the filter on the Status column to see the mailboxes that need attention first.'
+                New-ReportSection -Title 'All findings by mailbox' -Type Table -Data $allFindings
+                New-ReportSection -Title 'Risky inbox rules' -Type Table -Data $allRules
+                New-ReportSection -Title 'Delegates' -Type Table -Data $allPerms
+                New-ReportSection -Title 'Could not check' -Type Table -Data $failedRows
+            )
+            [void](Save-ToolkitReport -Tool 'MailboxCheck' -Title "Mailbox Health Report - $($ids.Count) mailboxes" -Subject "$($ids.Count)_mailboxes" -Tenant $tenant -Findings $batchFindings -Sections $sections -Format Excel -Folder $folder)
+        }
+        $again = Read-YesNo "`nCheck more mailboxes?"
     } while ($again)
 }
 catch {
