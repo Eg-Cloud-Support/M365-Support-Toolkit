@@ -7,7 +7,7 @@
     Required role: Global Reader (or License Administrator)
     Requires: Microsoft.Graph PowerShell module
 .VERSION
-    1.0 - M365 Support Toolkit (Eg-Cloud-Support)
+    1.1 - M365 Support Toolkit (Eg-Cloud-Support)
 .EXAMPLE
     .\Get-LicenseReport.ps1
 #>
@@ -16,6 +16,7 @@
 if (-not (Get-Module -ListAvailable -Name Microsoft.Graph.Users)) {
     Write-Host "Microsoft Graph module is not installed." -ForegroundColor Red
     Write-Host "Run this first: Install-Module Microsoft.Graph -Scope CurrentUser" -ForegroundColor Yellow
+    Read-Host "`nPress Enter to close this window"
     return
 }
 
@@ -89,4 +90,8 @@ $path = Join-Path ([Environment]::GetFolderPath("Desktop")) ("LicenseReport_{0:y
 $report | Sort-Object "Display Name" | Export-Csv -Path $path -NoTypeInformation -Encoding UTF8
 Write-Host "`nReport saved to: $path" -ForegroundColor Green
 
+$open = Read-Host "`nOpen the report now? (Y/N)"
+if ($open -match '^(y|yes)$') { Invoke-Item $path }
+
 Disconnect-MgGraph | Out-Null
+Read-Host "`nPress Enter to close this window"

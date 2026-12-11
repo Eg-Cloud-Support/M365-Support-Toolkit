@@ -94,17 +94,17 @@
 
     <h2 id="howto">How to run a script</h2>
     <ol>
-      <li>Click the script name, then click <b>Download raw file</b> on GitHub.</li>
-      <li>Open <b>PowerShell</b> as Administrator.</li>
-      <li>Install the Microsoft Graph module (one time only):</li>
+      <li>Click the script name, then click the <b>Download raw file</b> button on GitHub.</li>
+      <li>Install the Microsoft Graph module (one time only). Open <b>PowerShell</b> and run:</li>
     </ol>
     <pre>Install-Module Microsoft.Graph -Scope CurrentUser</pre>
-    <ol start="4">
-      <li>Go to the folder where you saved the script and run it:</li>
+    <ol start="3">
+      <li>Go to the downloaded file, <b>right-click</b> it, and choose <b>Run with PowerShell</b>.<br>
+          <small>Double-clicking opens the script in Notepad. This is a normal Windows safety feature.</small></li>
+      <li>Sign in with an admin account when asked.</li>
+      <li>The window stays open until you press <b>Enter</b>, so you can read the results.</li>
     </ol>
-    <pre>cd $HOME\Downloads
-.\Get-UserInfo.ps1</pre>
-    <p>If Windows blocks the script, run this once: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></p>
+    <div class="note">If Windows says the file is blocked: right-click the file &rarr; <b>Properties</b> &rarr; tick <b>Unblock</b> &rarr; <b>OK</b>.</div>
   </main>
 </div>
 

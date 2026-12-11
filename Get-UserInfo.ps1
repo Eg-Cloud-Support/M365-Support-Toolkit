@@ -6,7 +6,7 @@
     Required role: Global Reader (or User Administrator)
     Requires: Microsoft.Graph PowerShell module
 .VERSION
-    1.0 - M365 Support Toolkit (Eg-Cloud-Support)
+    1.1 - M365 Support Toolkit (Eg-Cloud-Support)
 .EXAMPLE
     .\Get-UserInfo.ps1
     .\Get-UserInfo.ps1 -UserPrincipalName user@contoso.com
@@ -20,6 +20,7 @@ param(
 if (-not (Get-Module -ListAvailable -Name Microsoft.Graph.Users)) {
     Write-Host "Microsoft Graph module is not installed." -ForegroundColor Red
     Write-Host "Run this first: Install-Module Microsoft.Graph -Scope CurrentUser" -ForegroundColor Yellow
+    Read-Host "`nPress Enter to close this window"
     return
 }
 
@@ -27,8 +28,9 @@ if (-not (Get-Module -ListAvailable -Name Microsoft.Graph.Users)) {
 Write-Host "`nConnecting to Microsoft 365... (sign in with an admin account)" -ForegroundColor Cyan
 Connect-MgGraph -Scopes "User.Read.All","Directory.Read.All","AuditLog.Read.All","UserAuthenticationMethod.Read.All" -NoWelcome
 
+do {
 if (-not $UserPrincipalName) {
-    $UserPrincipalName = Read-Host "Enter the user's email (UPN)"
+    $UserPrincipalName = Read-Host "`nEnter the user's email (UPN)"
 }
 
 # ---- Get the user ----
@@ -42,7 +44,9 @@ catch {
     }
     catch {
         Write-Host "User '$UserPrincipalName' was not found." -ForegroundColor Red
-        return
+        $UserPrincipalName = $null
+        $again = 'y'
+        continue
     }
 }
 
@@ -102,4 +106,9 @@ catch {
 }
 
 Write-Host "`nDone." -ForegroundColor Cyan
+$UserPrincipalName = $null
+$again = Read-Host "`nCheck another user? (Y/N)"
+} while ($again -match '^(y|yes)$')
+
 Disconnect-MgGraph | Out-Null
+Read-Host "`nPress Enter to close this window"
