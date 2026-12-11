@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>M365 Support Toolkit</title>
-<meta name="description" content="Free, read-only PowerShell scripts to check and troubleshoot Microsoft 365. Designed by Khaled Wefky.">
+<meta name="description" content="Free PowerShell scripts to check and safely fix Microsoft 365. Designed by Khaled Wefky.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='kw0' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23E60000'/%3E%3Cstop offset='1' stop-color='%23FF7A59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url%28%23kw0%29'/%3E%3Cpath d='M15 21l12 11-12 11' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='30' y='39' width='17' height='5.5' rx='2.75' fill='%23fff'/%3E%3Ccircle cx='47' cy='19' r='9.5' fill='%23fff'/%3E%3Cpath d='M42.6 19.3l3.2 3.1 5.6-6' fill='none' stroke='%2316A34A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='kw0' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23E60000'/%3E%3Cstop offset='1' stop-color='%23FF7A59'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url%28%23kw0%29'/%3E%3Cpath d='M15 21l12 11-12 11' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='30' y='39' width='17' height='5.5' rx='2.75' fill='%23fff'/%3E%3Ccircle cx='47' cy='19' r='9.5' fill='%23fff'/%3E%3Cpath d='M42.6 19.3l3.2 3.1 5.6-6' fill='none' stroke='%2316A34A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"><meta name="theme-color" content="#E60000">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f8fb;--surface:#fff;--surface2:#f1f3f7;--text:#0f172a;--muted:#5b6478;--border:#e4e8ef;--brand:#e60000;--brand2:#ff7a59;--ink:#111827;--ok:#16a34a;
+:root{--bg:#f7f8fb;--surface:#fff;--surface2:#f1f3f7;--text:#0f172a;--muted:#5b6478;--border:#e4e8ef;--brand:#e60000;--brand2:#ff7a59;--ink:#111827;--ok:#16a34a;--chg:#c2410c;
 --shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.05);
 --font-en:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--font-ar:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
-[data-theme="dark"]{--bg:#0b0f19;--surface:#121826;--surface2:#1a2233;--text:#e6e9f2;--muted:#9aa4ba;--border:#243049;--ink:#e6e9f2;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3)}
+[data-theme="dark"]{--bg:#0b0f19;--surface:#121826;--surface2:#1a2233;--text:#e6e9f2;--muted:#9aa4ba;--border:#243049;--ink:#e6e9f2;--chg:#fb923c;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--font-en);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
 html[lang="ar"] body{font-family:var(--font-ar);line-height:1.85}
@@ -44,15 +44,18 @@ section{padding:44px 0}
 .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand)}
 html[lang="ar"] .eyebrow{letter-spacing:0;font-size:14px}
 h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.6px;margin:4px 0 8px}html[lang="ar"] h2{letter-spacing:0}
-.sub{color:var(--muted);margin:0;max-width:680px}.head{margin-bottom:22px}
+.sub{color:var(--muted);margin:0;max-width:700px}.head{margin-bottom:22px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .chip{border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:7px 15px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 .chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.fix{border-color:color-mix(in srgb,var(--chg) 40%,var(--border));color:var(--chg)}
+.chip.fix.active{background:var(--chg);border-color:var(--chg);color:#fff}
 .pinned{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--brand);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14.5px}
 .pinned.show{display:flex}.link-btn{border:none;background:none;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;padding:4px 2px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s;scroll-margin-top:90px}
 .card:hover{border-color:color-mix(in srgb,var(--brand) 30%,var(--border))}
+.card.changes{border-top:4px solid var(--chg)}
 .card.focus{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 16%,transparent),var(--shadow)}
 .card-head{display:flex;align-items:center;gap:12px}
 .ico{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--surface2)}
@@ -61,12 +64,14 @@ html[lang="ar"] .card h3{text-align:right}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
 .tag.ro{color:var(--ok);background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.25)}
+.tag.ch{color:#fff;background:var(--chg);border-color:var(--chg)}
 .tag.xl{color:#107c41;background:rgba(16,124,65,.08);border-color:rgba(16,124,65,.25)}
 .tag.wd{color:#185abd;background:rgba(24,90,189,.08);border-color:rgba(24,90,189,.25)}
 .tag.mu{color:#7c3aed;background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.25)}
 [data-theme="dark"] .tag.xl{color:#4ade80}[data-theme="dark"] .tag.wd{color:#7aa7ff}[data-theme="dark"] .tag.mu{color:#c4b5fd}
 .card p.desc{margin:0;color:var(--muted);font-size:14.5px}
 .role{font-size:13px;color:var(--muted)}.role b{color:var(--text);font-weight:600}
+.warnline{font-size:13px;color:var(--chg);font-weight:600}
 details.checks{border-top:1px dashed var(--border);padding-top:8px}
 details.checks summary{cursor:pointer;font-size:13.5px;font-weight:600;list-style:none;display:flex;align-items:center}
 details.checks summary::-webkit-details-marker{display:none}
@@ -86,7 +91,10 @@ details.checks ul{margin:8px 0 0;padding-inline-start:20px;font-size:13.5px;colo
 .opt{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
 .opt b.k{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;margin-bottom:8px}
 .opt h3{margin:0 0 4px;font-size:15px}.opt p{margin:0;font-size:13.5px;color:var(--muted)}
+.fix .opt b.k{background:var(--chg);color:#fff}
+.fixgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .callout{margin-top:14px;background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--ok);border-radius:12px;padding:12px 16px;font-size:14.5px;color:var(--muted)}
+.callout.chg{border-inline-start-color:var(--chg)}
 .faq{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:6px 20px}
 .faq details{border-top:1px solid var(--border);padding:14px 0}.faq details:first-child{border-top:none}
 .faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center}
@@ -100,15 +108,15 @@ footer .container{display:flex;justify-content:space-between;align-items:center;
 .copy{color:var(--muted);font-size:13px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:99;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@media (max-width:980px){.opts{grid-template-columns:1fr 1fr}}
+@media (max-width:980px){.opts{grid-template-columns:1fr 1fr}.fixgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){.steps{grid-template-columns:1fr 1fr}}
-@media (max-width:640px){.nav-right a{display:none}.steps,.opts{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.hero{padding:48px 0 26px}section{padding:34px 0}.logo span{font-size:15px}}
+@media (max-width:640px){.nav-right a{display:none}.steps,.opts,.fixgrid{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.hero{padding:48px 0 26px}section{padding:34px 0}.logo span{font-size:15px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style></head><body>
 <nav class="nav"><div class="container">
 <a class="logo" href="#top" aria-label="M365 Support Toolkit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E60000"/><stop offset="1" stop-color="#FF7A59"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#kw1)"/><path d="M15 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="39" width="17" height="5.5" rx="2.75" fill="#fff"/><circle cx="47" cy="19" r="9.5" fill="#fff"/><path d="M42.6 19.3l3.2 3.1 5.6-6" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>M365 Support Toolkit</span></a>
 <div class="nav-right">
-<a href="#scripts" data-i18n="nav_scripts"></a><a href="#many" data-i18n="nav_many"></a><a href="#how" data-i18n="nav_how"></a><a href="#faq" data-i18n="nav_faq"></a>
+<a href="#scripts" data-i18n="nav_scripts"></a><a href="#fixsafe" data-i18n="nav_fix"></a><a href="#many" data-i18n="nav_many"></a><a href="#faq" data-i18n="nav_faq"></a>
 <button class="pill-btn" id="langBtn" type="button"></button>
 <button class="icon-btn" id="themeBtn" type="button" aria-label="Light / dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
 </div></div></nav>
@@ -125,6 +133,21 @@ footer .container{display:flex;justify-content:space-between;align-items:center;
 <div class="chips" id="chips"></div>
 <div class="pinned" id="pinned" role="status"><span><span data-i18n="showing"></span> <b id="pinnedName"></b></span><button type="button" class="link-btn" id="showAll" data-i18n="showall"></button></div>
 <div class="grid" id="grid"></div><div class="empty" id="empty" data-i18n="empty"></div>
+</div></section>
+
+<section id="fixsafe" class="fix" style="padding-top:10px"><div class="container">
+<div class="head"><div class="eyebrow" style="color:var(--chg)" data-i18n="fx_eyebrow"></div><h2 data-i18n="fx_title"></h2><p class="sub" data-i18n="fx_sub"></p></div>
+<div class="fixgrid">
+<div class="opt"><b class="k">1</b><h3 data-i18n="f1t"></h3><p data-i18n="f1d"></p></div>
+<div class="opt"><b class="k">2</b><h3 data-i18n="f2t"></h3><p data-i18n="f2d"></p></div>
+<div class="opt"><b class="k">3</b><h3 data-i18n="f3t"></h3><p data-i18n="f3d"></p></div>
+<div class="opt"><b class="k">4</b><h3 data-i18n="f4t"></h3><p data-i18n="f4d"></p></div>
+<div class="opt"><b class="k">5</b><h3 data-i18n="f5t"></h3><p data-i18n="f5d"></p></div>
+<div class="opt"><b class="k">6</b><h3 data-i18n="f6t"></h3><p data-i18n="f6d"></p></div>
+<div class="opt"><b class="k">7</b><h3 data-i18n="f7t"></h3><p data-i18n="f7d"></p></div>
+<div class="opt"><b class="k">8</b><h3 data-i18n="f8t"></h3><p data-i18n="f8d"></p></div>
+</div>
+<div class="callout chg" data-i18n="fx_note"></div>
 </div></section>
 
 <section id="many" style="padding-top:10px"><div class="container">
@@ -150,7 +173,7 @@ footer .container{display:flex;justify-content:space-between;align-items:center;
 
 <section id="faq"><div class="container">
 <div class="head"><div class="eyebrow" data-i18n="faq_eyebrow"></div><h2 data-i18n="faq_title"></h2></div>
-<div class="faq"><details><summary><span data-i18n="q0"></span></summary><p data-i18n="a0"></p></details><details><summary><span data-i18n="q8"></span></summary><p data-i18n="a8"></p></details><details><summary><span data-i18n="q9"></span></summary><p data-i18n="a9"></p></details><details><summary><span data-i18n="q1"></span></summary><p data-i18n="a1"></p></details><details><summary><span data-i18n="q2"></span></summary><p data-i18n="a2"></p></details><details><summary><span data-i18n="q3"></span></summary><p data-i18n="a3"></p></details><details><summary><span data-i18n="q4"></span></summary><p data-i18n="a4"></p></details><details><summary><span data-i18n="q5"></span></summary><p data-i18n="a5"></p></details><details><summary><span data-i18n="q6"></span></summary><p data-i18n="a6"></p></details><details><summary><span data-i18n="q7"></span></summary><p data-i18n="a7"></p></details></div>
+<div class="faq"><details><summary><span data-i18n="q0"></span></summary><p data-i18n="a0"></p></details><details><summary><span data-i18n="q10"></span></summary><p data-i18n="a10"></p></details><details><summary><span data-i18n="q11"></span></summary><p data-i18n="a11"></p></details><details><summary><span data-i18n="q8"></span></summary><p data-i18n="a8"></p></details><details><summary><span data-i18n="q9"></span></summary><p data-i18n="a9"></p></details><details><summary><span data-i18n="q1"></span></summary><p data-i18n="a1"></p></details><details><summary><span data-i18n="q2"></span></summary><p data-i18n="a2"></p></details><details><summary><span data-i18n="q3"></span></summary><p data-i18n="a3"></p></details><details><summary><span data-i18n="q4"></span></summary><p data-i18n="a4"></p></details><details><summary><span data-i18n="q5"></span></summary><p data-i18n="a5"></p></details><details><summary><span data-i18n="q6"></span></summary><p data-i18n="a6"></p></details><details><summary><span data-i18n="q7"></span></summary><p data-i18n="a7"></p></details></div>
 </div></section>
 
 <footer><div class="container">
@@ -163,7 +186,8 @@ footer .container{display:flex;justify-content:space-between;align-items:center;
    EDIT ONLY THIS PART
    To add a script: upload the .ps1 to the repo, then copy one
    block in SCRIPTS and change the values (English + Arabic).
-   multi:true = the script can check many users at once.
+   multi:true   = the script can work on many users at once.
+   changes:true = the script MAKES CHANGES (orange "Makes changes" badge).
    ========================================================= */
 const GITHUB_USER = "Eg-Cloud-Support";
 const REPO_NAME   = "M365-Support-Toolkit";
@@ -198,26 +222,43 @@ const SCRIPTS = [
     en:"Checks a domain's email DNS records for Microsoft 365 and explains how to fix each problem.",
     ar:"بيفحص الـ DNS records الخاصة بالإيميل للدومين على Microsoft 365، وبيقولك تصلّح كل مشكلة إزاي.",
     checks:{ en:["MX points to Microsoft 365","SPF: one record, correct include, 10-lookup limit","DKIM selector1 and selector2","DMARC policy (none, quarantine, reject)","Autodiscover for Outlook"],
-             ar:["الـ MX رايح لـ Microsoft 365","الـ SPF: record واحد، والـ include صح، وحد الـ 10 lookups","الـ DKIM: selector1 و selector2","الـ DMARC policy (none و quarantine و reject)","الـ Autodiscover عشان Outlook"] } }
+             ar:["الـ MX رايح لـ Microsoft 365","الـ SPF: record واحد، والـ include صح، وحد الـ 10 lookups","الـ DKIM: selector1 و selector2","الـ DMARC policy (none و quarantine و reject)","الـ Autodiscover عشان Outlook"] } },
+  { file:"Enable-MailboxArchive.ps1", icon:"🗄️", cat:"Fix Tools", report:"Excel", multi:true, changes:true,
+    role:{ en:"Exchange Administrator", ar:"Exchange Administrator" },
+    en:"Turns on the archive mailbox (extra storage) for one mailbox or many. Shows a full preview first, saves a backup, and can be undone.",
+    ar:"بيفعّل الـ archive mailbox (مساحة إضافية) لـ mailbox واحد أو كذا واحد. بيعرض Preview كامل الأول، وبيعمل Backup، وتقدر ترجع في التغيير.",
+    warn:{ en:"Auto-expanding archive (optional) cannot be turned off later.", ar:"الـ Auto-expanding archive (اختياري) مينفعش يتقفل بعد ما يتفعّل." },
+    checks:{ en:["Preview: what will change for every mailbox, before anything changes","Checks the license (Plan 1, Plan 2, Kiosk, Exchange Online Archiving)","Skips mailboxes that already have an archive or can't have one","Optional: auto-expanding archive (up to 1.5 TB)","Backup file + change log + Undo option"],
+             ar:["Preview: إيه اللي هيتغيّر في كل mailbox، قبل أي تغيير","بيشوف اللايسنس (Plan 1 أو Plan 2 أو Kiosk أو Exchange Online Archiving)","بيعدّي الـ mailboxes اللي عندها archive أصلًا أو مينفعش يتعملها","اختياري: الـ auto-expanding archive (لحد 1.5 TB)","ملف Backup، وChange log، واختيار Undo"] } }
 ];
 /* ========================================================= */
 
-const FAQ_KEYS = ["q0","q8","q9","q1","q2","q3","q4","q5","q6","q7"];
 const T = {
   en:{
-    nav_scripts:"Scripts", nav_many:"Many users", nav_how:"How to run", nav_faq:"FAQ", lang_btn:"عربي",
-    pill:"Free · Read-only · Safe",
+    nav_scripts:"Scripts", nav_fix:"Fix Tools", nav_many:"Many users", nav_faq:"FAQ", lang_btn:"عربي",
+    pill:"Free · Safe · Open code",
     h1:'Check your Microsoft 365 tenant <span class="grad">in minutes</span>, not hours.',
-    lead:"Ready-to-run PowerShell scripts that find common problems in users, licenses, MFA, mailboxes, and domains, then save a clean report you can send to support right away.",
-    search_ph:"Search: mailbox, license, MFA, DNS...",
-    trust1:"Read-only: changes nothing", trust2:"Open code you can read", trust3:"Reports stay on your PC",
+    lead:"Ready-to-run PowerShell scripts that find common problems in users, licenses, MFA, mailboxes, and domains, plus Fix Tools that solve them safely. Every run saves a clean report you can send to support.",
+    search_ph:"Search: mailbox, license, MFA, archive...",
+    trust1:"Check scripts are read-only", trust2:"Fix Tools preview every change first", trust3:"Reports stay on your PC",
     sc_eyebrow:"Library", sc_title:"Scripts",
-    sc_sub:"Pick the script you need, click <b>Download</b>, and run it. Every script only reads data.",
-    all:"All", role:"Required role", checks:"What it checks", download:"Download", code:"View code",
-    copylink:"Copy link to this script", copied:"Link copied ✓", report_Word:"Word report", report_Excel:"Excel report", readonly:"Read-only", multi:"One or many users",
+    sc_sub:"<b>Read-only</b> scripts only read data. <b>Fix Tools</b> (orange) make changes, and always show a preview and ask you to confirm first.",
+    all:"All", role:"Required role", checks:"What it does", download:"Download", code:"View code",
+    copylink:"Copy link to this script", copied:"Link copied ✓", report_Word:"Word report", report_Excel:"Excel report", readonly:"Read-only", changes:"Makes changes", multi:"One or many users",
     showing:"Showing:", showall:"Show all scripts", empty:"No script matches your search. Try another word.",
-    mu_eyebrow:"Many users", mu_title:"Check one user or hundreds",
-    mu_sub:"Scripts marked <b>One or many users</b> ask who you want to check. Pick one of these options:",
+    fx_eyebrow:"Fix Tools", fx_title:"Safe by design",
+    fx_sub:"Fix Tools change settings in your tenant, so every one of them follows the same safety steps:",
+    f1t:"Preview first", f1d:"See exactly what will change for every mailbox. Nothing changes yet.",
+    f2t:"Automatic backup", f2d:"The current settings are saved to a <b>BACKUP</b> file before any change.",
+    f3t:"Test on one", f3d:"Apply the change to ONE mailbox first, check it, then continue.",
+    f4t:"Type to confirm", f4d:"You type the number of mailboxes (for example <b>37</b>), not just Y.",
+    f5t:"Colored warnings", f5d:"Yellow = a change. Red = a change that is hard or impossible to undo.",
+    f6t:"Safety stop", f6d:"If 5 errors happen in a row, the script stops and asks you.",
+    f7t:"Change log", f7d:"Who changed what, when, and the result, in <code>Change log.csv</code>.",
+    f8t:"Undo", f8d:"Run the tool again, choose <b>Undo</b>, and drag in the BACKUP file.",
+    fx_note:"Keep the report folder of every Fix Tool run. It has the BACKUP file you need for Undo.",
+    mu_eyebrow:"Many users", mu_title:"One user or hundreds",
+    mu_sub:"Scripts marked <b>One or many users</b> ask who you want to work on. Pick one of these options:",
     o1t:"One", o1d:"Type one email address.",
     o2t:"Several", o2d:"Type the email addresses, separated by commas.",
     o3t:"From a file", o3d:"Drag a CSV, Excel, or TXT file into the window. Type <b>T</b> to get a ready template.",
@@ -232,31 +273,44 @@ const T = {
     s4t:"Send the report", s4d:"The report is saved automatically in <code>Desktop\\M365 Toolkit Reports</code>. Send that folder to support.",
     faq_eyebrow:"Help", faq_title:"Common questions",
     q0:"I've never used PowerShell on this PC. Will it work?", a0:"Yes. On the first run, the script checks PowerShell and fixes the usual setup problems by itself: it turns on TLS 1.2, allows scripts in that window only, sets up NuGet and the PowerShell Gallery, and installs the official modules it needs. Everything is installed for your Windows account only, so no admin rights on the PC are needed.",
+    q10:"How do I undo a Fix Tool?", a10:"Run the same tool again and choose <b>Undo</b>. Then drag in the file whose name starts with <b>BACKUP</b>, from the report folder of the run you want to undo. You will see a preview and must type the number to confirm.",
+    q11:"Is the archive change safe? Can it be undone?", a11:"Enabling the archive can be undone. If you disable it, the archive content is kept for 30 days, and enabling it again within 30 days brings the same content back. <b>Auto-expanding archive cannot be turned off</b> after it is enabled, which is why the tool shows a red warning and asks again.",
     q8:"How do I prepare a file with many users?", a8:"Run the script and type <b>T</b>. It creates <code>Users-Template.csv</code> in <code>Desktop\\M365 Toolkit Reports</code>. Keep the first row (<b>UserPrincipalName</b>), put one email per row, save, then choose option <b>3</b> and drag the file into the window. An Excel file or a TXT file with one email per line also works.",
-    q9:"What do the colored boxes in the PowerShell window mean?", a9:"<b>Green</b> = safe, nothing will change. <b>Blue</b> = please read. <b>Yellow</b> = the script will change something. <b>Red</b> = a change that is hard to undo. Red text with a red background is a critical problem.",
+    q9:"What do the colored boxes in the PowerShell window mean?", a9:"<b>Green</b> = safe, nothing will change. <b>Blue</b> = please read. <b>Yellow</b> = the script will change something. <b>Red</b> = a change that is hard or impossible to undo. White text on a red background is a critical problem.",
     q1:"Windows says the file is blocked", a1:"Right-click the file → <b>Properties</b> → tick <b>Unblock</b> → <b>OK</b>, then run it again.",
-    q2:"What's saved in the report folder?", a2:"A Word or Excel report, a web page you can open in any browser (with a <b>Copy JSON</b> button), and the same data as a <b>.json</b> file.",
+    q2:"What's saved in the report folder?", a2:"A Word or Excel report, a web page you can open in any browser (with a <b>Copy JSON</b> button), and the same data as a <b>.json</b> file. Fix Tools also save a <b>BACKUP</b> file and a <b>Change log</b>.",
     q3:"Do I need Excel or Word installed?", a3:"Excel reports work without Excel. Word reports need Word. If it isn't installed, the web page still has everything.",
-    q4:"Which admin role do I need?", a4:"Each script card shows the required role. <b>Global Reader</b> is enough for most of them.",
+    q4:"Which admin role do I need?", a4:"Each script card shows the required role. <b>Global Reader</b> is enough for most check scripts. Fix Tools need a role that can make the change, for example <b>Exchange Administrator</b>.",
     q5:"Why does User Info ask me to sign in twice?", a5:"Once for Exchange Online (mailbox, archive, and the 180-day audit log) and once for Microsoft Graph (user details, licenses, OneDrive).",
     q6:"How far back does the license history go?", a6:"It depends on your audit logs: 7 days on the free Entra ID, 30 days with Entra ID P1 or P2, and about 180 days from the Unified audit log, which needs the <b>View-Only Audit Logs</b> role.",
     q7:"It says to close all PowerShell windows", a7:"This happens when an older version of a module is already open in another window. Close every PowerShell window, then run the script again.",
     toast_dl:"Downloading {f}. Right-click it and choose Run with PowerShell."
   },
   ar:{
-    nav_scripts:"الـ Scripts", nav_many:"يوزرز كتير", nav_how:"طريقة التشغيل", nav_faq:"أسئلة شائعة", lang_btn:"English",
-    pill:"مجاني · Read-only · آمن",
+    nav_scripts:"الـ Scripts", nav_fix:"Fix Tools", nav_many:"يوزرز كتير", nav_faq:"أسئلة شائعة", lang_btn:"English",
+    pill:"مجاني · آمن · الكود مفتوح",
     h1:'اعمل Check على الـ Microsoft 365 tenant بتاعتك <span class="grad">في دقايق</span>، مش ساعات.',
-    lead:"PowerShell scripts جاهزة، بتكشف المشاكل المعروفة في اليوزرز واللايسنسز والـ MFA والـ mailboxes والدومينات، وبتحفظ تقرير مرتب لوحدها تقدر تبعته للـ support على طول.",
+    lead:"PowerShell scripts جاهزة، بتكشف المشاكل المعروفة في اليوزرز واللايسنسز والـ MFA والـ mailboxes والدومينات، ومعاها Fix Tools بتحلها بأمان. وكل مرة بتحفظ تقرير مرتب تقدر تبعته للـ support.",
     search_ph:"دوّر على script...",
-    trust1:"Read-only: مش بيغيّر أي حاجة", trust2:"الكود مفتوح وتقدر تقراه", trust3:"التقارير بتفضل على جهازك",
+    trust1:"scripts الـ Check كلها Read-only", trust2:"الـ Fix Tools بتعرض Preview قبل أي تغيير", trust3:"التقارير بتفضل على جهازك",
     sc_eyebrow:"المكتبة", sc_title:"الـ Scripts",
-    sc_sub:"اختار الـ script اللي محتاجه، ودوس <b>تحميل</b>، وشغّله. كل الـ scripts بتقرا البيانات بس، ومش بتغيّر أي حاجة.",
-    all:"الكل", role:"الصلاحية المطلوبة", checks:"بيفحص إيه؟", download:"تحميل", code:"شوف الكود",
-    copylink:"انسخ لينك الـ script ده", copied:"اتنسخ اللينك ✓", report_Word:"تقرير Word", report_Excel:"تقرير Excel", readonly:"Read-only", multi:"يوزر واحد أو أكتر",
+    sc_sub:"الـ scripts اللي عليها <b>Read-only</b> بتقرا البيانات بس. والـ <b>Fix Tools</b> (البرتقاني) بتغيّر حاجات، ودايمًا بتعرض Preview وبتطلب منك تأكيد الأول.",
+    all:"الكل", role:"الصلاحية المطلوبة", checks:"بيعمل إيه؟", download:"تحميل", code:"شوف الكود",
+    copylink:"انسخ لينك الـ script ده", copied:"اتنسخ اللينك ✓", report_Word:"تقرير Word", report_Excel:"تقرير Excel", readonly:"Read-only", changes:"بيغيّر حاجات", multi:"يوزر واحد أو أكتر",
     showing:"معروض دلوقتي:", showall:"اعرض كل الـ scripts", empty:"مفيش script بالاسم ده. جرّب كلمة تانية.",
-    mu_eyebrow:"يوزرز كتير", mu_title:"اعمل Check على يوزر واحد أو على المئات",
-    mu_sub:"الـ scripts اللي عليها <b>يوزر واحد أو أكتر</b> بتسألك عايز تعمل Check على مين. اختار واحدة من دول:",
+    fx_eyebrow:"Fix Tools", fx_title:"معمولة علشان تبقى آمنة",
+    fx_sub:"الـ Fix Tools بتغيّر إعدادات في الـ tenant بتاعتك، علشان كده كلها ماشية على نفس خطوات الأمان:",
+    f1t:"Preview الأول", f1d:"تشوف بالظبط إيه اللي هيتغيّر في كل mailbox، ولسه مفيش حاجة اتغيّرت.",
+    f2t:"Backup لوحده", f2d:"الإعدادات الحالية بتتحفظ في ملف <b>BACKUP</b> قبل أي تغيير.",
+    f3t:"جرّب على واحد", f3d:"طبّق التغيير على mailbox واحد الأول، واتأكد منه، وبعدين كمّل.",
+    f4t:"اكتب الرقم للتأكيد", f4d:"بتكتب عدد الـ mailboxes بنفسك (مثلًا <b>37</b>)، مش مجرد Y.",
+    f5t:"تحذيرات ملوّنة", f5d:"الأصفر = تغيير. والأحمر = تغيير صعب أو مستحيل يترجع.",
+    f6t:"وقفة أمان", f6d:"لو حصل 5 errors ورا بعض، الـ script بيوقف ويسألك.",
+    f7t:"Change log", f7d:"مين غيّر إيه، وإمتى، والنتيجة، في ملف <code>Change log.csv</code>.",
+    f8t:"Undo", f8d:"شغّل الأداة تاني، واختار <b>Undo</b>، واسحب ملف الـ BACKUP.",
+    fx_note:"احتفظ بفولدر التقرير بتاع كل مرة شغّلت فيها Fix Tool، لأن فيه ملف الـ BACKUP اللي هتحتاجه للـ Undo.",
+    mu_eyebrow:"يوزرز كتير", mu_title:"يوزر واحد أو المئات",
+    mu_sub:"الـ scripts اللي عليها <b>يوزر واحد أو أكتر</b> بتسألك عايز تشتغل على مين. اختار واحدة من دول:",
     o1t:"واحد", o1d:"اكتب إيميل واحد.",
     o2t:"كذا واحد", o2d:"اكتب الإيميلات وافصل بينهم بـ comma.",
     o3t:"من ملف", o3d:"اسحب ملف CSV أو Excel أو TXT جوه الشباك. واكتب <b>T</b> لو عايز template جاهز.",
@@ -271,12 +325,14 @@ const T = {
     s4t:"ابعت التقرير", s4d:"التقرير بيتحفظ لوحده في <code>Desktop\\M365 Toolkit Reports</code>. ابعت الفولدر ده للـ support.",
     faq_eyebrow:"مساعدة", faq_title:"أسئلة شائعة",
     q0:"عمري ما استخدمت PowerShell على الجهاز ده، هيشتغل؟", a0:"أيوه. أول مرة، الـ script بيعمل Check على الـ PowerShell وبيحل مشاكل الإعداد المعروفة لوحده: بيشغّل TLS 1.2، وبيسمح بتشغيل الـ scripts في الشباك ده بس، وبيجهّز NuGet والـ PowerShell Gallery، وبيسطّب الـ modules الرسمية اللي محتاجها. كل ده بيتسطّب على حساب الـ Windows بتاعك بس، فمش محتاج صلاحيات Admin على الجهاز.",
+    q10:"أعمل Undo لـ Fix Tool إزاي؟", a10:"شغّل نفس الأداة تاني واختار <b>Undo</b>. وبعدين اسحب الملف اللي اسمه بيبدأ بـ <b>BACKUP</b> من فولدر التقرير بتاع المرة اللي عايز ترجع فيها. هيعرضلك Preview، ولازم تكتب الرقم علشان تأكد.",
+    q11:"تفعيل الـ archive آمن؟ ينفع أرجع فيه؟", a11:"تفعيل الـ archive ينفع يترجع. لو قفلته، محتوى الـ archive بيفضل محفوظ 30 يوم، ولو فعّلته تاني خلال الـ 30 يوم نفس المحتوى بيرجع. لكن <b>الـ Auto-expanding archive مينفعش يتقفل</b> بعد ما يتفعّل، علشان كده الأداة بتعرض تحذير أحمر وبتسألك تاني.",
     q8:"أجهّز ملف فيه يوزرز كتير إزاي؟", a8:"شغّل الـ script واكتب <b>T</b>. هيعمل ملف اسمه <code>Users-Template.csv</code> في <code>Desktop\\M365 Toolkit Reports</code>. سيب أول سطر زي ما هو (<b>UserPrincipalName</b>)، واكتب إيميل واحد في كل سطر، واحفظ الملف. بعدين اختار <b>3</b> واسحب الملف جوه الشباك. ملف Excel أو ملف TXT فيه إيميل في كل سطر بيشتغلوا برضو.",
-    q9:"الصناديق الملوّنة في شباك الـ PowerShell معناها إيه؟", a9:"<b>الأخضر</b> = آمن ومفيش حاجة هتتغيّر. <b>الأزرق</b> = اقرا الكلام ده. <b>الأصفر</b> = الـ script هيغيّر حاجة. <b>الأحمر</b> = تغيير صعب يترجع. والكلام الأبيض على خلفية حمرا معناه مشكلة Critical.",
+    q9:"الصناديق الملوّنة في شباك الـ PowerShell معناها إيه؟", a9:"<b>الأخضر</b> = آمن ومفيش حاجة هتتغيّر. <b>الأزرق</b> = اقرا الكلام ده. <b>الأصفر</b> = الـ script هيغيّر حاجة. <b>الأحمر</b> = تغيير صعب أو مستحيل يترجع. والكلام الأبيض على خلفية حمرا معناه مشكلة Critical.",
     q1:"Windows بيقول إن الملف Blocked", a1:"اعمل Right-click على الملف ← <b>Properties</b> ← علّم على <b>Unblock</b> ← <b>OK</b>، وبعدين شغّله تاني.",
-    q2:"إيه اللي بيتحفظ في فولدر التقرير؟", a2:"تقرير Word أو Excel، وصفحة Web تفتحها في أي متصفح (فيها زرار <b>Copy JSON</b>)، ونفس البيانات في ملف <b>.json</b>.",
+    q2:"إيه اللي بيتحفظ في فولدر التقرير؟", a2:"تقرير Word أو Excel، وصفحة Web تفتحها في أي متصفح (فيها زرار <b>Copy JSON</b>)، ونفس البيانات في ملف <b>.json</b>. والـ Fix Tools كمان بتحفظ ملف <b>BACKUP</b> وملف <b>Change log</b>.",
     q3:"لازم يكون عندي Excel أو Word؟", a3:"تقارير Excel بتشتغل من غير Excel. وتقارير Word محتاجة Word، ولو مش موجود هتلاقي صفحة الـ Web فيها كل حاجة برضو.",
-    q4:"محتاج صلاحية Admin إيه؟", a4:"كل script مكتوب على الكارت بتاعه الصلاحية المطلوبة. <b>Global Reader</b> بيكفي لأغلبهم.",
+    q4:"محتاج صلاحية Admin إيه؟", a4:"كل script مكتوب على الكارت بتاعه الصلاحية المطلوبة. <b>Global Reader</b> بيكفي لأغلب scripts الـ Check. والـ Fix Tools محتاجة صلاحية تقدر تعمل التغيير، زي <b>Exchange Administrator</b>.",
     q5:"ليه User Info بيطلب Sign in مرتين؟", a5:"مرة لـ Exchange Online (الـ mailbox والـ archive والـ audit log بتاع آخر 180 يوم)، ومرة لـ Microsoft Graph (بيانات اليوزر واللايسنسز والـ OneDrive).",
     q6:"تاريخ تغيير اللايسنس بيرجع لورا قد إيه؟", a6:"على حسب الـ audit logs عندك: 7 أيام لو Entra ID المجاني، و30 يوم مع Entra ID P1 أو P2، وحوالي 180 يوم من الـ Unified audit log، وده محتاج صلاحية <b>View-Only Audit Logs</b>.",
     q7:"بيقولي اقفل كل شبابيك الـ PowerShell", a7:"ده بيحصل لما يكون في نسخة قديمة من module مفتوحة في شباك تاني. اقفل كل شبابيك الـ PowerShell، وشغّل الـ script تاني.",
@@ -351,7 +407,7 @@ const T = {
 
   const cats = ["All", ...new Set(SCRIPTS.map(s => s.cat))];
   function renderChips(){
-    $("chips").innerHTML = cats.map(c => '<button type="button" class="chip' + (c === active && !pinned ? " active" : "") + '" data-cat="' + esc(c) + '">' + esc(c === "All" ? T[lang].all : c) + '</button>').join("");
+    $("chips").innerHTML = cats.map(c => '<button type="button" class="chip' + (c === "Fix Tools" ? " fix" : "") + (c === active && !pinned ? " active" : "") + '" data-cat="' + esc(c) + '">' + esc(c === "All" ? T[lang].all : c) + '</button>').join("");
     $("chips").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { active = b.dataset.cat; clearPin(true); renderChips(); render(); }));
   }
   $("q").addEventListener("input", () => { if (pinned) { clearPin(false); renderChips(); } render(); });
@@ -372,11 +428,13 @@ const T = {
     $("pinnedName").textContent = pinned || "";
     $("grid").innerHTML = list.map(s => {
       const id = baseName(s.file);
-      return '<article class="card' + (pinned ? " focus" : "") + '" id="' + esc(id) + '">' +
+      return '<article class="card' + (s.changes ? " changes" : "") + (pinned ? " focus" : "") + '" id="' + esc(id) + '">' +
         '<div class="card-head"><div class="ico" aria-hidden="true">' + s.icon + '</div><div><h3>' + esc(s.file) + '</h3>' +
-        '<div class="tags"><span class="tag ro">' + L.readonly + '</span><span class="tag ' + (s.report === "Excel" ? "xl" : "wd") + '">' + L["report_" + s.report] + '</span>' +
+        '<div class="tags">' + (s.changes ? '<span class="tag ch">⚠ ' + L.changes + '</span>' : '<span class="tag ro">' + L.readonly + '</span>') +
+        '<span class="tag ' + (s.report === "Excel" ? "xl" : "wd") + '">' + L["report_" + s.report] + '</span>' +
         (s.multi ? '<span class="tag mu">' + L.multi + '</span>' : '') + '<span class="tag">' + esc(s.cat) + '</span></div></div></div>' +
         '<p class="desc">' + esc(lang === "ar" ? s.ar : s.en) + '</p>' +
+        (s.warn ? '<div class="warnline">⚠ ' + esc(s.warn[lang]) + '</div>' : '') +
         '<div class="role">🔑 ' + L.role + ': <b>' + esc(s.role[lang]) + '</b></div>' +
         '<details class="checks"' + (pinned ? " open" : "") + '><summary><span>' + L.checks + '</span></summary><ul>' + s.checks[lang].map(c => '<li>' + esc(c) + '</li>').join("") + '</ul></details>' +
         '<div class="actions">' +
