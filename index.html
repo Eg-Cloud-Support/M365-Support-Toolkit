@@ -407,13 +407,18 @@ const T = {
     store.set("tk-theme", dark ? "light" : "dark");
   });
 
+  /* ---------- Filters ---------- */
   const cats = ["All", ...new Set(SCRIPTS.map(s => s.cat))];
   function renderChips(){
     $("chips").innerHTML = cats.map(c => '<button type="button" class="chip' + (c === active && !pinned ? " active" : "") + '" data-cat="' + esc(c) + '">' + esc(c === "All" ? T[lang].all : c) + '</button>').join("");
-    $("chips").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { active = b.dataset.cat; clearPin(false); renderChips(); render(); }));
+    $("chips").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+      active = b.dataset.cat;
+      clearPin(true);          /* clicking a category clears the shared-link search too */
+      renderChips(); render();
+    }));
   }
   $("q").addEventListener("input", () => { if (pinned) { clearPin(false); renderChips(); } render(); });
-  $("showAll").addEventListener("click", () => { clearPin(true); renderChips(); render(); });
+  $("showAll").addEventListener("click", () => { active = "All"; clearPin(true); renderChips(); render(); });
   function clearPin(clearSearch){
     pinned = null; if (clearSearch) $("q").value = "";
     const u = new URL(location.href); u.searchParams.delete("s"); u.hash = ""; history.replaceState(null, "", u);

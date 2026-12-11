@@ -9,20 +9,28 @@
     Modules  : Microsoft.Graph.Authentication (+ ImportExcel for the Excel file) - installed automatically if missing
     How to run: Right-click the file > Run with PowerShell
 .NOTES
-    Version 1.2 - M365 Support Toolkit - Designed by Khaled Wefky
+    Version 1.3 - M365 Support Toolkit - Designed by Khaled Wefky
 #>
 
 #region ================= Shared helpers (M365 Support Toolkit) =================
 # You don't need to change anything in this section.
-$Script:ToolkitVersion = '2.2'
+$Script:ToolkitVersion = '2.3'
 $Script:ReportRoot     = Join-Path ([Environment]::GetFolderPath('Desktop')) 'M365 Toolkit Reports'
 $Script:Inv            = [Globalization.CultureInfo]::InvariantCulture
 $Script:G              = 'https://graph.microsoft.com/v1.0'
+$Script:WaitText       = 'Please wait, we are working for you...'
 
 # ---------------- Console helpers ----------------
 function Wait-BeforeExit {
     Write-Host ""
     Read-Host "Press Enter to close this window" | Out-Null
+}
+
+function Write-Wait {
+    # Shown before anything that takes time
+    param([string]$Text)
+    if ($Text) { Write-Host "`n  $Text" -ForegroundColor Cyan }
+    Write-Host "  $($Script:WaitText)" -ForegroundColor Yellow
 }
 
 function Read-YesNo {
@@ -65,7 +73,6 @@ function Initialize-Toolkit {
     param([string[]]$Modules = @(), [hashtable]$MinVersions = @{})
     Write-Title "CHECKING POWERSHELL ON THIS PC"
 
-    # 1) PowerShell version
     $v = $PSVersionTable.PSVersion
     if ($v.Major -lt 5 -or ($v.Major -eq 5 -and $v.Minor -lt 1)) {
         Write-Step Fail "PowerShell $v is too old. Install Windows Management Framework 5.1 or PowerShell 7, then try again."
@@ -73,13 +80,11 @@ function Initialize-Toolkit {
     }
     Write-Step OK "PowerShell $v ($($PSVersionTable.PSEdition))"
 
-    # 2) Security mode (some company PCs block scripts completely)
     if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
         Write-Step Fail "PowerShell is in '$($ExecutionContext.SessionState.LanguageMode)' mode on this PC (set by your IT policy). Run the script from another PC or ask IT."
         return $false
     }
 
-    # 3) .NET Framework 4.7.2+ (needed by Microsoft Graph on Windows PowerShell 5.1)
     if ($PSVersionTable.PSEdition -eq 'Desktop') {
         $rel = 0
         try { $rel = [int](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -ErrorAction Stop).Release } catch {}
@@ -87,24 +92,20 @@ function Initialize-Toolkit {
         else { Write-Step OK ".NET Framework is up to date" }
     }
 
-    # 4) TLS 1.2 (required by the PowerShell Gallery and Microsoft 365)
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12; Write-Step OK "TLS 1.2 enabled" }
     catch { Write-Step Warn "Could not enable TLS 1.2: $($_.Exception.Message)" }
 
-    # 5) Execution policy (this window only - the PC setting is not changed)
     try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction Stop } catch {}
     $eff = Get-ExecutionPolicy
     if ($eff -in 'Restricted','AllSigned') { Write-Step Warn "Execution policy is '$eff' (set by your IT policy). Modules may fail to load." }
     else { Write-Step OK "Execution policy allows scripts in this window ($eff)" }
     try { if ($PSCommandPath) { Unblock-File -Path $PSCommandPath -ErrorAction SilentlyContinue } } catch {}
 
-    # 6) Company proxy (uses your Windows sign-in)
     try { [System.Net.WebRequest]::DefaultWebProxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials } catch {}
     try { $global:MaximumFunctionCount = 32768 } catch {}
 
     if (-not $Modules.Count) { return $true }
 
-    # 7) Which modules are missing or too old?
     $todo = @()
     foreach ($m in $Modules) {
         $have = Get-Module -ListAvailable -Name $m | Sort-Object Version -Descending | Select-Object -First 1
@@ -125,7 +126,8 @@ function Initialize-Toolkit {
         if (-not (Test-ToolkitGallery)) { return $false }
         foreach ($t in $todo) {
             try {
-                Write-Step Fix "Installing $($t.Name) ... (this can take a few minutes)"
+                Write-Step Fix "Installing $($t.Name) (this can take a few minutes)"
+                Write-Host "         $($Script:WaitText)" -ForegroundColor Yellow
                 $p = @{ Name = $t.Name; Scope = 'CurrentUser'; Force = $true; AllowClobber = $true; Repository = 'PSGallery'; ErrorAction = 'Stop' }
                 if ($MinVersions[$t.Name]) { $p['MinimumVersion'] = $MinVersions[$t.Name] }
                 Install-Module @p
@@ -138,7 +140,6 @@ function Initialize-Toolkit {
         }
     }
 
-    # 8) Load the newest version of each module
     foreach ($m in $Modules) {
         $have = Get-Module -ListAvailable -Name $m | Sort-Object Version -Descending | Select-Object -First 1
         try {
@@ -158,7 +159,7 @@ function Initialize-Toolkit {
 }
 
 function Test-ToolkitGallery {
-    # NuGet provider + PowerShell Gallery + PowerShellGet - the usual reasons Install-Module fails on a new PC
+    Write-Host "         $($Script:WaitText)" -ForegroundColor Yellow
     try {
         $ng = Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue | Where-Object { $_.Version -ge [version]'2.8.5.201' }
         if (-not $ng) {
@@ -204,6 +205,7 @@ function Show-Welcome {
 function Connect-ToolkitGraph {
     param([string[]]$Scopes)
     Write-Host "`nSigning in to Microsoft 365 (Microsoft Graph)... a sign-in window will open." -ForegroundColor Cyan
+    Write-Host "$($Script:WaitText)" -ForegroundColor Yellow
     Connect-MgGraph -Scopes (@('User.Read') + $Scopes | Select-Object -Unique) -NoWelcome -ErrorAction Stop
     $me = $null; try { $me = Invoke-Graph "$($Script:G)/me?`$select=displayName,userPrincipalName" } catch {}
     $tenant = Get-TenantName
@@ -215,6 +217,7 @@ function Connect-ToolkitGraph {
 function Connect-ToolkitExchange {
     param([switch]$Quiet)
     Write-Host "`nSigning in to Exchange Online... a sign-in window will open." -ForegroundColor Cyan
+    Write-Host "$($Script:WaitText)" -ForegroundColor Yellow
     Connect-ExchangeOnline -ShowBanner:$false -ErrorAction Stop
     $acct = ''; $name = ''; $tenant = ''
     try { $ci = Get-ConnectionInformation -ErrorAction Stop | Select-Object -First 1; $acct = $ci.UserPrincipalName } catch {}
@@ -266,6 +269,14 @@ function Format-Size {
     return [string]::Format($Script:Inv, '{0:N0} bytes', $b)
 }
 
+function Get-FreeBytes {
+    # Total - Used, never below zero (works for any size, including very large mailboxes)
+    param($Total, $Used)
+    $f = [double]$Total - [double]$Used
+    if ($f -lt 0) { return [double]0 }
+    return $f
+}
+
 function Format-Percent { param([double]$Value) ([math]::Round($Value, 1)).ToString($Script:Inv) + '%' }
 
 function Get-PercentValue {
@@ -277,7 +288,7 @@ function Get-PercentValue {
 }
 
 function Get-Bytes {
-    # Exchange sizes look like "1.5 GB (1,610,612,736 bytes)". Returns bytes, or $null for Unlimited.
+    # Exchange sizes look like "1.5 GB (1,610,612,736 bytes)". Returns bytes as [double], or $null for Unlimited.
     param($Value)
     $s = [string]$Value
     if ($s -match '\(([\d,\.\s]+)\s*bytes\)') { return [double]($Matches[1] -replace '[^\d]', '') }
@@ -289,11 +300,11 @@ function Get-SizeText { param($Value) if ($null -eq $Value) { return '' }; retur
 function New-UsageRow {
     param([string]$Name, $Used, $Total)
     $pct = $null
-    if ($Total -and $null -ne $Used -and $Total -gt 0) { $pct = ($Used / $Total) * 100 }
+    if ($Total -and $null -ne $Used -and [double]$Total -gt 0) { $pct = ([double]$Used / [double]$Total) * 100 }
     [pscustomobject][ordered]@{
         'Storage' = $Name
         'Used'    = $(if ($null -ne $Used) { Format-Size $Used } else { 'Could not read' })
-        'Free'    = $(if ($Total -and $null -ne $Used) { Format-Size ([math]::Max(0, $Total - $Used)) } else { '' })
+        'Free'    = $(if ($Total -and $null -ne $Used) { Format-Size (Get-FreeBytes $Total $Used) } else { '' })
         'Total'   = $(if ($Total) { Format-Size $Total } else { 'Unlimited / unknown' })
         'Used %'  = $(if ($null -ne $pct) { Format-Percent $pct } else { '' })
     }
@@ -311,7 +322,8 @@ function Show-Usage {
         $pct = Get-PercentValue $r.'Used %'
         $w = 24
         if ($null -ne $pct) {
-            $f = [int][math]::Round(([math]::Min(100, [math]::Max(0, $pct)) / 100) * $w)
+            $c100 = $pct; if ($c100 -gt 100) { $c100 = 100 }; if ($c100 -lt 0) { $c100 = 0 }
+            $f = [int][math]::Round(($c100 / 100) * $w)
             $bar = '[' + ('#' * $f) + ('-' * ($w - $f)) + ']'
             $c = if ($pct -ge 90) { 'Red' } elseif ($pct -ge 75) { 'Yellow' } else { 'Green' }
         } else { $bar = '[' + (' ' * $w) + ']'; $c = 'Gray' }
@@ -343,7 +355,6 @@ function Show-Findings {
 
 # ---------------- Microsoft Graph helper ----------------
 function Invoke-Graph {
-    # Calls Microsoft Graph. Use -List to get all pages of a list (or -MaxItems to stop early).
     param([string]$Uri, [switch]$List, [int]$MaxItems = 0, [hashtable]$Headers)
     $p = @{ Method = 'GET'; Uri = $Uri; OutputType = 'Hashtable'; ErrorAction = 'Stop' }
     if ($Headers) { $p['Headers'] = $Headers }
@@ -368,7 +379,6 @@ function Get-TenantName {
 
 # ---------------- Report sections ----------------
 function New-ReportSection {
-    # Type: KeyValue (field/value list), Table (rows), Text (paragraph), Usage (storage bars)
     param([string]$Title, [ValidateSet('KeyValue','Table','Text','Usage')][string]$Type, $Data, [string]$Note)
     [pscustomobject]@{ Title = $Title; Type = $Type; Data = $Data; Note = $Note }
 }
@@ -407,7 +417,8 @@ function Get-StatusStyle {
 function Get-BarHtml {
     param($Percent)
     if ($null -eq $Percent) { return '' }
-    $p = [int][math]::Round([math]::Max(0, [math]::Min(100, [double]$Percent)))
+    $d = [double]$Percent; if ($d -gt 100) { $d = 100 }; if ($d -lt 0) { $d = 0 }
+    $p = [int][math]::Round($d)
     $color = if ($p -ge 90) { '#DC2626' } elseif ($p -ge 75) { '#D97706' } else { '#16A34A' }
     $cell = 'height:9pt;border:none;padding:0;font-size:1pt;'
     if ($p -le 0)   { return "<table class='bar' style='width:100%;border-collapse:collapse'><tr><td style='background:#E5E7EB;$cell'>&nbsp;</td></tr></table>" }
@@ -595,7 +606,7 @@ function Export-WordDocument {
     [System.IO.File]::WriteAllText($tmp, $Html, (New-Object System.Text.UTF8Encoding($true)))
     $word = $null
     try {
-        Write-Host "  Creating the Word document..." -ForegroundColor Cyan
+        Write-Wait "Creating the Word document"
         $word = New-Object -ComObject Word.Application -ErrorAction Stop
         $word.Visible = $false
         $word.DisplayAlerts = 0
@@ -645,7 +656,7 @@ function Export-ExcelFromSections {
         if (-not (Initialize-Toolkit -Modules @('ImportExcel'))) { return $false }
     }
     try {
-        Write-Host "  Creating the Excel workbook..." -ForegroundColor Cyan
+        Write-Wait "Creating the Excel workbook"
         Import-Module ImportExcel -ErrorAction Stop
         $ct = @(
             New-ConditionalText -Text 'Critical' -ConditionalTextColor DarkRed       -BackgroundColor MistyRose
@@ -685,6 +696,7 @@ function Save-ToolkitReport {
     param([string]$Tool, [string]$Title, [string]$Subject, [string]$Tenant, $Findings, $Sections,
           [ValidateSet('Word','Excel')][string]$Format, [switch]$Landscape)
     Write-Title "SAVING THE REPORT"
+    Write-Host "  $($Script:WaitText)" -ForegroundColor Yellow
     $stamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
     $safe = ($Subject -replace '[\\/:*?"<>|\s]', '_')
     if ($safe.Length -gt 60) { $safe = $safe.Substring(0, 60) }
@@ -693,11 +705,10 @@ function Save-ToolkitReport {
     New-Item -ItemType Directory -Path $folder -Force | Out-Null
 
     $meta = [pscustomobject]@{ Tool = $Tool; Title = $Title; Subject = $Subject; Tenant = $Tenant; Generated = (Get-Date).ToString('yyyy-MM-dd HH:mm', $Script:Inv); Version = $Script:ToolkitVersion }
-    $utf8 = New-Object System.Text.UTF8Encoding($false)
 
     $json = New-ReportJson -Meta $meta -Findings $Findings -Sections $Sections
     $jsonPath = Join-Path $folder "$base.json"
-    [System.IO.File]::WriteAllText($jsonPath, $json, $utf8)
+    [System.IO.File]::WriteAllText($jsonPath, $json, (New-Object System.Text.UTF8Encoding($false)))
 
     $body = New-ReportBody -Findings $Findings -Sections $Sections
     $viewPath = Join-Path $folder "$base.html"
@@ -803,15 +814,15 @@ try {
     $findings = @()
 
     # ---------- Is MFA enforced? ----------
+    Write-Wait "Checking how MFA is enforced in the tenant"
     $secDefaults = $null; $caCount = $null
     try { $secDefaults = [bool](Invoke-Graph "$G/policies/identitySecurityDefaultsEnforcementPolicy")['isEnabled'] } catch {}
     try { $caCount = @(Invoke-Graph "$G/identity/conditionalAccess/policies" -List | Where-Object { $_['state'] -eq 'enabled' }).Count } catch {}
 
     # ---------- Users ----------
-    Write-Host "`nReading users... please wait." -ForegroundColor Cyan
+    Write-Wait "Reading users and admin roles"
     $users = @(Invoke-Graph "$G/users?`$select=id,displayName,userPrincipalName,accountEnabled,userType,department&`$top=999" -List)
 
-    # ---------- Admins ----------
     $adminRoles = @{}
     try {
         foreach ($r in @(Invoke-Graph "$G/directoryRoles" -List)) {
@@ -824,20 +835,21 @@ try {
     } catch {}
 
     # ---------- MFA registration ----------
+    Write-Wait "Reading MFA registration for $($users.Count) users"
     $reg = @{}; $usedReport = $false
     try {
         foreach ($d in @(Invoke-Graph "$G/reports/authenticationMethods/userRegistrationDetails?`$top=999" -List)) { $reg[[string]$d['id']] = $d }
         $usedReport = $true
-        Write-Host "Using the Microsoft registration report (fast mode)." -ForegroundColor DarkGray
+        Write-Host "  Using the Microsoft registration report (fast mode)." -ForegroundColor DarkGray
     } catch {
-        Write-Host "Registration report not available (needs Entra ID P1). Checking users one by one - this can take a while..." -ForegroundColor Yellow
+        Write-Host "  Registration report not available (needs Entra ID P1). Checking users one by one - this can take a while." -ForegroundColor Yellow
     }
 
     $rows = @(); $i = 0
     foreach ($u in $users) {
         $i++
         $uid = [string]$u['id']
-        Write-Progress -Activity "Checking MFA" -Status "$i of $($users.Count): $($u['userPrincipalName'])" -PercentComplete (($i / [math]::Max($users.Count,1)) * 100)
+        Write-Progress -Activity $Script:WaitText -Status "Checking MFA: $i of $($users.Count) - $($u['userPrincipalName'])" -PercentComplete (($i / [math]::Max($users.Count, 1)) * 100)
         $methods = @(); $default = ''; $sspr = ''; $pwdless = ''
         if ($usedReport) {
             $d = $reg[$uid]
@@ -876,7 +888,7 @@ try {
             'Status'              = $status
         }
     }
-    Write-Progress -Activity "Checking MFA" -Completed
+    Write-Progress -Activity $Script:WaitText -Completed
     $rank = @{ Critical = 0; Warning = 1; Healthy = 2; Info = 3 }
     $rows = @($rows | Sort-Object @{ Expression = { $rank[$_.Status] } }, 'Display name')
 
@@ -886,7 +898,6 @@ try {
     $adminNo  = @($admins | Where-Object { $_.'MFA registered' -eq 'No' -and $_.'Account enabled' })
     $pct      = if ($active.Count) { [math]::Round((($active.Count - $noMfa.Count) / $active.Count) * 100) } else { 0 }
 
-    # ---------- Findings ----------
     if ($adminNo.Count) { $findings += New-Finding Critical "$($adminNo.Count) ADMIN account(s) have no MFA. Fix these first - they are the biggest risk." }
     if ($noMfa.Count)   { $findings += New-Finding Warning "$($noMfa.Count) of $($active.Count) active users have no MFA method registered." }
     if ($secDefaults -eq $false -and $caCount -eq 0) { $findings += New-Finding Critical 'MFA is NOT enforced: Security Defaults are off and there are no enabled Conditional Access policies.' }
@@ -905,7 +916,6 @@ try {
         [pscustomobject][ordered]@{ 'Metric' = 'Enabled Conditional Access policies'; 'Value' = $(if ($null -eq $caCount) { 'Could not read' } else { $caCount }) }
     )
 
-    # ---------- Show on screen ----------
     Write-Title "MFA SUMMARY"
     $summary | Format-Table -AutoSize
     if ($adminNo.Count) {
@@ -920,7 +930,6 @@ try {
     Show-Findings $findings
     Write-Host "`n  Note: this shows who has REGISTERED MFA. Enforcement comes from Security Defaults or Conditional Access." -ForegroundColor DarkGray
 
-    # ---------- Save the report (always) ----------
     $sections = @(
         New-ReportSection -Title 'Summary' -Type Table -Data $summary
         New-ReportSection -Title 'Users without MFA' -Type Table -Data $noMfa

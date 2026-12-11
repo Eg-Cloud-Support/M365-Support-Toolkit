@@ -13,21 +13,29 @@
     Sign-in  : You sign in twice: once for Exchange Online, once for Microsoft Graph.
     How to run: Right-click the file > Run with PowerShell
 .NOTES
-    Version 3.2 - M365 Support Toolkit - Designed by Khaled Wefky
+    Version 3.3 - M365 Support Toolkit - Designed by Khaled Wefky
 #>
 param([string]$UserPrincipalName)
 
 #region ================= Shared helpers (M365 Support Toolkit) =================
 # You don't need to change anything in this section.
-$Script:ToolkitVersion = '2.2'
+$Script:ToolkitVersion = '2.3'
 $Script:ReportRoot     = Join-Path ([Environment]::GetFolderPath('Desktop')) 'M365 Toolkit Reports'
 $Script:Inv            = [Globalization.CultureInfo]::InvariantCulture
 $Script:G              = 'https://graph.microsoft.com/v1.0'
+$Script:WaitText       = 'Please wait, we are working for you...'
 
 # ---------------- Console helpers ----------------
 function Wait-BeforeExit {
     Write-Host ""
     Read-Host "Press Enter to close this window" | Out-Null
+}
+
+function Write-Wait {
+    # Shown before anything that takes time
+    param([string]$Text)
+    if ($Text) { Write-Host "`n  $Text" -ForegroundColor Cyan }
+    Write-Host "  $($Script:WaitText)" -ForegroundColor Yellow
 }
 
 function Read-YesNo {
@@ -70,7 +78,6 @@ function Initialize-Toolkit {
     param([string[]]$Modules = @(), [hashtable]$MinVersions = @{})
     Write-Title "CHECKING POWERSHELL ON THIS PC"
 
-    # 1) PowerShell version
     $v = $PSVersionTable.PSVersion
     if ($v.Major -lt 5 -or ($v.Major -eq 5 -and $v.Minor -lt 1)) {
         Write-Step Fail "PowerShell $v is too old. Install Windows Management Framework 5.1 or PowerShell 7, then try again."
@@ -78,13 +85,11 @@ function Initialize-Toolkit {
     }
     Write-Step OK "PowerShell $v ($($PSVersionTable.PSEdition))"
 
-    # 2) Security mode (some company PCs block scripts completely)
     if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
         Write-Step Fail "PowerShell is in '$($ExecutionContext.SessionState.LanguageMode)' mode on this PC (set by your IT policy). Run the script from another PC or ask IT."
         return $false
     }
 
-    # 3) .NET Framework 4.7.2+ (needed by Microsoft Graph on Windows PowerShell 5.1)
     if ($PSVersionTable.PSEdition -eq 'Desktop') {
         $rel = 0
         try { $rel = [int](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -ErrorAction Stop).Release } catch {}
@@ -92,24 +97,20 @@ function Initialize-Toolkit {
         else { Write-Step OK ".NET Framework is up to date" }
     }
 
-    # 4) TLS 1.2 (required by the PowerShell Gallery and Microsoft 365)
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12; Write-Step OK "TLS 1.2 enabled" }
     catch { Write-Step Warn "Could not enable TLS 1.2: $($_.Exception.Message)" }
 
-    # 5) Execution policy (this window only - the PC setting is not changed)
     try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction Stop } catch {}
     $eff = Get-ExecutionPolicy
     if ($eff -in 'Restricted','AllSigned') { Write-Step Warn "Execution policy is '$eff' (set by your IT policy). Modules may fail to load." }
     else { Write-Step OK "Execution policy allows scripts in this window ($eff)" }
     try { if ($PSCommandPath) { Unblock-File -Path $PSCommandPath -ErrorAction SilentlyContinue } } catch {}
 
-    # 6) Company proxy (uses your Windows sign-in)
     try { [System.Net.WebRequest]::DefaultWebProxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials } catch {}
     try { $global:MaximumFunctionCount = 32768 } catch {}
 
     if (-not $Modules.Count) { return $true }
 
-    # 7) Which modules are missing or too old?
     $todo = @()
     foreach ($m in $Modules) {
         $have = Get-Module -ListAvailable -Name $m | Sort-Object Version -Descending | Select-Object -First 1
@@ -130,7 +131,8 @@ function Initialize-Toolkit {
         if (-not (Test-ToolkitGallery)) { return $false }
         foreach ($t in $todo) {
             try {
-                Write-Step Fix "Installing $($t.Name) ... (this can take a few minutes)"
+                Write-Step Fix "Installing $($t.Name) (this can take a few minutes)"
+                Write-Host "         $($Script:WaitText)" -ForegroundColor Yellow
                 $p = @{ Name = $t.Name; Scope = 'CurrentUser'; Force = $true; AllowClobber = $true; Repository = 'PSGallery'; ErrorAction = 'Stop' }
                 if ($MinVersions[$t.Name]) { $p['MinimumVersion'] = $MinVersions[$t.Name] }
                 Install-Module @p
@@ -143,7 +145,6 @@ function Initialize-Toolkit {
         }
     }
 
-    # 8) Load the newest version of each module
     foreach ($m in $Modules) {
         $have = Get-Module -ListAvailable -Name $m | Sort-Object Version -Descending | Select-Object -First 1
         try {
@@ -163,7 +164,7 @@ function Initialize-Toolkit {
 }
 
 function Test-ToolkitGallery {
-    # NuGet provider + PowerShell Gallery + PowerShellGet - the usual reasons Install-Module fails on a new PC
+    Write-Host "         $($Script:WaitText)" -ForegroundColor Yellow
     try {
         $ng = Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue | Where-Object { $_.Version -ge [version]'2.8.5.201' }
         if (-not $ng) {
@@ -209,6 +210,7 @@ function Show-Welcome {
 function Connect-ToolkitGraph {
     param([string[]]$Scopes)
     Write-Host "`nSigning in to Microsoft 365 (Microsoft Graph)... a sign-in window will open." -ForegroundColor Cyan
+    Write-Host "$($Script:WaitText)" -ForegroundColor Yellow
     Connect-MgGraph -Scopes (@('User.Read') + $Scopes | Select-Object -Unique) -NoWelcome -ErrorAction Stop
     $me = $null; try { $me = Invoke-Graph "$($Script:G)/me?`$select=displayName,userPrincipalName" } catch {}
     $tenant = Get-TenantName
@@ -220,6 +222,7 @@ function Connect-ToolkitGraph {
 function Connect-ToolkitExchange {
     param([switch]$Quiet)
     Write-Host "`nSigning in to Exchange Online... a sign-in window will open." -ForegroundColor Cyan
+    Write-Host "$($Script:WaitText)" -ForegroundColor Yellow
     Connect-ExchangeOnline -ShowBanner:$false -ErrorAction Stop
     $acct = ''; $name = ''; $tenant = ''
     try { $ci = Get-ConnectionInformation -ErrorAction Stop | Select-Object -First 1; $acct = $ci.UserPrincipalName } catch {}
@@ -271,6 +274,14 @@ function Format-Size {
     return [string]::Format($Script:Inv, '{0:N0} bytes', $b)
 }
 
+function Get-FreeBytes {
+    # Total - Used, never below zero (works for any size, including very large mailboxes)
+    param($Total, $Used)
+    $f = [double]$Total - [double]$Used
+    if ($f -lt 0) { return [double]0 }
+    return $f
+}
+
 function Format-Percent { param([double]$Value) ([math]::Round($Value, 1)).ToString($Script:Inv) + '%' }
 
 function Get-PercentValue {
@@ -282,7 +293,7 @@ function Get-PercentValue {
 }
 
 function Get-Bytes {
-    # Exchange sizes look like "1.5 GB (1,610,612,736 bytes)". Returns bytes, or $null for Unlimited.
+    # Exchange sizes look like "1.5 GB (1,610,612,736 bytes)". Returns bytes as [double], or $null for Unlimited.
     param($Value)
     $s = [string]$Value
     if ($s -match '\(([\d,\.\s]+)\s*bytes\)') { return [double]($Matches[1] -replace '[^\d]', '') }
@@ -294,11 +305,11 @@ function Get-SizeText { param($Value) if ($null -eq $Value) { return '' }; retur
 function New-UsageRow {
     param([string]$Name, $Used, $Total)
     $pct = $null
-    if ($Total -and $null -ne $Used -and $Total -gt 0) { $pct = ($Used / $Total) * 100 }
+    if ($Total -and $null -ne $Used -and [double]$Total -gt 0) { $pct = ([double]$Used / [double]$Total) * 100 }
     [pscustomobject][ordered]@{
         'Storage' = $Name
         'Used'    = $(if ($null -ne $Used) { Format-Size $Used } else { 'Could not read' })
-        'Free'    = $(if ($Total -and $null -ne $Used) { Format-Size ([math]::Max(0, $Total - $Used)) } else { '' })
+        'Free'    = $(if ($Total -and $null -ne $Used) { Format-Size (Get-FreeBytes $Total $Used) } else { '' })
         'Total'   = $(if ($Total) { Format-Size $Total } else { 'Unlimited / unknown' })
         'Used %'  = $(if ($null -ne $pct) { Format-Percent $pct } else { '' })
     }
@@ -316,7 +327,8 @@ function Show-Usage {
         $pct = Get-PercentValue $r.'Used %'
         $w = 24
         if ($null -ne $pct) {
-            $f = [int][math]::Round(([math]::Min(100, [math]::Max(0, $pct)) / 100) * $w)
+            $c100 = $pct; if ($c100 -gt 100) { $c100 = 100 }; if ($c100 -lt 0) { $c100 = 0 }
+            $f = [int][math]::Round(($c100 / 100) * $w)
             $bar = '[' + ('#' * $f) + ('-' * ($w - $f)) + ']'
             $c = if ($pct -ge 90) { 'Red' } elseif ($pct -ge 75) { 'Yellow' } else { 'Green' }
         } else { $bar = '[' + (' ' * $w) + ']'; $c = 'Gray' }
@@ -348,7 +360,6 @@ function Show-Findings {
 
 # ---------------- Microsoft Graph helper ----------------
 function Invoke-Graph {
-    # Calls Microsoft Graph. Use -List to get all pages of a list (or -MaxItems to stop early).
     param([string]$Uri, [switch]$List, [int]$MaxItems = 0, [hashtable]$Headers)
     $p = @{ Method = 'GET'; Uri = $Uri; OutputType = 'Hashtable'; ErrorAction = 'Stop' }
     if ($Headers) { $p['Headers'] = $Headers }
@@ -373,7 +384,6 @@ function Get-TenantName {
 
 # ---------------- Report sections ----------------
 function New-ReportSection {
-    # Type: KeyValue (field/value list), Table (rows), Text (paragraph), Usage (storage bars)
     param([string]$Title, [ValidateSet('KeyValue','Table','Text','Usage')][string]$Type, $Data, [string]$Note)
     [pscustomobject]@{ Title = $Title; Type = $Type; Data = $Data; Note = $Note }
 }
@@ -412,7 +422,8 @@ function Get-StatusStyle {
 function Get-BarHtml {
     param($Percent)
     if ($null -eq $Percent) { return '' }
-    $p = [int][math]::Round([math]::Max(0, [math]::Min(100, [double]$Percent)))
+    $d = [double]$Percent; if ($d -gt 100) { $d = 100 }; if ($d -lt 0) { $d = 0 }
+    $p = [int][math]::Round($d)
     $color = if ($p -ge 90) { '#DC2626' } elseif ($p -ge 75) { '#D97706' } else { '#16A34A' }
     $cell = 'height:9pt;border:none;padding:0;font-size:1pt;'
     if ($p -le 0)   { return "<table class='bar' style='width:100%;border-collapse:collapse'><tr><td style='background:#E5E7EB;$cell'>&nbsp;</td></tr></table>" }
@@ -600,7 +611,7 @@ function Export-WordDocument {
     [System.IO.File]::WriteAllText($tmp, $Html, (New-Object System.Text.UTF8Encoding($true)))
     $word = $null
     try {
-        Write-Host "  Creating the Word document..." -ForegroundColor Cyan
+        Write-Wait "Creating the Word document"
         $word = New-Object -ComObject Word.Application -ErrorAction Stop
         $word.Visible = $false
         $word.DisplayAlerts = 0
@@ -650,7 +661,7 @@ function Export-ExcelFromSections {
         if (-not (Initialize-Toolkit -Modules @('ImportExcel'))) { return $false }
     }
     try {
-        Write-Host "  Creating the Excel workbook..." -ForegroundColor Cyan
+        Write-Wait "Creating the Excel workbook"
         Import-Module ImportExcel -ErrorAction Stop
         $ct = @(
             New-ConditionalText -Text 'Critical' -ConditionalTextColor DarkRed       -BackgroundColor MistyRose
@@ -690,6 +701,7 @@ function Save-ToolkitReport {
     param([string]$Tool, [string]$Title, [string]$Subject, [string]$Tenant, $Findings, $Sections,
           [ValidateSet('Word','Excel')][string]$Format, [switch]$Landscape)
     Write-Title "SAVING THE REPORT"
+    Write-Host "  $($Script:WaitText)" -ForegroundColor Yellow
     $stamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
     $safe = ($Subject -replace '[\\/:*?"<>|\s]', '_')
     if ($safe.Length -gt 60) { $safe = $safe.Substring(0, 60) }
@@ -698,11 +710,10 @@ function Save-ToolkitReport {
     New-Item -ItemType Directory -Path $folder -Force | Out-Null
 
     $meta = [pscustomobject]@{ Tool = $Tool; Title = $Title; Subject = $Subject; Tenant = $Tenant; Generated = (Get-Date).ToString('yyyy-MM-dd HH:mm', $Script:Inv); Version = $Script:ToolkitVersion }
-    $utf8 = New-Object System.Text.UTF8Encoding($false)
 
     $json = New-ReportJson -Meta $meta -Findings $Findings -Sections $Sections
     $jsonPath = Join-Path $folder "$base.json"
-    [System.IO.File]::WriteAllText($jsonPath, $json, $utf8)
+    [System.IO.File]::WriteAllText($jsonPath, $json, (New-Object System.Text.UTF8Encoding($false)))
 
     $body = New-ReportBody -Findings $Findings -Sections $Sections
     $viewPath = Join-Path $folder "$base.html"
@@ -820,9 +831,7 @@ function Get-JoinType {
     switch ($Trust) { 'AzureAd' { 'Entra joined' } 'ServerAd' { 'Hybrid joined' } 'Workplace' { 'Entra registered' } default { $Trust } }
 }
 
-# ---------------- License history helpers ----------------
 function Get-AuditSkus {
-    # Audit values look like: ["[SkuName=SPB, AccountId=..., SkuId=..., DisabledPlans=[...]]", ...]
     param($Value)
     $out = @()
     foreach ($m in [regex]::Matches([string]$Value, 'SkuName=([^,\]\s]+)')) { $out += $m.Groups[1].Value }
@@ -863,8 +872,6 @@ function New-LicenseChange {
 function Get-LicenseHistory {
     param([string]$UserId, [string]$Upn, [bool]$UseExchange)
     $rows = @(); $notes = @()
-
-    # Entra ID audit log (Graph) - kept 7 days (free) or 30 days (Entra ID P1/P2)
     try {
         $audits = @(Invoke-Graph "$G/auditLogs/directoryAudits?`$filter=targetResources/any(t:t/id%20eq%20'$UserId')&`$top=100" -List -MaxItems 500)
         foreach ($a in $audits) {
@@ -883,7 +890,6 @@ function Get-LicenseHistory {
         }
     } catch { $notes += 'Entra ID audit log could not be read (needs AuditLog.Read.All).' }
 
-    # Unified audit log (Exchange Online) - usually kept 180 days
     if ($UseExchange) {
         try {
             $ual = @(Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-180) -EndDate (Get-Date).AddMinutes(5) -ObjectIds $Upn -Operations 'Update user.','Change user license.' -ResultSize 1000 -ErrorAction Stop)
@@ -917,7 +923,6 @@ try {
     Write-Title "M365 SUPPORT TOOLKIT  |  User Info"
     if (-not (Initialize-Toolkit -Modules @('ExchangeOnlineManagement','Microsoft.Graph.Authentication') -MinVersions @{ 'ExchangeOnlineManagement' = '3.2.0'; 'Microsoft.Graph.Authentication' = '2.0.0' })) { return }
 
-    # ---------- Connect (Exchange first, then Graph - avoids a known module conflict) ----------
     $exoOk = $false; $orgAutoExpand = $false
     try {
         [void](Connect-ToolkitExchange -Quiet)
@@ -939,7 +944,7 @@ try {
         if (-not $UserPrincipalName) { $UserPrincipalName = ([string](Read-Host "`nEnter the user's email (UPN)")).Trim() }
         if (-not $UserPrincipalName) { continue }
 
-        # ================= USER =================
+        Write-Wait "Collecting everything about $UserPrincipalName"
         $enc = [uri]::EscapeDataString($UserPrincipalName)
         $sel = 'id,displayName,givenName,surname,userPrincipalName,mail,jobTitle,department,companyName,officeLocation,mobilePhone,businessPhones,city,country,employeeId,accountEnabled,createdDateTime,usageLocation,preferredLanguage,userType,externalUserState,onPremisesSyncEnabled,onPremisesLastSyncDateTime,lastPasswordChangeDateTime,passwordPolicies,proxyAddresses,assignedLicenses,licenseAssignmentStates'
         $user = $null; $signInReadable = $true
@@ -953,15 +958,12 @@ try {
             continue
         }
         $uid = $user['id']; $upn = $user['userPrincipalName']
-        Write-Host "Collecting everything about $upn ... please wait." -ForegroundColor Cyan
         $findings = @()
 
-        # ---------- Manager and direct reports ----------
         $manager = ''; $reports = 0
         try { $m = Invoke-Graph "$G/users/$uid/manager"; $manager = "$($m['displayName']) ($($m['userPrincipalName']))" } catch {}
         try { $reports = @(Invoke-Graph "$G/users/$uid/directReports" -List).Count } catch {}
 
-        # ---------- Groups and admin roles ----------
         $groups = @(); $roles = @(); $groupNames = @{}
         try {
             foreach ($g in @(Invoke-Graph "$G/users/$uid/memberOf" -List)) {
@@ -1035,15 +1037,14 @@ try {
         $hasArchiveAddon = $planNames -contains 'EXCHANGE_S_ARCHIVE_ADDON'
         $hasExchange = $exPlan -ne 'No Exchange license'
 
-        # ---------- License change history ----------
-        Write-Host "Reading license change history from the audit logs..." -ForegroundColor Cyan
+        Write-Wait "Reading the license change history from the audit logs"
         $hist = Get-LicenseHistory -UserId $uid -Upn $upn -UseExchange $exoOk
         $licHistory = @($hist.Rows)
         $lastChange = $licHistory | Select-Object -First 1
         $histNote = 'Audit logs keep history for a limited time: Entra ID audit log 7 days (free) or 30 days (Entra ID P1/P2), Unified audit log about 180 days. Older changes cannot be shown.'
         if ($hist.Notes.Count) { $histNote += ' ' + ($hist.Notes -join ' ') }
 
-        # ---------- Sign-in methods ----------
+        Write-Wait "Reading sign-in methods, OneDrive, devices, and recent sign-ins"
         $methods = @(); $methodsRead = $true
         try {
             $methods = @(Invoke-Graph "$G/users/$uid/authentication/methods" -List | ForEach-Object {
@@ -1056,18 +1057,16 @@ try {
         } catch { $methodsRead = $false }
         $mfa = @($methods | Where-Object { $_.Method -ne 'Password' -and $_.Method -notlike 'Email*' })
 
-        # ---------- OneDrive ----------
         $storage = @(); $odUrl = ''; $odPct = $null
         try {
             $od = Invoke-Graph "$G/users/$uid/drive?`$select=quota,webUrl"
             $q = $od['quota']; $odUrl = $od['webUrl']
             if ($q) {
-                $storage += New-UsageRow -Name 'OneDrive' -Used $q['used'] -Total $q['total']
-                if ($q['total']) { $odPct = ($q['used'] / $q['total']) * 100 }
+                $storage += New-UsageRow -Name 'OneDrive' -Used ([double]$q['used']) -Total ([double]$q['total'])
+                if ($q['total']) { $odPct = ([double]$q['used'] / [double]$q['total']) * 100 }
             }
         } catch { $storage += [pscustomobject][ordered]@{ 'Storage' = 'OneDrive'; 'Used' = 'Not set up or no access'; 'Free' = ''; 'Total' = ''; 'Used %' = '' } }
 
-        # ---------- Devices ----------
         $devices = @()
         try {
             $devices = @(Invoke-Graph "$G/users/$uid/registeredDevices" -List | ForEach-Object {
@@ -1079,14 +1078,13 @@ try {
             })
         } catch {}
 
-        # ---------- Recent sign-ins ----------
         $signIns = @(); $signInNote = 'Last 15 sign-ins from the Entra ID sign-in log.'
         try {
             $r = Invoke-Graph "$G/auditLogs/signIns?`$filter=userId%20eq%20'$uid'&`$top=15"
             foreach ($s in @($r['value'])) {
                 $stH = $s['status']; $locH = $s['location']; $devH = $s['deviceDetail']
                 if (-not $stH) { $stH = @{} }; if (-not $locH) { $locH = @{} }; if (-not $devH) { $devH = @{} }
-                $ok = ([int]$stH['errorCode'] -eq 0)
+                $ok = ([long]$stH['errorCode'] -eq 0)
                 $loc = @($locH['city'], $locH['countryOrRegion']) | Where-Object { $_ }
                 $signIns += [pscustomobject][ordered]@{
                     'Time' = Format-Date $s['createdDateTime']; 'App' = $s['appDisplayName']; 'Client' = $s['clientAppUsed']
@@ -1104,6 +1102,7 @@ try {
         $mbxInfo = [ordered]@{}; $access = [ordered]@{}; $delegates = @(); $rules = @(); $mobile = @()
         $mbxPct = $null; $archPct = $null; $recPct = $null; $mbx = $null; $archOn = $false; $autoExpand = $false
         if ($exoOk) {
+            Write-Wait "Reading the mailbox and archive"
             try { $mbx = Get-Mailbox -Identity $upn -ErrorAction Stop } catch {}
             if ($mbx) {
                 $st = $null; try { $st = Get-MailboxStatistics -Identity $upn -ErrorAction Stop } catch {}
@@ -1112,7 +1111,7 @@ try {
                 $total  = Get-Bytes $mbx.ProhibitSendReceiveQuota
                 $recQ   = Get-Bytes $mbx.RecoverableItemsQuota
                 $storage = @(New-UsageRow -Name 'Mailbox' -Used $used -Total $total) + $storage
-                if ($total -and $null -ne $used) { $mbxPct = ($used / $total) * 100 }
+                if ($total -and $null -ne $used) { $mbxPct = ([double]$used / [double]$total) * 100 }
 
                 $archOn = ([string]$mbx.ArchiveStatus -eq 'Active') -or ([string]$mbx.ArchiveGuid -and [string]$mbx.ArchiveGuid -ne '00000000-0000-0000-0000-000000000000')
                 $autoExpand = [bool]$mbx.AutoExpandingArchiveEnabled -or $orgAutoExpand
@@ -1121,10 +1120,10 @@ try {
                     try { $ast = Get-MailboxStatistics -Identity $upn -Archive -ErrorAction Stop; $aUsed = Get-Bytes $ast.TotalItemSize } catch {}
                     $aTotal = Get-Bytes $mbx.ArchiveQuota
                     $storage = @($storage[0], (New-UsageRow -Name 'Archive mailbox (extra storage)' -Used $aUsed -Total $aTotal)) + @($storage | Select-Object -Skip 1)
-                    if ($aTotal -and $null -ne $aUsed) { $archPct = ($aUsed / $aTotal) * 100 }
+                    if ($aTotal -and $null -ne $aUsed) { $archPct = ([double]$aUsed / [double]$aTotal) * 100 }
                 }
                 $storage += New-UsageRow -Name 'Recoverable Items (deleted items)' -Used $delB -Total $recQ
-                if ($recQ -and $null -ne $delB) { $recPct = ($delB / $recQ) * 100 }
+                if ($recQ -and $null -ne $delB) { $recPct = ([double]$delB / [double]$recQ) * 100 }
 
                 $fwd = @()
                 if ($mbx.ForwardingSmtpAddress) { $fwd += "External: $([string]$mbx.ForwardingSmtpAddress -replace '^smtp:', '')" }
@@ -1136,7 +1135,7 @@ try {
                     'Exchange license plan'            = $exPlan
                     'Mailbox size limit (total)'       = $(if ($total) { Format-Size $total } else { Get-SizeText $mbx.ProhibitSendReceiveQuota })
                     'Used'                             = $(if ($null -ne $used) { Format-Size $used } else { 'Could not read' })
-                    'Free (remaining)'                 = $(if ($total -and $null -ne $used) { Format-Size ([math]::Max(0, $total - $used)) } else { '' })
+                    'Free (remaining)'                 = $(if ($total -and $null -ne $used) { Format-Size (Get-FreeBytes $total $used) } else { '' })
                     'Used %'                           = $(if ($null -ne $mbxPct) { Format-Percent $mbxPct } else { '' })
                     'Warning email sent at'            = Get-SizeText $mbx.IssueWarningQuota
                     'Stops sending at'                 = Get-SizeText $mbx.ProhibitSendQuota
@@ -1145,7 +1144,7 @@ try {
                     'Archive mailbox (extra storage)'  = $(if ($archOn) { 'Enabled' } else { 'Not enabled' })
                     'Archive size limit'               = $(if ($archOn) { if ($aTotal) { Format-Size $aTotal } else { Get-SizeText $mbx.ArchiveQuota } } else { '-' })
                     'Archive used'                     = $(if ($archOn -and $null -ne $aUsed) { Format-Size $aUsed } else { '-' })
-                    'Archive free'                     = $(if ($archOn -and $aTotal -and $null -ne $aUsed) { Format-Size ([math]::Max(0, $aTotal - $aUsed)) } else { '-' })
+                    'Archive free'                     = $(if ($archOn -and $aTotal -and $null -ne $aUsed) { Format-Size (Get-FreeBytes $aTotal $aUsed) } else { '-' })
                     'Auto-expanding archive'           = $(if ([bool]$mbx.AutoExpandingArchiveEnabled) { 'Yes (this mailbox)' } elseif ($orgAutoExpand) { 'Yes (whole organization)' } else { 'No' })
                     'Exchange Online Archiving license'= $(if ($hasArchiveAddon) { 'Yes' } else { 'No' })
                     'Deleted items (Recoverable Items)'= $(if ($null -ne $delB) { "$(Format-Size $delB) of $(Format-Size $recQ)" } else { '' })
@@ -1197,7 +1196,7 @@ try {
 
                 if ($null -ne $mbxPct) {
                     if ($mbxPct -ge 98) { $findings += New-Finding Critical "Mailbox is FULL ($(Format-Percent $mbxPct)). The user cannot send, and soon cannot receive emails." }
-                    elseif ($mbxPct -ge 85) { $findings += New-Finding Warning "Mailbox is $(Format-Percent $mbxPct) full. Only $(Format-Size ([math]::Max(0, $total - $used))) left." }
+                    elseif ($mbxPct -ge 85) { $findings += New-Finding Warning "Mailbox is $(Format-Percent $mbxPct) full. Only $(Format-Size (Get-FreeBytes $total $used)) left." }
                 }
                 if ($archOn -and $null -ne $archPct -and $archPct -ge 90 -and -not $autoExpand) { $findings += New-Finding Warning "Archive mailbox is $(Format-Percent $archPct) full and auto-expanding archive is off." }
                 if (-not $archOn -and $hasExchange -and $exPlan -notlike '*Kiosk*') { $findings += New-Finding Info 'Archive mailbox is NOT enabled. Enabling it gives extra storage (50 GB on Plan 1, up to 1.5 TB with Plan 2 or Exchange Online Archiving).' }
@@ -1210,7 +1209,6 @@ try {
             }
         }
 
-        # ---------- Account findings ----------
         $sia = $user['signInActivity']
         $lastSignIn = if ($sia) { $sia['lastSignInDateTime'] } else { $null }
         if (-not $user['accountEnabled']) { $findings += New-Finding Critical 'The account is BLOCKED from signing in.' }
@@ -1233,7 +1231,6 @@ try {
         if ($roles.Count) { $findings += New-Finding Info "Admin roles: $(($roles.'Admin role') -join ', ')" }
         if (-not ($findings | Where-Object { $_.Level -in 'Critical','Warning' })) { $findings += New-Finding Healthy 'No problems found for this user.' }
 
-        # ---------- Build sections ----------
         $userProfile = [ordered]@{
             'Display name' = $user['displayName']; 'User principal name' = $upn; 'Email' = $user['mail']
             'First name' = $user['givenName']; 'Last name' = $user['surname']; 'Job title' = $user['jobTitle']
@@ -1296,7 +1293,6 @@ try {
             New-ReportSection -Title 'Recent sign-ins' -Type Table -Data $signIns -Note $signInNote
         )
 
-        # ---------- Show on screen ----------
         Write-Title "USER: $($user['displayName'])"
         Show-KeyValue $account
         Write-Title "STORAGE"
@@ -1323,7 +1319,6 @@ try {
         }
         Show-Findings $findings
 
-        # ---------- Save the report (always) ----------
         Save-ToolkitReport -Tool 'UserInfo' -Title 'User Information Report' -Subject $upn -Tenant $tenant -Findings $findings -Sections $sections -Format Word -Landscape
 
         $UserPrincipalName = $null
