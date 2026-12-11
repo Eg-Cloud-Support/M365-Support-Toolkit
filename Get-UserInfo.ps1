@@ -6,22 +6,23 @@
     and recent sign-ins.
 .DESCRIPTION
     READ-ONLY. This script does NOT change anything in your tenant.
-    Report   : Saved automatically -> Word report + web report (with a "Copy for AI" button) + AI-ready text file
+    Setup    : Prepares PowerShell automatically on first run (TLS 1.2, NuGet, PowerShell Gallery, modules).
+    Report   : Saved automatically -> Word report + web report (with a "Copy JSON" button) + .json data file
     Role     : Global Reader + Exchange Administrator (for the 180-day license history: View-Only Audit Logs)
-    Modules  : Microsoft.Graph.Authentication, ExchangeOnlineManagement (the script offers to install them)
-    Sign-in  : You sign in twice: once for Microsoft Graph, once for Exchange Online.
+    Modules  : ExchangeOnlineManagement, Microsoft.Graph.Authentication (installed automatically if missing)
+    Sign-in  : You sign in twice: once for Exchange Online, once for Microsoft Graph.
     How to run: Right-click the file > Run with PowerShell
 .NOTES
-    Version 3.1 - M365 Support Toolkit - Designed by Khaled Wefky
+    Version 3.2 - M365 Support Toolkit - Designed by Khaled Wefky
 #>
 param([string]$UserPrincipalName)
 
 #region ================= Shared helpers (M365 Support Toolkit) =================
 # You don't need to change anything in this section.
-$Script:ToolkitVersion = '2.1'
+$Script:ToolkitVersion = '2.2'
 $Script:ReportRoot     = Join-Path ([Environment]::GetFolderPath('Desktop')) 'M365 Toolkit Reports'
 $Script:Inv            = [Globalization.CultureInfo]::InvariantCulture
-try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
+$Script:G              = 'https://graph.microsoft.com/v1.0'
 
 # ---------------- Console helpers ----------------
 function Wait-BeforeExit {
@@ -45,6 +46,262 @@ function Write-Title {
     Write-Host ("=" * 70) -ForegroundColor DarkCyan
     Write-Host "  $Text" -ForegroundColor Cyan
     Write-Host ("=" * 70) -ForegroundColor DarkCyan
+}
+
+function Write-Step {
+    param([ValidateSet('OK','Fix','Warn','Fail','Info')][string]$State, [string]$Text)
+    switch ($State) {
+        'OK'   { Write-Host "  [OK]   $Text" -ForegroundColor Green }
+        'Fix'  { Write-Host "  [FIX]  $Text" -ForegroundColor Cyan }
+        'Warn' { Write-Host "  [!]    $Text" -ForegroundColor Yellow }
+        'Fail' { Write-Host "  [X]    $Text" -ForegroundColor Red }
+        'Info' { Write-Host "  [i]    $Text" -ForegroundColor Gray }
+    }
+}
+
+# ---------------- PowerShell environment setup ----------------
+function Initialize-Toolkit {
+    <#
+      Prepares this PC to run the script, even if PowerShell was never used before:
+      PowerShell version, security mode, TLS 1.2, execution policy (this window only), proxy,
+      NuGet provider, PowerShell Gallery, PowerShellGet, and the required modules (install / update / load).
+      Nothing is changed for the whole PC: everything is for the current user or this window only.
+    #>
+    param([string[]]$Modules = @(), [hashtable]$MinVersions = @{})
+    Write-Title "CHECKING POWERSHELL ON THIS PC"
+
+    # 1) PowerShell version
+    $v = $PSVersionTable.PSVersion
+    if ($v.Major -lt 5 -or ($v.Major -eq 5 -and $v.Minor -lt 1)) {
+        Write-Step Fail "PowerShell $v is too old. Install Windows Management Framework 5.1 or PowerShell 7, then try again."
+        return $false
+    }
+    Write-Step OK "PowerShell $v ($($PSVersionTable.PSEdition))"
+
+    # 2) Security mode (some company PCs block scripts completely)
+    if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
+        Write-Step Fail "PowerShell is in '$($ExecutionContext.SessionState.LanguageMode)' mode on this PC (set by your IT policy). Run the script from another PC or ask IT."
+        return $false
+    }
+
+    # 3) .NET Framework 4.7.2+ (needed by Microsoft Graph on Windows PowerShell 5.1)
+    if ($PSVersionTable.PSEdition -eq 'Desktop') {
+        $rel = 0
+        try { $rel = [int](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -ErrorAction Stop).Release } catch {}
+        if ($rel -and $rel -lt 461808) { Write-Step Warn ".NET Framework is older than 4.7.2. Install the latest .NET Framework from Microsoft if sign-in fails." }
+        else { Write-Step OK ".NET Framework is up to date" }
+    }
+
+    # 4) TLS 1.2 (required by the PowerShell Gallery and Microsoft 365)
+    try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12; Write-Step OK "TLS 1.2 enabled" }
+    catch { Write-Step Warn "Could not enable TLS 1.2: $($_.Exception.Message)" }
+
+    # 5) Execution policy (this window only - the PC setting is not changed)
+    try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction Stop } catch {}
+    $eff = Get-ExecutionPolicy
+    if ($eff -in 'Restricted','AllSigned') { Write-Step Warn "Execution policy is '$eff' (set by your IT policy). Modules may fail to load." }
+    else { Write-Step OK "Execution policy allows scripts in this window ($eff)" }
+    try { if ($PSCommandPath) { Unblock-File -Path $PSCommandPath -ErrorAction SilentlyContinue } } catch {}
+
+    # 6) Company proxy (uses your Windows sign-in)
+    try { [System.Net.WebRequest]::DefaultWebProxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials } catch {}
+    try { $global:MaximumFunctionCount = 32768 } catch {}
+
+    if (-not $Modules.Count) { return $true }
+
+    # 7) Which modules are missing or too old?
+    $todo = @()
+    foreach ($m in $Modules) {
+        $have = Get-Module -ListAvailable -Name $m | Sort-Object Version -Descending | Select-Object -First 1
+        $min  = if ($MinVersions[$m]) { [version]$MinVersions[$m] } else { $null }
+        if (-not $have) { $todo += [pscustomobject]@{ Name = $m; Why = 'not installed' } }
+        elseif ($min -and $have.Version -lt $min) { $todo += [pscustomobject]@{ Name = $m; Why = "version $($have.Version) is too old (needs $min or newer)" } }
+        else { Write-Step OK "Module $m $($have.Version)" }
+    }
+
+    if ($todo.Count) {
+        Write-Host ""
+        foreach ($t in $todo) { Write-Step Warn "Module $($t.Name): $($t.Why)" }
+        Write-Host "  These modules are free and official from Microsoft. They install for your Windows account only (no admin rights needed)." -ForegroundColor Gray
+        if (-not (Read-YesNo "  Install them now?")) {
+            Write-Step Fail "The script cannot run without these modules."
+            return $false
+        }
+        if (-not (Test-ToolkitGallery)) { return $false }
+        foreach ($t in $todo) {
+            try {
+                Write-Step Fix "Installing $($t.Name) ... (this can take a few minutes)"
+                $p = @{ Name = $t.Name; Scope = 'CurrentUser'; Force = $true; AllowClobber = $true; Repository = 'PSGallery'; ErrorAction = 'Stop' }
+                if ($MinVersions[$t.Name]) { $p['MinimumVersion'] = $MinVersions[$t.Name] }
+                Install-Module @p
+                Write-Step OK "$($t.Name) installed"
+            } catch {
+                Write-Step Fail "Could not install $($t.Name): $($_.Exception.Message)"
+                Write-Host "  Check the internet connection, then try again. If your company uses a proxy, ask IT to allow www.powershellgallery.com." -ForegroundColor Gray
+                return $false
+            }
+        }
+    }
+
+    # 8) Load the newest version of each module
+    foreach ($m in $Modules) {
+        $have = Get-Module -ListAvailable -Name $m | Sort-Object Version -Descending | Select-Object -First 1
+        try {
+            if (-not (Get-Module -Name $m | Where-Object { $_.Version -eq $have.Version })) {
+                Import-Module -Name $m -RequiredVersion $have.Version -Force -ErrorAction Stop -WarningAction SilentlyContinue
+            }
+            Write-Step OK "Loaded $m $($have.Version)"
+        } catch {
+            Write-Step Fail "Could not load $m : $($_.Exception.Message)"
+            if ($_.Exception.Message -match 'already loaded|Assembly|could not load file') {
+                Write-Host "  Close ALL PowerShell windows, then run the script again in a new window." -ForegroundColor Yellow
+            }
+            return $false
+        }
+    }
+    return $true
+}
+
+function Test-ToolkitGallery {
+    # NuGet provider + PowerShell Gallery + PowerShellGet - the usual reasons Install-Module fails on a new PC
+    try {
+        $ng = Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue | Where-Object { $_.Version -ge [version]'2.8.5.201' }
+        if (-not $ng) {
+            Write-Step Fix "Installing the NuGet package provider (one time)"
+            Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force -ForceBootstrap -ErrorAction Stop | Out-Null
+        }
+        Write-Step OK "NuGet package provider ready"
+    } catch {
+        Write-Step Fail "Could not install the NuGet provider: $($_.Exception.Message)"
+        Write-Host "  Check the internet connection or proxy, then try again." -ForegroundColor Gray
+        return $false
+    }
+    try {
+        $repo = Get-PSRepository -Name PSGallery -ErrorAction SilentlyContinue
+        if (-not $repo) { Write-Step Fix "Registering the PowerShell Gallery"; Register-PSRepository -Default -ErrorAction Stop; $repo = Get-PSRepository -Name PSGallery }
+        if ($repo.InstallationPolicy -ne 'Trusted') { Write-Step Fix "Trusting the PowerShell Gallery (for your account only)"; Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction Stop }
+        Write-Step OK "PowerShell Gallery ready"
+    } catch { Write-Step Warn "PowerShell Gallery setup: $($_.Exception.Message)" }
+    try {
+        $pg = Get-Module -ListAvailable -Name PowerShellGet | Sort-Object Version -Descending | Select-Object -First 1
+        if ($pg -and $pg.Version -lt [version]'2.2.5') {
+            Write-Step Fix "Updating PowerShellGet (the tool that installs modules)"
+            Install-Module -Name PowerShellGet -Scope CurrentUser -Force -AllowClobber -Repository PSGallery -ErrorAction Stop -WarningAction SilentlyContinue
+            Write-Step OK "PowerShellGet updated (fully active from the next run)"
+        }
+    } catch { Write-Step Info "PowerShellGet update skipped: $($_.Exception.Message)" }
+    return $true
+}
+
+# ---------------- Sign-in + Welcome ----------------
+function Show-Welcome {
+    param([string]$Name, [string]$Account, [string]$Tenant, [string]$Service)
+    $n = if ($Name) { $Name } elseif ($Account) { ($Account -split '@')[0] } else { 'there' }
+    Write-Host ""
+    Write-Host ("  " + ("-" * 60)) -ForegroundColor DarkGreen
+    Write-Host "   Welcome, $n!" -ForegroundColor Green
+    if ($Account) { Write-Host "   Signed in as : $Account" -ForegroundColor Gray }
+    if ($Tenant)  { Write-Host "   Tenant       : $Tenant" -ForegroundColor Gray }
+    if ($Service) { Write-Host "   Connected to : $Service" -ForegroundColor Gray }
+    Write-Host ("  " + ("-" * 60)) -ForegroundColor DarkGreen
+}
+
+function Connect-ToolkitGraph {
+    param([string[]]$Scopes)
+    Write-Host "`nSigning in to Microsoft 365 (Microsoft Graph)... a sign-in window will open." -ForegroundColor Cyan
+    Connect-MgGraph -Scopes (@('User.Read') + $Scopes | Select-Object -Unique) -NoWelcome -ErrorAction Stop
+    $me = $null; try { $me = Invoke-Graph "$($Script:G)/me?`$select=displayName,userPrincipalName" } catch {}
+    $tenant = Get-TenantName
+    $acct = if ($me) { $me['userPrincipalName'] } else { (Get-MgContext).Account }
+    Show-Welcome -Name $(if ($me) { $me['displayName'] }) -Account $acct -Tenant $tenant -Service 'Microsoft Graph'
+    [pscustomobject]@{ Tenant = $tenant; Account = $acct; Name = $(if ($me) { $me['displayName'] } else { '' }) }
+}
+
+function Connect-ToolkitExchange {
+    param([switch]$Quiet)
+    Write-Host "`nSigning in to Exchange Online... a sign-in window will open." -ForegroundColor Cyan
+    Connect-ExchangeOnline -ShowBanner:$false -ErrorAction Stop
+    $acct = ''; $name = ''; $tenant = ''
+    try { $ci = Get-ConnectionInformation -ErrorAction Stop | Select-Object -First 1; $acct = $ci.UserPrincipalName } catch {}
+    try { if ($acct) { $name = (Get-User -Identity $acct -ErrorAction Stop).DisplayName } } catch {}
+    try { $oc = Get-OrganizationConfig -ErrorAction Stop; $tenant = $(if ($oc.DisplayName) { $oc.DisplayName } else { $oc.Name }) } catch {}
+    if (-not $Quiet) { Show-Welcome -Name $name -Account $acct -Tenant $tenant -Service 'Exchange Online' }
+    else { Write-Step OK "Connected to Exchange Online" }
+    [pscustomobject]@{ Tenant = $(if ($tenant) { $tenant } else { 'Unknown tenant' }); Account = $acct; Name = $name }
+}
+
+function Show-ConnectError {
+    param($Err)
+    $msg = $Err.Exception.Message
+    Write-Host "`nSign-in failed: $msg" -ForegroundColor Red
+    if ($msg -match 'Method not found|Could not load|assembly') { Write-Host "Close ALL PowerShell windows and run the script again in a new window." -ForegroundColor Yellow }
+    elseif ($msg -match 'AADSTS65001|consent') { Write-Host "An admin must approve the permissions the first time (Global Administrator), or tick 'Consent on behalf of your organization'." -ForegroundColor Yellow }
+    elseif ($msg -match 'cancel') { Write-Host "The sign-in window was closed. Run the script again and complete the sign-in." -ForegroundColor Yellow }
+}
+
+# ---------------- Formatting helpers ----------------
+function ConvertTo-PlainText {
+    param($Value)
+    if ($null -eq $Value) { return '' }
+    if ($Value -is [bool]) { if ($Value) { return 'Yes' } else { return 'No' } }
+    if ($Value -is [datetime]) { return $Value.ToString('yyyy-MM-dd HH:mm', $Script:Inv) }
+    if ($Value -is [System.DateTimeOffset]) { return $Value.LocalDateTime.ToString('yyyy-MM-dd HH:mm', $Script:Inv) }
+    if ($Value -is [string]) { return $Value }
+    if ($Value -is [System.Collections.IDictionary]) { return (@($Value.Keys | ForEach-Object { "$_=$(ConvertTo-PlainText $Value[$_])" }) -join '; ') }
+    if ($Value -is [System.Collections.IEnumerable]) { return (@($Value) | ForEach-Object { ConvertTo-PlainText $_ }) -join '; ' }
+    return [string]$Value
+}
+
+function ConvertTo-HtmlSafe { param($Value) [System.Net.WebUtility]::HtmlEncode((ConvertTo-PlainText $Value)) }
+
+function Format-Date {
+    param($Value)
+    if (-not $Value) { return '' }
+    try { return ([datetime]$Value).ToLocalTime().ToString('yyyy-MM-dd HH:mm', $Script:Inv) } catch { return [string]$Value }
+}
+
+function Format-Size {
+    param($Bytes)
+    if ($null -eq $Bytes -or [string]$Bytes -eq '') { return '' }
+    $b = [double]$Bytes
+    if ($b -ge 1TB) { return [string]::Format($Script:Inv, '{0:N2} TB', $b / 1TB) }
+    if ($b -ge 1GB) { return [string]::Format($Script:Inv, '{0:N2} GB', $b / 1GB) }
+    if ($b -ge 1MB) { return [string]::Format($Script:Inv, '{0:N1} MB', $b / 1MB) }
+    if ($b -ge 1KB) { return [string]::Format($Script:Inv, '{0:N0} KB', $b / 1KB) }
+    return [string]::Format($Script:Inv, '{0:N0} bytes', $b)
+}
+
+function Format-Percent { param([double]$Value) ([math]::Round($Value, 1)).ToString($Script:Inv) + '%' }
+
+function Get-PercentValue {
+    param($Text)
+    $t = ([string]$Text) -replace '[^\d\.]', ''
+    $v = 0.0
+    if ($t -and [double]::TryParse($t, [Globalization.NumberStyles]::Float, $Script:Inv, [ref]$v)) { return $v }
+    return $null
+}
+
+function Get-Bytes {
+    # Exchange sizes look like "1.5 GB (1,610,612,736 bytes)". Returns bytes, or $null for Unlimited.
+    param($Value)
+    $s = [string]$Value
+    if ($s -match '\(([\d,\.\s]+)\s*bytes\)') { return [double]($Matches[1] -replace '[^\d]', '') }
+    return $null
+}
+
+function Get-SizeText { param($Value) if ($null -eq $Value) { return '' }; return ([string]$Value -replace '\s*\(.*\)', '') }
+
+function New-UsageRow {
+    param([string]$Name, $Used, $Total)
+    $pct = $null
+    if ($Total -and $null -ne $Used -and $Total -gt 0) { $pct = ($Used / $Total) * 100 }
+    [pscustomobject][ordered]@{
+        'Storage' = $Name
+        'Used'    = $(if ($null -ne $Used) { Format-Size $Used } else { 'Could not read' })
+        'Free'    = $(if ($Total -and $null -ne $Used) { Format-Size ([math]::Max(0, $Total - $Used)) } else { '' })
+        'Total'   = $(if ($Total) { Format-Size $Total } else { 'Unlimited / unknown' })
+        'Used %'  = $(if ($null -ne $pct) { Format-Percent $pct } else { '' })
+    }
 }
 
 function Show-KeyValue {
@@ -89,109 +346,13 @@ function Show-Findings {
     }
 }
 
-function Confirm-Modules {
-    param([string[]]$Names)
-    $missing = @($Names | Where-Object { -not (Get-Module -ListAvailable -Name $_) })
-    if ($missing.Count -eq 0) { return $true }
-    Write-Host ""
-    Write-Host "  This script needs these PowerShell modules: $($missing -join ', ')" -ForegroundColor Yellow
-    if (Read-YesNo "  Install them now for your account only? (one time, no admin rights needed)") {
-        foreach ($m in $missing) {
-            try {
-                Write-Host "  Installing $m ... please wait" -ForegroundColor Cyan
-                Install-Module -Name $m -Scope CurrentUser -Force -AllowClobber -ErrorAction Stop
-            } catch {
-                Write-Host "  Could not install $m : $($_.Exception.Message)" -ForegroundColor Red
-                return $false
-            }
-        }
-        return $true
-    }
-    Write-Host "  You can install them later with: Install-Module $($missing -join ',') -Scope CurrentUser" -ForegroundColor Yellow
-    return $false
-}
-
-# ---------------- Formatting helpers ----------------
-function ConvertTo-PlainText {
-    param($Value)
-    if ($null -eq $Value) { return '' }
-    if ($Value -is [bool]) { if ($Value) { return 'Yes' } else { return 'No' } }
-    if ($Value -is [datetime]) { return $Value.ToString('yyyy-MM-dd HH:mm', $Script:Inv) }
-    if ($Value -is [System.DateTimeOffset]) { return $Value.LocalDateTime.ToString('yyyy-MM-dd HH:mm', $Script:Inv) }
-    if ($Value -is [string]) { return $Value }
-    if ($Value -is [System.Collections.IDictionary]) { return (@($Value.Keys | ForEach-Object { "$_=$(ConvertTo-PlainText $Value[$_])" }) -join '; ') }
-    if ($Value -is [System.Collections.IEnumerable]) { return (@($Value) | ForEach-Object { ConvertTo-PlainText $_ }) -join '; ' }
-    return [string]$Value
-}
-
-function ConvertTo-HtmlSafe {
-    param($Value)
-    [System.Net.WebUtility]::HtmlEncode((ConvertTo-PlainText $Value))
-}
-
-function Format-Date {
-    param($Value)
-    if (-not $Value) { return '' }
-    try { return ([datetime]$Value).ToLocalTime().ToString('yyyy-MM-dd HH:mm', $Script:Inv) } catch { return [string]$Value }
-}
-
-function Format-Size {
-    param($Bytes)
-    if ($null -eq $Bytes -or [string]$Bytes -eq '') { return '' }
-    $b = [double]$Bytes
-    if ($b -ge 1TB) { return [string]::Format($Script:Inv, '{0:N2} TB', $b / 1TB) }
-    if ($b -ge 1GB) { return [string]::Format($Script:Inv, '{0:N2} GB', $b / 1GB) }
-    if ($b -ge 1MB) { return [string]::Format($Script:Inv, '{0:N1} MB', $b / 1MB) }
-    if ($b -ge 1KB) { return [string]::Format($Script:Inv, '{0:N0} KB', $b / 1KB) }
-    return [string]::Format($Script:Inv, '{0:N0} bytes', $b)
-}
-
-function Format-Percent {
-    param([double]$Value)
-    ([math]::Round($Value, 1)).ToString($Script:Inv) + '%'
-}
-
-function Get-PercentValue {
-    param($Text)
-    $t = ([string]$Text) -replace '[^\d\.]', ''
-    $v = 0.0
-    if ($t -and [double]::TryParse($t, [Globalization.NumberStyles]::Float, $Script:Inv, [ref]$v)) { return $v }
-    return $null
-}
-
-function Get-Bytes {
-    # Exchange sizes look like "1.5 GB (1,610,612,736 bytes)". Returns bytes, or $null for Unlimited.
-    param($Value)
-    $s = [string]$Value
-    if ($s -match '\(([\d,\.\s]+)\s*bytes\)') { return [double]($Matches[1] -replace '[^\d]', '') }
-    return $null
-}
-
-function Get-SizeText {
-    # "1.5 GB (1,610,612,736 bytes)" -> "1.5 GB"
-    param($Value)
-    if ($null -eq $Value) { return '' }
-    return ([string]$Value -replace '\s*\(.*\)', '')
-}
-
-function New-UsageRow {
-    param([string]$Name, $Used, $Total)
-    $pct = $null
-    if ($Total -and $null -ne $Used -and $Total -gt 0) { $pct = ($Used / $Total) * 100 }
-    [pscustomobject][ordered]@{
-        'Storage' = $Name
-        'Used'    = $(if ($null -ne $Used) { Format-Size $Used } else { 'Could not read' })
-        'Free'    = $(if ($Total -and $null -ne $Used) { Format-Size ([math]::Max(0, $Total - $Used)) } else { '' })
-        'Total'   = $(if ($Total) { Format-Size $Total } else { 'Unlimited / unknown' })
-        'Used %'  = $(if ($null -ne $pct) { Format-Percent $pct } else { '' })
-    }
-}
-
 # ---------------- Microsoft Graph helper ----------------
 function Invoke-Graph {
     # Calls Microsoft Graph. Use -List to get all pages of a list (or -MaxItems to stop early).
-    param([string]$Uri, [switch]$List, [int]$MaxItems = 0)
-    $r = Invoke-MgGraphRequest -Method GET -Uri $Uri -OutputType Hashtable -ErrorAction Stop
+    param([string]$Uri, [switch]$List, [int]$MaxItems = 0, [hashtable]$Headers)
+    $p = @{ Method = 'GET'; Uri = $Uri; OutputType = 'Hashtable'; ErrorAction = 'Stop' }
+    if ($Headers) { $p['Headers'] = $Headers }
+    $r = Invoke-MgGraphRequest @p
     if (-not $List) { return $r }
     $items = New-Object System.Collections.ArrayList
     while ($true) {
@@ -199,13 +360,14 @@ function Invoke-Graph {
         if ($MaxItems -gt 0 -and $items.Count -ge $MaxItems) { break }
         $next = $r['@odata.nextLink']
         if (-not $next) { break }
-        $r = Invoke-MgGraphRequest -Method GET -Uri $next -OutputType Hashtable -ErrorAction Stop
+        $p['Uri'] = $next
+        $r = Invoke-MgGraphRequest @p
     }
     return $items.ToArray()
 }
 
 function Get-TenantName {
-    try { $o = Invoke-Graph 'https://graph.microsoft.com/v1.0/organization?$select=displayName' -List | Select-Object -First 1; if ($o['displayName']) { return $o['displayName'] } } catch {}
+    try { $o = Invoke-Graph "$($Script:G)/organization?`$select=displayName" -List | Select-Object -First 1; if ($o['displayName']) { return $o['displayName'] } } catch {}
     return 'Unknown tenant'
 }
 
@@ -262,14 +424,13 @@ function New-ReportBody {
     param($Findings, $Sections)
     $sb = New-Object System.Text.StringBuilder
     $f = @($Findings)
-    $nC = @($f | Where-Object { $_.Level -eq 'Critical' }).Count
-    $nW = @($f | Where-Object { $_.Level -eq 'Warning' }).Count
-    $nH = @($f | Where-Object { $_.Level -eq 'Healthy' }).Count
-    $nI = @($f | Where-Object { $_.Level -eq 'Info' }).Count
+    $counts = @(
+        @('Critical', @($f | Where-Object { $_.Level -eq 'Critical' }).Count),
+        @('Warning',  @($f | Where-Object { $_.Level -eq 'Warning' }).Count),
+        @('Healthy',  @($f | Where-Object { $_.Level -eq 'Healthy' }).Count),
+        @('Info',     @($f | Where-Object { $_.Level -eq 'Info' }).Count))
     [void]$sb.Append("<table class='score'><tr>")
-    foreach ($x in @(@('Critical',$nC), @('Warning',$nW), @('Healthy',$nH), @('Info',$nI))) {
-        [void]$sb.Append("<td class='num' style='$(Get-StatusStyle $x[0])'>$($x[1])<br><span style='font-size:9pt'>$($x[0])</span></td>")
-    }
+    foreach ($x in $counts) { [void]$sb.Append("<td class='num' style='$(Get-StatusStyle $x[0])'>$($x[1])<br><span style='font-size:9pt'>$($x[0])</span></td>") }
     [void]$sb.Append("</tr></table>")
 
     if ($f.Count) {
@@ -319,52 +480,35 @@ function New-ReportBody {
     $sb.ToString()
 }
 
-# ---------------- AI-ready text ----------------
-function New-AiText {
-    param($Meta, $Findings, $Sections, [int]$MaxRows = 300)
+# ---------------- JSON data ----------------
+function New-ReportJson {
+    param($Meta, $Findings, $Sections)
     $data = [ordered]@{}
     foreach ($s in @($Sections)) {
         switch ($s.Type) {
             'KeyValue' { $data[$s.Title] = Get-SectionPairs $s.Data }
             'Text'     { $data[$s.Title] = ConvertTo-PlainText $s.Data }
-            default {
-                $rows = @(Get-SectionRows $s.Data)
-                if ($rows.Count -gt $MaxRows) {
-                    $data[$s.Title] = @($rows[0..($MaxRows - 1)])
-                    $data["$($s.Title) (note)"] = "Showing the first $MaxRows of $($rows.Count) rows. The full list is in the Word/Excel report."
-                } else { $data[$s.Title] = $rows }
-            }
+            default    { $data[$s.Title] = @(Get-SectionRows $s.Data) }
         }
-        if ($s.Note) { $data["$($s.Title) (explanation)"] = $s.Note }
     }
     $obj = [ordered]@{
-        tool      = "M365 Support Toolkit - $($Meta.Tool)"
-        report    = $Meta.Title
-        version   = $Meta.Version
-        tenant    = $Meta.Tenant
-        subject   = $Meta.Subject
-        generated = $Meta.Generated
-        findings  = @(@($Findings) | ForEach-Object { [ordered]@{ level = $_.Level; finding = $_.Text } })
-        data      = $data
+        report      = $Meta.Title
+        tenant      = $Meta.Tenant
+        subject     = $Meta.Subject
+        generated   = $Meta.Generated
+        generatedBy = "M365 Support Toolkit v$($Meta.Version)"
+        findings    = @(@($Findings) | ForEach-Object { [ordered]@{ level = $_.Level; finding = $_.Text } })
+        data        = $data
     }
     $json = ConvertTo-Json -InputObject $obj -Depth 8
-    $json = $json -replace '\\u0027', "'" -replace '\\u003c', '<' -replace '\\u003e', '>' -replace '\\u0026', '&'
-    $head = @(
-        "M365 Support Toolkit - $($Meta.Title)"
-        "Tenant: $($Meta.Tenant) | Subject: $($Meta.Subject) | Generated: $($Meta.Generated)"
-        ""
-        "Instructions for the AI: You are helping a Microsoft 365 support engineer. Review the data below, list the problems by severity (Critical, Warning, Info), explain each one in simple words, and give clear step-by-step fixes (admin center paths or PowerShell). Also mention anything unusual, even if it is not marked as a problem."
-        ""
-        '```json'
-    ) -join "`r`n"
-    $head + "`r`n" + $json + "`r`n" + '```'
+    $json -replace '\\u0027', "'" -replace '\\u003c', '<' -replace '\\u003e', '>' -replace '\\u0026', '&'
 }
 
 # ---------------- Report files ----------------
 $Script:LogoSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="36" height="36"><defs><linearGradient id="kwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E60000"/><stop offset="1" stop-color="#FF7A59"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#kwg)"/><path d="M15 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="39" width="17" height="5.5" rx="2.75" fill="#fff"/><circle cx="47" cy="19" r="9.5" fill="#fff"/><path d="M42.6 19.3l3.2 3.1 5.6-6" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 function New-ViewerHtml {
-    param($Meta, $Body, [string]$AiText)
+    param($Meta, $Body, [string]$Json)
     $css = @'
 *{box-sizing:border-box}body{margin:0;background:#F6F7FB;color:#0F172A;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.55}
 .wrap{max-width:1150px;margin:0 auto;padding:26px 22px 40px}
@@ -373,11 +517,10 @@ function New-ViewerHtml {
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .btn{border:1px solid #E3E7EF;background:#fff;color:#0F172A;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer}
 .btn:focus-visible{outline:2px solid #E60000;outline-offset:2px}
-.btn.primary{background:#E60000;border-color:#E60000;color:#fff;box-shadow:0 6px 16px rgba(230,0,0,.22)}
-.btn.ok{background:#16A34A;border-color:#16A34A}
+.btn.primary{background:#E60000;border-color:#E60000;color:#fff}
+.btn.ok{background:#16A34A;border-color:#16A34A;color:#fff}
 h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.4px}
 .meta{color:#5B6478;margin:0 0 16px}
-.hint{background:#fff;border:1px solid #E3E7EF;border-inline-start:4px solid #E60000;border-radius:10px;padding:10px 14px;margin-bottom:18px;color:#334155}
 h2{font-size:17px;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid #E60000;display:inline-block}
 .tw{overflow-x:auto;background:#fff;border:1px solid #E3E7EF;border-radius:12px}
 table{border-collapse:collapse;width:100%}
@@ -395,35 +538,34 @@ pre{white-space:pre-wrap;word-break:break-word;font-family:Consolas,monospace;fo
 .offscreen{position:absolute;left:-9999px;top:0;width:10px;height:10px}
 footer{margin-top:34px;color:#94A3B8;font-size:12.5px;text-align:center}
 footer b{color:#0F172A}
-@media print{.actions,.hint,details,#ai{display:none!important}body{background:#fff}.tw{border:none}}
+@media print{.actions,details,#jsonData{display:none!important}body{background:#fff}.tw{border:none}}
 '@
     $js = @'
-(function(){var b=document.getElementById('copyAi'),t=document.getElementById('ai');
-function done(){b.textContent='Copied \u2713';b.classList.add('ok');setTimeout(function(){b.textContent='Copy for AI';b.classList.remove('ok')},2200)}
-function fb(){try{t.select();document.execCommand('copy');done()}catch(e){alert('Open "AI-ready data" below and copy the text manually.')}}
+(function(){var b=document.getElementById('copyJson'),t=document.getElementById('jsonData');
+function done(){b.textContent='Copied \u2713';b.classList.add('ok');setTimeout(function(){b.textContent='Copy JSON';b.classList.remove('ok')},2200)}
+function fb(){try{t.select();document.execCommand('copy');done()}catch(e){alert('Open "Raw data (JSON)" below and copy the text manually.')}}
 b.addEventListener('click',function(){var v=t.value;if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(v).then(done,fb)}else{fb()}});
 document.getElementById('printBtn').addEventListener('click',function(){window.print()});})();
 '@
-    $ai = [System.Net.WebUtility]::HtmlEncode($AiText)
+    $j = [System.Net.WebUtility]::HtmlEncode($Json)
     $title = ConvertTo-HtmlSafe $Meta.Title
     @"
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>$title - $(ConvertTo-HtmlSafe $Meta.Subject)</title><style>$css</style></head><body><div class="wrap">
 <div class="top"><div class="brand">$($Script:LogoSvg)<span>M365 Support Toolkit</span></div>
-<div class="actions"><button id="copyAi" class="btn primary" type="button">Copy for AI</button><button id="printBtn" class="btn" type="button">Print / Save as PDF</button></div></div>
+<div class="actions"><button id="copyJson" class="btn primary" type="button">Copy JSON</button><button id="printBtn" class="btn" type="button">Print / Save as PDF</button></div></div>
 <h1>$title</h1>
 <p class="meta"><b>$(ConvertTo-HtmlSafe $Meta.Subject)</b> &nbsp;&middot;&nbsp; Tenant: $(ConvertTo-HtmlSafe $Meta.Tenant) &nbsp;&middot;&nbsp; Generated: $(ConvertTo-HtmlSafe $Meta.Generated)</p>
-<div class="hint">Tip: click <b>Copy for AI</b>, then paste into Copilot (Ctrl+V) to get a quick analysis and suggested fixes.</div>
 $Body
-<h2>AI-ready data</h2>
-<details><summary>Show the text that "Copy for AI" copies</summary><pre>$ai</pre></details>
-<textarea id="ai" class="offscreen" readonly aria-hidden="true">$ai</textarea>
+<h2>Raw data (JSON)</h2>
+<details><summary>Show the JSON data</summary><pre>$j</pre></details>
+<textarea id="jsonData" class="offscreen" readonly aria-hidden="true">$j</textarea>
 <footer>Generated by M365 Support Toolkit v$($Meta.Version) &nbsp;&middot;&nbsp; Designed by <b>Khaled Wefky</b></footer>
 </div><script>$js</script></body></html>
 "@
 }
 
 function New-WordHtml {
-    param($Meta, $Body, [string]$AiText)
+    param($Meta, $Body, [string]$Json)
     $css = @'
 body{font-family:'Segoe UI',Calibri,Arial,sans-serif;font-size:10pt;color:#1F2937;}
 h1{font-size:22pt;color:#E60000;margin:0 0 2pt 0;}
@@ -438,15 +580,15 @@ p.note{color:#6B7280;font-size:8.5pt;font-style:italic;}
 pre{font-family:Consolas,'Courier New',monospace;font-size:7.5pt;background:#F3F4F6;border:1pt solid #D1D5DB;padding:6pt;white-space:pre-wrap;}
 p.footer{color:#9CA3AF;font-size:8.5pt;margin-top:20pt;border-top:1pt solid #E5E7EB;padding-top:6pt;}
 '@
-    $ai = [System.Net.WebUtility]::HtmlEncode($AiText)
+    $j = [System.Net.WebUtility]::HtmlEncode($Json)
     @"
 <html><head><meta charset="utf-8"><title>$(ConvertTo-HtmlSafe $Meta.Title)</title><style>$css</style></head><body>
 <h1>$(ConvertTo-HtmlSafe $Meta.Title)</h1>
 <p class="meta"><b>$(ConvertTo-HtmlSafe $Meta.Subject)</b> | Tenant: $(ConvertTo-HtmlSafe $Meta.Tenant) | Generated: $(ConvertTo-HtmlSafe $Meta.Generated)</p>
 $Body
-<h2>AI-ready data</h2>
-<p class="note">Select everything in the box below, copy it, and paste it into Copilot or any AI tool. (The web version of this report, in the same folder, has a one-click "Copy for AI" button.)</p>
-<pre>$ai</pre>
+<h2>Raw data (JSON)</h2>
+<p class="note">The same data in JSON format. It is also saved as a .json file in the same folder.</p>
+<pre>$j</pre>
 <p class="footer">Generated by M365 Support Toolkit v$($Meta.Version) | Designed by Khaled Wefky</p>
 </body></html>
 "@
@@ -505,9 +647,8 @@ function Export-ExcelFromSections {
     param([string]$Path, $Meta, $Findings, $Sections)
     if (-not (Get-Module -ListAvailable -Name ImportExcel)) {
         Write-Host "  Excel reports use the free 'ImportExcel' module (Excel itself is not required)." -ForegroundColor Cyan
-        [void](Confirm-Modules -Names @('ImportExcel'))
+        if (-not (Initialize-Toolkit -Modules @('ImportExcel'))) { return $false }
     }
-    if (-not (Get-Module -ListAvailable -Name ImportExcel)) { return $false }
     try {
         Write-Host "  Creating the Excel workbook..." -ForegroundColor Cyan
         Import-Module ImportExcel -ErrorAction Stop
@@ -538,13 +679,14 @@ function Export-ExcelFromSections {
     }
 }
 
-function Copy-AiText {
+function Copy-ToClipboard {
     param([string]$Text)
-    try { Set-Clipboard -Value $Text -ErrorAction Stop; return $true } catch { return $false }
+    try { Set-Clipboard -Value $Text -ErrorAction Stop; return $true } catch {}
+    try { $Text | clip.exe; return $true } catch { return $false }
 }
 
 function Save-ToolkitReport {
-    # Always saves: Word or Excel report + web report (with Copy for AI button) + AI text file. Copies the AI text to the clipboard.
+    # Always saves: Word or Excel report + web report (with a Copy JSON button) + .json data file.
     param([string]$Tool, [string]$Title, [string]$Subject, [string]$Tenant, $Findings, $Sections,
           [ValidateSet('Word','Excel')][string]$Format, [switch]$Landscape)
     Write-Title "SAVING THE REPORT"
@@ -556,20 +698,20 @@ function Save-ToolkitReport {
     New-Item -ItemType Directory -Path $folder -Force | Out-Null
 
     $meta = [pscustomobject]@{ Tool = $Tool; Title = $Title; Subject = $Subject; Tenant = $Tenant; Generated = (Get-Date).ToString('yyyy-MM-dd HH:mm', $Script:Inv); Version = $Script:ToolkitVersion }
-    $utf8 = New-Object System.Text.UTF8Encoding($true)
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
 
-    $ai = New-AiText -Meta $meta -Findings $Findings -Sections $Sections
-    $aiPath = Join-Path $folder "$base`_AI.txt"
-    [System.IO.File]::WriteAllText($aiPath, $ai, $utf8)
+    $json = New-ReportJson -Meta $meta -Findings $Findings -Sections $Sections
+    $jsonPath = Join-Path $folder "$base.json"
+    [System.IO.File]::WriteAllText($jsonPath, $json, $utf8)
 
     $body = New-ReportBody -Findings $Findings -Sections $Sections
     $viewPath = Join-Path $folder "$base.html"
-    [System.IO.File]::WriteAllText($viewPath, (New-ViewerHtml -Meta $meta -Body $body -AiText $ai), $utf8)
+    [System.IO.File]::WriteAllText($viewPath, (New-ViewerHtml -Meta $meta -Body $body -Json $json), (New-Object System.Text.UTF8Encoding($true)))
 
     $main = $viewPath
     if ($Format -eq 'Word') {
         $docx = Join-Path $folder "$base.docx"
-        if (Export-WordDocument -Html (New-WordHtml -Meta $meta -Body $body -AiText $ai) -DocxPath $docx -Landscape:$Landscape) { $main = $docx }
+        if (Export-WordDocument -Html (New-WordHtml -Meta $meta -Body $body -Json $json) -DocxPath $docx -Landscape:$Landscape) { $main = $docx }
     } else {
         $xlsx = Join-Path $folder "$base.xlsx"
         if (Export-ExcelFromSections -Path $xlsx -Meta $meta -Findings $Findings -Sections $Sections) { $main = $xlsx }
@@ -586,22 +728,21 @@ function Save-ToolkitReport {
     Write-Host "  Report saved in:" -ForegroundColor Green
     Write-Host "  $folder" -ForegroundColor Green
     Write-Host "    - $(Split-Path $main -Leaf)"
-    if ($main -ne $viewPath) { Write-Host "    - $(Split-Path $viewPath -Leaf)   (web view with a 'Copy for AI' button)" }
-    Write-Host "    - $(Split-Path $aiPath -Leaf)   (AI-ready text)"
-    if (Copy-AiText $ai) { Write-Host "`n  AI-ready text is copied to the clipboard. Paste it into Copilot with Ctrl+V." -ForegroundColor Cyan }
+    if ($main -ne $viewPath) { Write-Host "    - $(Split-Path $viewPath -Leaf)   (web view with a 'Copy JSON' button)" }
+    Write-Host "    - $(Split-Path $jsonPath -Leaf)   (raw data in JSON format)"
     Write-Host "  Send this folder to your support team if you need help." -ForegroundColor DarkGray
 
     while ($true) {
         Write-Host ""
-        Write-Host "  [O] Open report   [W] Open web view   [F] Open folder   [C] Copy AI text   [Enter] Continue" -ForegroundColor Cyan
+        Write-Host "  [O] Open report   [W] Open web view   [F] Open folder   [J] Copy JSON   [Enter] Continue" -ForegroundColor Cyan
         $k = ([string](Read-Host "  Choose")).Trim().ToUpper()
         switch ($k) {
             'O' { Invoke-Item $main }
             'W' { Invoke-Item $viewPath }
             'F' { Invoke-Item $folder }
-            'C' { if (Copy-AiText $ai) { Write-Host "  Copied." -ForegroundColor Green } else { Write-Host "  Could not copy. Open the _AI.txt file instead." -ForegroundColor Yellow } }
+            'J' { if (Copy-ToClipboard $json) { Write-Host "  JSON copied to the clipboard." -ForegroundColor Green } else { Write-Host "  Could not copy. Open the .json file instead." -ForegroundColor Yellow } }
             ''  { return }
-            default { Write-Host "  Please type O, W, F, C, or just press Enter." -ForegroundColor DarkGray }
+            default { Write-Host "  Please type O, W, F, J, or just press Enter." -ForegroundColor DarkGray }
         }
     }
 }
@@ -627,7 +768,7 @@ function Get-LicenseName { param([string]$Sku) if ($Script:LicenseNames[$Sku]) {
 #endregion ======================================================================
 
 
-$G = 'https://graph.microsoft.com/v1.0'
+$G = $Script:G
 
 $Script:ServiceNames = @{
     'EXCHANGE_S_STANDARD'   = 'Exchange Online - mailbox (Plan 1)'
@@ -688,8 +829,16 @@ function Get-AuditSkus {
     @($out | Select-Object -Unique)
 }
 
+function Get-ActorType {
+    param([string]$Actor)
+    if (-not $Actor) { return 'Unknown' }
+    if ($Actor -match 'Group-Based Licensing|group-based') { return 'Automatic (group-based licensing)' }
+    if ($Actor -match '@') { return 'Manual (by an admin)' }
+    return 'Automatic (app or service)'
+}
+
 function New-LicenseChange {
-    param($When, [string]$By, [string]$ByType, $OldValue, $NewValue, [string]$Source)
+    param($When, [string]$By, $OldValue, $NewValue, [string]$Source)
     $old = @(Get-AuditSkus $OldValue); $new = @(Get-AuditSkus $NewValue)
     $added   = @($new | Where-Object { $old -notcontains $_ } | ForEach-Object { Get-LicenseName $_ })
     $removed = @($old | Where-Object { $new -notcontains $_ } | ForEach-Object { Get-LicenseName $_ })
@@ -700,48 +849,41 @@ function New-LicenseChange {
         if ([string]$OldValue -ne [string]$NewValue) { $what += 'Apps (service plans) turned on/off inside the license' } else { $what += 'License updated' }
     }
     [pscustomobject][ordered]@{
-        'Date'           = Format-Date $When
-        'Change'         = ($what -join ' | ')
-        'Before'         = $(if ($old.Count) { ($old | ForEach-Object { Get-LicenseName $_ }) -join ', ' } else { 'No license' })
-        'After'          = $(if ($new.Count) { ($new | ForEach-Object { Get-LicenseName $_ }) -join ', ' } else { 'No license' })
-        'Changed by'     = $By
-        'How'            = $ByType
-        'Source'         = $Source
-        '_time'          = [datetime]$When
+        'Date'       = Format-Date $When
+        'Change'     = ($what -join ' | ')
+        'Before'     = $(if ($old.Count) { ($old | ForEach-Object { Get-LicenseName $_ }) -join ', ' } else { 'No license' })
+        'After'      = $(if ($new.Count) { ($new | ForEach-Object { Get-LicenseName $_ }) -join ', ' } else { 'No license' })
+        'Changed by' = $By
+        'How'        = Get-ActorType $By
+        'Source'     = $Source
+        '_time'      = [datetime]$When
     }
-}
-
-function Get-ActorType {
-    param([string]$Actor)
-    if (-not $Actor) { return 'Unknown' }
-    if ($Actor -match 'Group-Based Licensing|group-based') { return 'Automatic (group-based licensing)' }
-    if ($Actor -match '@') { return 'Manual (by an admin)' }
-    return 'Automatic (app or service)'
 }
 
 function Get-LicenseHistory {
     param([string]$UserId, [string]$Upn, [bool]$UseExchange)
     $rows = @(); $notes = @()
 
-    # 1) Entra ID audit log (Graph) - kept 7 days (free) or 30 days (Entra ID P1/P2)
+    # Entra ID audit log (Graph) - kept 7 days (free) or 30 days (Entra ID P1/P2)
     try {
         $audits = @(Invoke-Graph "$G/auditLogs/directoryAudits?`$filter=targetResources/any(t:t/id%20eq%20'$UserId')&`$top=100" -List -MaxItems 500)
         foreach ($a in $audits) {
             if ($a['activityDisplayName'] -notin 'Update user','Change user license') { continue }
             $by = ''
-            if ($a['initiatedBy'] -and $a['initiatedBy']['user'] -and $a['initiatedBy']['user']['userPrincipalName']) { $by = $a['initiatedBy']['user']['userPrincipalName'] }
-            elseif ($a['initiatedBy'] -and $a['initiatedBy']['app']) { $by = $a['initiatedBy']['app']['displayName'] }
+            $ib = $a['initiatedBy']
+            if ($ib -and $ib['user'] -and $ib['user']['userPrincipalName']) { $by = $ib['user']['userPrincipalName'] }
+            elseif ($ib -and $ib['app']) { $by = $ib['app']['displayName'] }
             foreach ($t in @($a['targetResources'])) {
                 foreach ($mp in @($t['modifiedProperties'])) {
                     if ($mp -and $mp['displayName'] -eq 'AssignedLicense') {
-                        $rows += New-LicenseChange -When $a['activityDateTime'] -By $by -ByType (Get-ActorType $by) -OldValue $mp['oldValue'] -NewValue $mp['newValue'] -Source 'Entra ID audit log'
+                        $rows += New-LicenseChange -When $a['activityDateTime'] -By $by -OldValue $mp['oldValue'] -NewValue $mp['newValue'] -Source 'Entra ID audit log'
                     }
                 }
             }
         }
     } catch { $notes += 'Entra ID audit log could not be read (needs AuditLog.Read.All).' }
 
-    # 2) Unified audit log (Exchange Online) - usually kept 180 days
+    # Unified audit log (Exchange Online) - usually kept 180 days
     if ($UseExchange) {
         try {
             $ual = @(Search-UnifiedAuditLog -StartDate (Get-Date).AddDays(-180) -EndDate (Get-Date).AddMinutes(5) -ObjectIds $Upn -Operations 'Update user.','Change user license.' -ResultSize 1000 -ErrorAction Stop)
@@ -754,14 +896,13 @@ function Get-LicenseHistory {
                             $app = @($d.Actor | Where-Object { $_.Type -eq 1 -and $_.ID -notmatch '^[0-9a-f\-]{36}$' } | Select-Object -First 1).ID
                             $by = $(if ($app) { $app } else { 'System / app' })
                         }
-                        $rows += New-LicenseChange -When ([datetime]$d.CreationTime).ToUniversalTime() -By $by -ByType (Get-ActorType $by) -OldValue $mp.OldValue -NewValue $mp.NewValue -Source 'Unified audit log'
+                        $rows += New-LicenseChange -When ([datetime]$d.CreationTime).ToUniversalTime() -By $by -OldValue $mp.OldValue -NewValue $mp.NewValue -Source 'Unified audit log'
                     }
                 }
             }
         } catch { $notes += 'Unified audit log (180 days) could not be searched. It needs the "View-Only Audit Logs" role and auditing turned on.' }
     }
 
-    # Remove duplicates (same change found in both logs)
     $seen = @{}; $final = @()
     foreach ($r in @($rows | Sort-Object _time -Descending)) {
         $key = '{0:yyyyMMddHHmm}|{1}' -f $r._time, $r.Change
@@ -774,30 +915,24 @@ function Get-LicenseHistory {
 
 try {
     Write-Title "M365 SUPPORT TOOLKIT  |  User Info"
-    if (-not (Confirm-Modules -Names @('Microsoft.Graph.Authentication','ExchangeOnlineManagement'))) { return }
+    if (-not (Initialize-Toolkit -Modules @('ExchangeOnlineManagement','Microsoft.Graph.Authentication') -MinVersions @{ 'ExchangeOnlineManagement' = '3.2.0'; 'Microsoft.Graph.Authentication' = '2.0.0' })) { return }
 
-    # ---------- Connect ----------
-    Write-Host "`n[1/2] Connecting to Microsoft Graph... (sign in with an admin account)" -ForegroundColor Cyan
-    Import-Module Microsoft.Graph.Authentication -ErrorAction Stop
-    Connect-MgGraph -Scopes 'User.Read.All','Directory.Read.All','AuditLog.Read.All','UserAuthenticationMethod.Read.All','Files.Read.All','Team.ReadBasic.All' -NoWelcome -ErrorAction Stop
-    $tenant = Get-TenantName
-    Write-Host "Connected to: $tenant" -ForegroundColor Green
+    # ---------- Connect (Exchange first, then Graph - avoids a known module conflict) ----------
+    $exoOk = $false; $orgAutoExpand = $false
+    try {
+        [void](Connect-ToolkitExchange -Quiet)
+        $exoOk = $true
+        try { $orgAutoExpand = [bool](Get-OrganizationConfig -ErrorAction Stop).AutoExpandingArchiveEnabled } catch {}
+    } catch {
+        Show-ConnectError $_
+        Write-Host "Mailbox details and the 180-day license history will be skipped. Everything else still works." -ForegroundColor Yellow
+    }
+    try { $conn = Connect-ToolkitGraph -Scopes 'User.Read.All','Directory.Read.All','AuditLog.Read.All','UserAuthenticationMethod.Read.All','Files.Read.All','Team.ReadBasic.All' }
+    catch { Show-ConnectError $_; return }
+    $tenant = $conn.Tenant
 
     $skuNames = @{}
     try { foreach ($s in @(Invoke-Graph "$G/subscribedSkus" -List)) { $skuNames[[string]$s['skuId']] = Get-LicenseName $s['skuPartNumber'] } } catch {}
-
-    $exoOk = $false; $orgAutoExpand = $false
-    Write-Host "`n[2/2] Connecting to Exchange Online... (sign in again with the same admin account)" -ForegroundColor Cyan
-    try {
-        Import-Module ExchangeOnlineManagement -ErrorAction Stop
-        Connect-ExchangeOnline -ShowBanner:$false -ErrorAction Stop
-        $exoOk = $true
-        try { $orgAutoExpand = [bool](Get-OrganizationConfig -ErrorAction Stop).AutoExpandingArchiveEnabled } catch {}
-        Write-Host "Connected to Exchange Online." -ForegroundColor Green
-    } catch {
-        Write-Host "Could not connect to Exchange Online: $($_.Exception.Message)" -ForegroundColor Yellow
-        Write-Host "Mailbox details and the 180-day license history will be skipped. Everything else still works." -ForegroundColor Yellow
-    }
 
     do {
         $again = $true
@@ -860,18 +995,19 @@ try {
             $name = if ($skuNames[$sid]) { $skuNames[$sid] } else { $sid }
             $gid = [string]$s['assignedByGroup']
             $how = if ($gid) { 'Automatic (group-based)' } else { 'Manual (assigned directly)' }
-            $via = if ($gid) { $(if ($groupNames[$gid]) { $groupNames[$gid] } else { try { (Invoke-Graph "$G/groups/${gid}?`$select=displayName")['displayName'] } catch { $gid } }) } else { '-' }
+            $via = '-'
+            if ($gid) { $via = $groupNames[$gid]; if (-not $via) { try { $via = (Invoke-Graph "$G/groups/${gid}?`$select=displayName")['displayName'] } catch { $via = $gid } } }
             $err = if ($s['error'] -and $s['error'] -ne 'None') { [string]$s['error'] } else { '' }
             if ($err) { $licErrors += "$name ($err)" }
             $licRows += [pscustomobject][ordered]@{
-                'License'          = $name
-                'How assigned'     = $how
-                'Through group'    = $via
-                'Last updated'     = Format-Date $s['lastUpdatedDateTime']
-                'State'            = $s['state']
-                'Error'            = $err
-                'Apps turned off'  = @($s['disabledPlans']).Count
-                'Status'           = $(if ($err) { 'Critical' } else { 'Healthy' })
+                'License'         = $name
+                'How assigned'    = $how
+                'Through group'   = $via
+                'Last updated'    = Format-Date $s['lastUpdatedDateTime']
+                'State'           = $s['state']
+                'Error'           = $err
+                'Apps turned off' = @($s['disabledPlans']).Count
+                'Status'          = $(if ($err) { 'Critical' } else { 'Healthy' })
             }
         }
         try {
@@ -1059,7 +1195,6 @@ try {
                     })
                 } catch {}
 
-                # Mailbox findings
                 if ($null -ne $mbxPct) {
                     if ($mbxPct -ge 98) { $findings += New-Finding Critical "Mailbox is FULL ($(Format-Percent $mbxPct)). The user cannot send, and soon cannot receive emails." }
                     elseif ($mbxPct -ge 85) { $findings += New-Finding Warning "Mailbox is $(Format-Percent $mbxPct) full. Only $(Format-Size ([math]::Max(0, $total - $used))) left." }
@@ -1107,6 +1242,12 @@ try {
             'City' = $user['city']; 'Country' = $user['country']; 'Usage location' = $user['usageLocation']
             'Preferred language' = $user['preferredLanguage']; 'Manager' = $manager; 'Direct reports' = $reports
         }
+        $licSummary = if (-not $licRows.Count) { 'None' } else {
+            ($licRows | ForEach-Object {
+                $tag = if ($_.'How assigned' -like 'Manual*') { 'manual' } elseif ($_.'How assigned' -like 'Automatic*') { 'automatic via ' + $_.'Through group' } else { 'unknown' }
+                "$($_.License) [$tag]"
+            }) -join ', '
+        }
         $account = [ordered]@{
             'Account enabled' = [bool]$user['accountEnabled']
             'User type' = $(if ($user['userType'] -eq 'Guest') { "Guest ($($user['externalUserState']))" } else { $user['userType'] })
@@ -1119,7 +1260,7 @@ try {
             'Last sync from AD' = Format-Date $user['onPremisesLastSyncDateTime']
             'MFA registered' = $(if (-not $methodsRead) { 'Could not read' } elseif ($mfa.Count) { "Yes ($(($mfa.Method | Select-Object -Unique) -join ', '))" } else { 'No' })
             'Admin roles' = $(if ($roles.Count) { ($roles.'Admin role') -join ', ' } else { 'None' })
-            'Licenses' = $(if ($licRows.Count) { ($licRows | ForEach-Object { "$($_.License) [$(if ($_.'How assigned' -like 'Manual*') { 'manual' } elseif ($_.'How assigned' -like 'Automatic*') { 'automatic via ' + $_.'Through group' } else { 'unknown' })]" }) -join ', ' } else { 'None' })
+            'Licenses' = $licSummary
             'License assignment' = $(if (-not $licRows.Count) { '-' } elseif ($manualCount -and $groupCount) { "Mixed: $manualCount manual, $groupCount automatic (group-based)" } elseif ($groupCount) { 'Automatic (group-based licensing)' } else { 'Manual (assigned directly)' })
             'Last license change' = $(if ($lastChange) { "$($lastChange.Date) - $($lastChange.Change)" } else { 'Not found in the available audit history' })
             'License changed by' = $(if ($lastChange) { "$($lastChange.'Changed by') ($($lastChange.How))" } else { '-' })

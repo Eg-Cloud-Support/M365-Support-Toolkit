@@ -3,19 +3,23 @@
     Check-DomainDNS.ps1 - Checks a domain's email DNS records for Microsoft 365: MX, SPF, DKIM, DMARC, and Autodiscover.
 .DESCRIPTION
     READ-ONLY. It only reads public DNS. No sign-in and no admin role needed.
-    Export   : Word report (falls back to a web page if Word is not installed)
+    Setup    : Checks PowerShell automatically on first run (version, TLS 1.2, execution policy).
+    Report   : Saved automatically -> Word report + web report (with a "Copy JSON" button) + .json data file
     Modules  : None (uses the built-in Windows DNS tools)
     How to run: Right-click the file > Run with PowerShell
 .NOTES
-    Version 1.0 - M365 Support Toolkit - Designed by Khaled Wefky
+    Version 1.2 - M365 Support Toolkit - Designed by Khaled Wefky
 #>
 param([string]$Domain)
 
 #region ================= Shared helpers (M365 Support Toolkit) =================
 # You don't need to change anything in this section.
-$Script:ReportFolder = Join-Path ([Environment]::GetFolderPath('Desktop')) 'M365 Toolkit Reports'
-try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
+$Script:ToolkitVersion = '2.2'
+$Script:ReportRoot     = Join-Path ([Environment]::GetFolderPath('Desktop')) 'M365 Toolkit Reports'
+$Script:Inv            = [Globalization.CultureInfo]::InvariantCulture
+$Script:G              = 'https://graph.microsoft.com/v1.0'
 
+# ---------------- Console helpers ----------------
 function Wait-BeforeExit {
     Write-Host ""
     Read-Host "Press Enter to close this window" | Out-Null
@@ -34,9 +38,287 @@ function Read-YesNo {
 function Write-Title {
     param([string]$Text)
     Write-Host ""
-    Write-Host ("=" * 64) -ForegroundColor DarkCyan
+    Write-Host ("=" * 70) -ForegroundColor DarkCyan
     Write-Host "  $Text" -ForegroundColor Cyan
-    Write-Host ("=" * 64) -ForegroundColor DarkCyan
+    Write-Host ("=" * 70) -ForegroundColor DarkCyan
+}
+
+function Write-Step {
+    param([ValidateSet('OK','Fix','Warn','Fail','Info')][string]$State, [string]$Text)
+    switch ($State) {
+        'OK'   { Write-Host "  [OK]   $Text" -ForegroundColor Green }
+        'Fix'  { Write-Host "  [FIX]  $Text" -ForegroundColor Cyan }
+        'Warn' { Write-Host "  [!]    $Text" -ForegroundColor Yellow }
+        'Fail' { Write-Host "  [X]    $Text" -ForegroundColor Red }
+        'Info' { Write-Host "  [i]    $Text" -ForegroundColor Gray }
+    }
+}
+
+# ---------------- PowerShell environment setup ----------------
+function Initialize-Toolkit {
+    <#
+      Prepares this PC to run the script, even if PowerShell was never used before:
+      PowerShell version, security mode, TLS 1.2, execution policy (this window only), proxy,
+      NuGet provider, PowerShell Gallery, PowerShellGet, and the required modules (install / update / load).
+      Nothing is changed for the whole PC: everything is for the current user or this window only.
+    #>
+    param([string[]]$Modules = @(), [hashtable]$MinVersions = @{})
+    Write-Title "CHECKING POWERSHELL ON THIS PC"
+
+    # 1) PowerShell version
+    $v = $PSVersionTable.PSVersion
+    if ($v.Major -lt 5 -or ($v.Major -eq 5 -and $v.Minor -lt 1)) {
+        Write-Step Fail "PowerShell $v is too old. Install Windows Management Framework 5.1 or PowerShell 7, then try again."
+        return $false
+    }
+    Write-Step OK "PowerShell $v ($($PSVersionTable.PSEdition))"
+
+    # 2) Security mode (some company PCs block scripts completely)
+    if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
+        Write-Step Fail "PowerShell is in '$($ExecutionContext.SessionState.LanguageMode)' mode on this PC (set by your IT policy). Run the script from another PC or ask IT."
+        return $false
+    }
+
+    # 3) .NET Framework 4.7.2+ (needed by Microsoft Graph on Windows PowerShell 5.1)
+    if ($PSVersionTable.PSEdition -eq 'Desktop') {
+        $rel = 0
+        try { $rel = [int](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -ErrorAction Stop).Release } catch {}
+        if ($rel -and $rel -lt 461808) { Write-Step Warn ".NET Framework is older than 4.7.2. Install the latest .NET Framework from Microsoft if sign-in fails." }
+        else { Write-Step OK ".NET Framework is up to date" }
+    }
+
+    # 4) TLS 1.2 (required by the PowerShell Gallery and Microsoft 365)
+    try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12; Write-Step OK "TLS 1.2 enabled" }
+    catch { Write-Step Warn "Could not enable TLS 1.2: $($_.Exception.Message)" }
+
+    # 5) Execution policy (this window only - the PC setting is not changed)
+    try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction Stop } catch {}
+    $eff = Get-ExecutionPolicy
+    if ($eff -in 'Restricted','AllSigned') { Write-Step Warn "Execution policy is '$eff' (set by your IT policy). Modules may fail to load." }
+    else { Write-Step OK "Execution policy allows scripts in this window ($eff)" }
+    try { if ($PSCommandPath) { Unblock-File -Path $PSCommandPath -ErrorAction SilentlyContinue } } catch {}
+
+    # 6) Company proxy (uses your Windows sign-in)
+    try { [System.Net.WebRequest]::DefaultWebProxy.Credentials = [System.Net.CredentialCache]::DefaultNetworkCredentials } catch {}
+    try { $global:MaximumFunctionCount = 32768 } catch {}
+
+    if (-not $Modules.Count) { return $true }
+
+    # 7) Which modules are missing or too old?
+    $todo = @()
+    foreach ($m in $Modules) {
+        $have = Get-Module -ListAvailable -Name $m | Sort-Object Version -Descending | Select-Object -First 1
+        $min  = if ($MinVersions[$m]) { [version]$MinVersions[$m] } else { $null }
+        if (-not $have) { $todo += [pscustomobject]@{ Name = $m; Why = 'not installed' } }
+        elseif ($min -and $have.Version -lt $min) { $todo += [pscustomobject]@{ Name = $m; Why = "version $($have.Version) is too old (needs $min or newer)" } }
+        else { Write-Step OK "Module $m $($have.Version)" }
+    }
+
+    if ($todo.Count) {
+        Write-Host ""
+        foreach ($t in $todo) { Write-Step Warn "Module $($t.Name): $($t.Why)" }
+        Write-Host "  These modules are free and official from Microsoft. They install for your Windows account only (no admin rights needed)." -ForegroundColor Gray
+        if (-not (Read-YesNo "  Install them now?")) {
+            Write-Step Fail "The script cannot run without these modules."
+            return $false
+        }
+        if (-not (Test-ToolkitGallery)) { return $false }
+        foreach ($t in $todo) {
+            try {
+                Write-Step Fix "Installing $($t.Name) ... (this can take a few minutes)"
+                $p = @{ Name = $t.Name; Scope = 'CurrentUser'; Force = $true; AllowClobber = $true; Repository = 'PSGallery'; ErrorAction = 'Stop' }
+                if ($MinVersions[$t.Name]) { $p['MinimumVersion'] = $MinVersions[$t.Name] }
+                Install-Module @p
+                Write-Step OK "$($t.Name) installed"
+            } catch {
+                Write-Step Fail "Could not install $($t.Name): $($_.Exception.Message)"
+                Write-Host "  Check the internet connection, then try again. If your company uses a proxy, ask IT to allow www.powershellgallery.com." -ForegroundColor Gray
+                return $false
+            }
+        }
+    }
+
+    # 8) Load the newest version of each module
+    foreach ($m in $Modules) {
+        $have = Get-Module -ListAvailable -Name $m | Sort-Object Version -Descending | Select-Object -First 1
+        try {
+            if (-not (Get-Module -Name $m | Where-Object { $_.Version -eq $have.Version })) {
+                Import-Module -Name $m -RequiredVersion $have.Version -Force -ErrorAction Stop -WarningAction SilentlyContinue
+            }
+            Write-Step OK "Loaded $m $($have.Version)"
+        } catch {
+            Write-Step Fail "Could not load $m : $($_.Exception.Message)"
+            if ($_.Exception.Message -match 'already loaded|Assembly|could not load file') {
+                Write-Host "  Close ALL PowerShell windows, then run the script again in a new window." -ForegroundColor Yellow
+            }
+            return $false
+        }
+    }
+    return $true
+}
+
+function Test-ToolkitGallery {
+    # NuGet provider + PowerShell Gallery + PowerShellGet - the usual reasons Install-Module fails on a new PC
+    try {
+        $ng = Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue | Where-Object { $_.Version -ge [version]'2.8.5.201' }
+        if (-not $ng) {
+            Write-Step Fix "Installing the NuGet package provider (one time)"
+            Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force -ForceBootstrap -ErrorAction Stop | Out-Null
+        }
+        Write-Step OK "NuGet package provider ready"
+    } catch {
+        Write-Step Fail "Could not install the NuGet provider: $($_.Exception.Message)"
+        Write-Host "  Check the internet connection or proxy, then try again." -ForegroundColor Gray
+        return $false
+    }
+    try {
+        $repo = Get-PSRepository -Name PSGallery -ErrorAction SilentlyContinue
+        if (-not $repo) { Write-Step Fix "Registering the PowerShell Gallery"; Register-PSRepository -Default -ErrorAction Stop; $repo = Get-PSRepository -Name PSGallery }
+        if ($repo.InstallationPolicy -ne 'Trusted') { Write-Step Fix "Trusting the PowerShell Gallery (for your account only)"; Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction Stop }
+        Write-Step OK "PowerShell Gallery ready"
+    } catch { Write-Step Warn "PowerShell Gallery setup: $($_.Exception.Message)" }
+    try {
+        $pg = Get-Module -ListAvailable -Name PowerShellGet | Sort-Object Version -Descending | Select-Object -First 1
+        if ($pg -and $pg.Version -lt [version]'2.2.5') {
+            Write-Step Fix "Updating PowerShellGet (the tool that installs modules)"
+            Install-Module -Name PowerShellGet -Scope CurrentUser -Force -AllowClobber -Repository PSGallery -ErrorAction Stop -WarningAction SilentlyContinue
+            Write-Step OK "PowerShellGet updated (fully active from the next run)"
+        }
+    } catch { Write-Step Info "PowerShellGet update skipped: $($_.Exception.Message)" }
+    return $true
+}
+
+# ---------------- Sign-in + Welcome ----------------
+function Show-Welcome {
+    param([string]$Name, [string]$Account, [string]$Tenant, [string]$Service)
+    $n = if ($Name) { $Name } elseif ($Account) { ($Account -split '@')[0] } else { 'there' }
+    Write-Host ""
+    Write-Host ("  " + ("-" * 60)) -ForegroundColor DarkGreen
+    Write-Host "   Welcome, $n!" -ForegroundColor Green
+    if ($Account) { Write-Host "   Signed in as : $Account" -ForegroundColor Gray }
+    if ($Tenant)  { Write-Host "   Tenant       : $Tenant" -ForegroundColor Gray }
+    if ($Service) { Write-Host "   Connected to : $Service" -ForegroundColor Gray }
+    Write-Host ("  " + ("-" * 60)) -ForegroundColor DarkGreen
+}
+
+function Connect-ToolkitGraph {
+    param([string[]]$Scopes)
+    Write-Host "`nSigning in to Microsoft 365 (Microsoft Graph)... a sign-in window will open." -ForegroundColor Cyan
+    Connect-MgGraph -Scopes (@('User.Read') + $Scopes | Select-Object -Unique) -NoWelcome -ErrorAction Stop
+    $me = $null; try { $me = Invoke-Graph "$($Script:G)/me?`$select=displayName,userPrincipalName" } catch {}
+    $tenant = Get-TenantName
+    $acct = if ($me) { $me['userPrincipalName'] } else { (Get-MgContext).Account }
+    Show-Welcome -Name $(if ($me) { $me['displayName'] }) -Account $acct -Tenant $tenant -Service 'Microsoft Graph'
+    [pscustomobject]@{ Tenant = $tenant; Account = $acct; Name = $(if ($me) { $me['displayName'] } else { '' }) }
+}
+
+function Connect-ToolkitExchange {
+    param([switch]$Quiet)
+    Write-Host "`nSigning in to Exchange Online... a sign-in window will open." -ForegroundColor Cyan
+    Connect-ExchangeOnline -ShowBanner:$false -ErrorAction Stop
+    $acct = ''; $name = ''; $tenant = ''
+    try { $ci = Get-ConnectionInformation -ErrorAction Stop | Select-Object -First 1; $acct = $ci.UserPrincipalName } catch {}
+    try { if ($acct) { $name = (Get-User -Identity $acct -ErrorAction Stop).DisplayName } } catch {}
+    try { $oc = Get-OrganizationConfig -ErrorAction Stop; $tenant = $(if ($oc.DisplayName) { $oc.DisplayName } else { $oc.Name }) } catch {}
+    if (-not $Quiet) { Show-Welcome -Name $name -Account $acct -Tenant $tenant -Service 'Exchange Online' }
+    else { Write-Step OK "Connected to Exchange Online" }
+    [pscustomobject]@{ Tenant = $(if ($tenant) { $tenant } else { 'Unknown tenant' }); Account = $acct; Name = $name }
+}
+
+function Show-ConnectError {
+    param($Err)
+    $msg = $Err.Exception.Message
+    Write-Host "`nSign-in failed: $msg" -ForegroundColor Red
+    if ($msg -match 'Method not found|Could not load|assembly') { Write-Host "Close ALL PowerShell windows and run the script again in a new window." -ForegroundColor Yellow }
+    elseif ($msg -match 'AADSTS65001|consent') { Write-Host "An admin must approve the permissions the first time (Global Administrator), or tick 'Consent on behalf of your organization'." -ForegroundColor Yellow }
+    elseif ($msg -match 'cancel') { Write-Host "The sign-in window was closed. Run the script again and complete the sign-in." -ForegroundColor Yellow }
+}
+
+# ---------------- Formatting helpers ----------------
+function ConvertTo-PlainText {
+    param($Value)
+    if ($null -eq $Value) { return '' }
+    if ($Value -is [bool]) { if ($Value) { return 'Yes' } else { return 'No' } }
+    if ($Value -is [datetime]) { return $Value.ToString('yyyy-MM-dd HH:mm', $Script:Inv) }
+    if ($Value -is [System.DateTimeOffset]) { return $Value.LocalDateTime.ToString('yyyy-MM-dd HH:mm', $Script:Inv) }
+    if ($Value -is [string]) { return $Value }
+    if ($Value -is [System.Collections.IDictionary]) { return (@($Value.Keys | ForEach-Object { "$_=$(ConvertTo-PlainText $Value[$_])" }) -join '; ') }
+    if ($Value -is [System.Collections.IEnumerable]) { return (@($Value) | ForEach-Object { ConvertTo-PlainText $_ }) -join '; ' }
+    return [string]$Value
+}
+
+function ConvertTo-HtmlSafe { param($Value) [System.Net.WebUtility]::HtmlEncode((ConvertTo-PlainText $Value)) }
+
+function Format-Date {
+    param($Value)
+    if (-not $Value) { return '' }
+    try { return ([datetime]$Value).ToLocalTime().ToString('yyyy-MM-dd HH:mm', $Script:Inv) } catch { return [string]$Value }
+}
+
+function Format-Size {
+    param($Bytes)
+    if ($null -eq $Bytes -or [string]$Bytes -eq '') { return '' }
+    $b = [double]$Bytes
+    if ($b -ge 1TB) { return [string]::Format($Script:Inv, '{0:N2} TB', $b / 1TB) }
+    if ($b -ge 1GB) { return [string]::Format($Script:Inv, '{0:N2} GB', $b / 1GB) }
+    if ($b -ge 1MB) { return [string]::Format($Script:Inv, '{0:N1} MB', $b / 1MB) }
+    if ($b -ge 1KB) { return [string]::Format($Script:Inv, '{0:N0} KB', $b / 1KB) }
+    return [string]::Format($Script:Inv, '{0:N0} bytes', $b)
+}
+
+function Format-Percent { param([double]$Value) ([math]::Round($Value, 1)).ToString($Script:Inv) + '%' }
+
+function Get-PercentValue {
+    param($Text)
+    $t = ([string]$Text) -replace '[^\d\.]', ''
+    $v = 0.0
+    if ($t -and [double]::TryParse($t, [Globalization.NumberStyles]::Float, $Script:Inv, [ref]$v)) { return $v }
+    return $null
+}
+
+function Get-Bytes {
+    # Exchange sizes look like "1.5 GB (1,610,612,736 bytes)". Returns bytes, or $null for Unlimited.
+    param($Value)
+    $s = [string]$Value
+    if ($s -match '\(([\d,\.\s]+)\s*bytes\)') { return [double]($Matches[1] -replace '[^\d]', '') }
+    return $null
+}
+
+function Get-SizeText { param($Value) if ($null -eq $Value) { return '' }; return ([string]$Value -replace '\s*\(.*\)', '') }
+
+function New-UsageRow {
+    param([string]$Name, $Used, $Total)
+    $pct = $null
+    if ($Total -and $null -ne $Used -and $Total -gt 0) { $pct = ($Used / $Total) * 100 }
+    [pscustomobject][ordered]@{
+        'Storage' = $Name
+        'Used'    = $(if ($null -ne $Used) { Format-Size $Used } else { 'Could not read' })
+        'Free'    = $(if ($Total -and $null -ne $Used) { Format-Size ([math]::Max(0, $Total - $Used)) } else { '' })
+        'Total'   = $(if ($Total) { Format-Size $Total } else { 'Unlimited / unknown' })
+        'Used %'  = $(if ($null -ne $pct) { Format-Percent $pct } else { '' })
+    }
+}
+
+function Show-KeyValue {
+    param($Data)
+    $p = Get-SectionPairs $Data
+    foreach ($k in $p.Keys) { Write-Host ("  {0,-36} {1}" -f $k, $p[$k]) }
+}
+
+function Show-Usage {
+    param($Rows)
+    foreach ($r in @($Rows)) {
+        $pct = Get-PercentValue $r.'Used %'
+        $w = 24
+        if ($null -ne $pct) {
+            $f = [int][math]::Round(([math]::Min(100, [math]::Max(0, $pct)) / 100) * $w)
+            $bar = '[' + ('#' * $f) + ('-' * ($w - $f)) + ']'
+            $c = if ($pct -ge 90) { 'Red' } elseif ($pct -ge 75) { 'Yellow' } else { 'Green' }
+        } else { $bar = '[' + (' ' * $w) + ']'; $c = 'Gray' }
+        Write-Host ("  {0,-34} " -f $r.Storage) -NoNewline
+        Write-Host $bar -ForegroundColor $c -NoNewline
+        Write-Host (" {0,6}  Used {1} | Free {2} | Total {3}" -f $r.'Used %', $r.Used, $r.Free, $r.Total)
+    }
 }
 
 function New-Finding {
@@ -59,62 +341,56 @@ function Show-Findings {
     }
 }
 
-function Confirm-Modules {
-    param([string[]]$Names)
-    $missing = @($Names | Where-Object { -not (Get-Module -ListAvailable -Name $_) })
-    if ($missing.Count -eq 0) { return $true }
-    Write-Host ""
-    Write-Host "  This script needs these PowerShell modules: $($missing -join ', ')" -ForegroundColor Yellow
-    if (Read-YesNo "  Install them now for your account only? (one time, no admin rights needed)") {
-        foreach ($m in $missing) {
-            try {
-                Write-Host "  Installing $m ... please wait" -ForegroundColor Cyan
-                Install-Module -Name $m -Scope CurrentUser -Force -AllowClobber -ErrorAction Stop
-            } catch {
-                Write-Host "  Could not install $m : $($_.Exception.Message)" -ForegroundColor Red
-                return $false
-            }
-        }
-        return $true
+# ---------------- Microsoft Graph helper ----------------
+function Invoke-Graph {
+    # Calls Microsoft Graph. Use -List to get all pages of a list (or -MaxItems to stop early).
+    param([string]$Uri, [switch]$List, [int]$MaxItems = 0, [hashtable]$Headers)
+    $p = @{ Method = 'GET'; Uri = $Uri; OutputType = 'Hashtable'; ErrorAction = 'Stop' }
+    if ($Headers) { $p['Headers'] = $Headers }
+    $r = Invoke-MgGraphRequest @p
+    if (-not $List) { return $r }
+    $items = New-Object System.Collections.ArrayList
+    while ($true) {
+        if ($r['value']) { foreach ($v in $r['value']) { [void]$items.Add($v) } }
+        if ($MaxItems -gt 0 -and $items.Count -ge $MaxItems) { break }
+        $next = $r['@odata.nextLink']
+        if (-not $next) { break }
+        $p['Uri'] = $next
+        $r = Invoke-MgGraphRequest @p
     }
-    Write-Host "  You can install them later with: Install-Module $($missing -join ',') -Scope CurrentUser" -ForegroundColor Yellow
-    return $false
+    return $items.ToArray()
 }
 
-function Get-ReportPath {
-    param([string]$BaseName, [string]$Extension)
-    if (-not (Test-Path $Script:ReportFolder)) { New-Item -ItemType Directory -Path $Script:ReportFolder -Force | Out-Null }
-    $safe = ($BaseName -replace '[\\/:*?"<>|@\s]', '_')
-    Join-Path $Script:ReportFolder ("{0}_{1:yyyy-MM-dd_HHmmss}.{2}" -f $safe, (Get-Date), $Extension)
+function Get-TenantName {
+    try { $o = Invoke-Graph "$($Script:G)/organization?`$select=displayName" -List | Select-Object -First 1; if ($o['displayName']) { return $o['displayName'] } } catch {}
+    return 'Unknown tenant'
 }
 
-function ConvertTo-PlainText {
-    param($Value)
-    if ($null -eq $Value) { return '' }
-    if ($Value -is [System.Array] -or $Value -is [System.Collections.IList]) {
-        return (@($Value) | ForEach-Object { [string]$_ }) -join '; '
-    }
-    return [string]$Value
+# ---------------- Report sections ----------------
+function New-ReportSection {
+    # Type: KeyValue (field/value list), Table (rows), Text (paragraph), Usage (storage bars)
+    param([string]$Title, [ValidateSet('KeyValue','Table','Text','Usage')][string]$Type, $Data, [string]$Note)
+    [pscustomobject]@{ Title = $Title; Type = $Type; Data = $Data; Note = $Note }
 }
 
-function ConvertTo-HtmlSafe {
-    param($Value)
-    [System.Net.WebUtility]::HtmlEncode((ConvertTo-PlainText $Value))
+function Get-SectionPairs {
+    param($Data)
+    $h = [ordered]@{}
+    if ($null -eq $Data) { return $h }
+    if ($Data -is [System.Collections.IDictionary]) { foreach ($k in $Data.Keys) { $h[[string]$k] = ConvertTo-PlainText $Data[$k] } }
+    else { foreach ($p in $Data.PSObject.Properties) { $h[$p.Name] = ConvertTo-PlainText $p.Value } }
+    return $h
 }
 
-function ConvertTo-FlatObject {
-    # Turns lists inside objects into readable text so Excel shows them nicely
-    param($InputObject)
-    foreach ($o in @($InputObject)) {
+function Get-SectionRows {
+    param($Data)
+    foreach ($o in @($Data)) {
+        if ($null -eq $o) { continue }
         $h = [ordered]@{}
-        foreach ($p in $o.PSObject.Properties) { $h[$p.Name] = ConvertTo-PlainText $p.Value }
+        if ($o -is [System.Collections.IDictionary]) { foreach ($k in $o.Keys) { $h[[string]$k] = ConvertTo-PlainText $o[$k] } }
+        else { foreach ($p in $o.PSObject.Properties) { $h[$p.Name] = ConvertTo-PlainText $p.Value } }
         [pscustomobject]$h
     }
-}
-
-function New-ReportSection {
-    param([string]$Title, [ValidateSet('KeyValue','Table','Text')][string]$Type, $Data, [string]$Note)
-    [pscustomobject]@{ Title = $Title; Type = $Type; Data = $Data; Note = $Note }
 }
 
 function Get-StatusStyle {
@@ -128,46 +404,34 @@ function Get-StatusStyle {
     }
 }
 
-function New-ReportHtml {
-    param([string]$Title, [string]$Subject, [string]$Tenant, $Findings, $Sections)
-    $sb = New-Object System.Text.StringBuilder
-    $date = Get-Date -Format 'dd MMM yyyy, HH:mm'
-    [void]$sb.Append(@"
-<html><head><meta charset="utf-8"><title>$(ConvertTo-HtmlSafe $Title)</title>
-<style>
-body{font-family:'Segoe UI',Calibri,Arial,sans-serif;font-size:10.5pt;color:#1F2937;}
-h1{font-size:22pt;color:#E60000;margin:0 0 2pt 0;}
-h2{font-size:13pt;color:#111827;border-bottom:2pt solid #E60000;padding-bottom:3pt;margin:18pt 0 8pt 0;}
-p.meta{color:#6B7280;font-size:9.5pt;margin:0 0 12pt 0;}
-table{border-collapse:collapse;width:100%;margin-bottom:8pt;}
-th{background:#1F2937;color:#FFFFFF;text-align:left;padding:5pt 7pt;font-size:9.5pt;border:1pt solid #1F2937;}
-td{padding:5pt 7pt;border:1pt solid #D1D5DB;font-size:9.5pt;vertical-align:top;}
-td.key{background:#F3F4F6;font-weight:bold;width:32%;}
-td.num{font-size:18pt;font-weight:bold;text-align:center;}
-p.note{color:#6B7280;font-size:9pt;font-style:italic;}
-p.footer{color:#9CA3AF;font-size:8.5pt;margin-top:24pt;border-top:1pt solid #E5E7EB;padding-top:6pt;}
-</style></head><body>
-<h1>$(ConvertTo-HtmlSafe $Title)</h1>
-<p class="meta"><b>$(ConvertTo-HtmlSafe $Subject)</b>&nbsp;&nbsp;|&nbsp;&nbsp;Tenant: $(ConvertTo-HtmlSafe $Tenant)&nbsp;&nbsp;|&nbsp;&nbsp;Generated: $date</p>
-"@)
+function Get-BarHtml {
+    param($Percent)
+    if ($null -eq $Percent) { return '' }
+    $p = [int][math]::Round([math]::Max(0, [math]::Min(100, [double]$Percent)))
+    $color = if ($p -ge 90) { '#DC2626' } elseif ($p -ge 75) { '#D97706' } else { '#16A34A' }
+    $cell = 'height:9pt;border:none;padding:0;font-size:1pt;'
+    if ($p -le 0)   { return "<table class='bar' style='width:100%;border-collapse:collapse'><tr><td style='background:#E5E7EB;$cell'>&nbsp;</td></tr></table>" }
+    if ($p -ge 100) { return "<table class='bar' style='width:100%;border-collapse:collapse'><tr><td style='background:$color;$cell'>&nbsp;</td></tr></table>" }
+    "<table class='bar' style='width:100%;border-collapse:collapse'><tr><td style='width:$p%;background:$color;$cell'>&nbsp;</td><td style='width:$(100 - $p)%;background:#E5E7EB;$cell'>&nbsp;</td></tr></table>"
+}
 
-    # Score boxes
+function New-ReportBody {
+    param($Findings, $Sections)
+    $sb = New-Object System.Text.StringBuilder
     $f = @($Findings)
-    $nC = @($f | Where-Object Level -eq 'Critical').Count
-    $nW = @($f | Where-Object Level -eq 'Warning').Count
-    $nH = @($f | Where-Object Level -eq 'Healthy').Count
-    [void]$sb.Append("<table><tr>")
-    [void]$sb.Append("<td class='num' style='$(Get-StatusStyle 'Critical')'>$nC<br><span style='font-size:9pt'>Critical</span></td>")
-    [void]$sb.Append("<td class='num' style='$(Get-StatusStyle 'Warning')'>$nW<br><span style='font-size:9pt'>Warning</span></td>")
-    [void]$sb.Append("<td class='num' style='$(Get-StatusStyle 'Healthy')'>$nH<br><span style='font-size:9pt'>Healthy</span></td>")
+    $counts = @(
+        @('Critical', @($f | Where-Object { $_.Level -eq 'Critical' }).Count),
+        @('Warning',  @($f | Where-Object { $_.Level -eq 'Warning' }).Count),
+        @('Healthy',  @($f | Where-Object { $_.Level -eq 'Healthy' }).Count),
+        @('Info',     @($f | Where-Object { $_.Level -eq 'Info' }).Count))
+    [void]$sb.Append("<table class='score'><tr>")
+    foreach ($x in $counts) { [void]$sb.Append("<td class='num' style='$(Get-StatusStyle $x[0])'>$($x[1])<br><span style='font-size:9pt'>$($x[0])</span></td>") }
     [void]$sb.Append("</tr></table>")
 
-    if ($f.Count -gt 0) {
-        [void]$sb.Append("<h2>Findings</h2><table><tr><th style='width:14%'>Status</th><th>Finding</th></tr>")
-        foreach ($x in $f) {
-            [void]$sb.Append("<tr><td style='$(Get-StatusStyle $x.Level)'>$($x.Level)</td><td>$(ConvertTo-HtmlSafe $x.Text)</td></tr>")
-        }
-        [void]$sb.Append("</table>")
+    if ($f.Count) {
+        [void]$sb.Append("<h2>Findings</h2><div class='tw'><table><tr><th style='width:13%'>Status</th><th>Finding</th></tr>")
+        foreach ($x in $f) { [void]$sb.Append("<tr><td style='$(Get-StatusStyle $x.Level)'>$($x.Level)</td><td>$(ConvertTo-HtmlSafe $x.Text)</td></tr>") }
+        [void]$sb.Append("</table></div>")
     }
 
     foreach ($s in @($Sections)) {
@@ -175,144 +439,325 @@ p.footer{color:#9CA3AF;font-size:8.5pt;margin-top:24pt;border-top:1pt solid #E5E
         switch ($s.Type) {
             'Text' { [void]$sb.Append("<p>$(ConvertTo-HtmlSafe $s.Data)</p>") }
             'KeyValue' {
-                [void]$sb.Append("<table>")
-                if ($s.Data -is [System.Collections.IDictionary]) {
-                    foreach ($k in $s.Data.Keys) { [void]$sb.Append("<tr><td class='key'>$(ConvertTo-HtmlSafe $k)</td><td>$(ConvertTo-HtmlSafe $s.Data[$k])</td></tr>") }
-                } else {
-                    foreach ($p in $s.Data.PSObject.Properties) { [void]$sb.Append("<tr><td class='key'>$(ConvertTo-HtmlSafe $p.Name)</td><td>$(ConvertTo-HtmlSafe $p.Value)</td></tr>") }
-                }
-                [void]$sb.Append("</table>")
+                $p = Get-SectionPairs $s.Data
+                [void]$sb.Append("<div class='tw'><table>")
+                foreach ($k in $p.Keys) { [void]$sb.Append("<tr><td class='key'>$(ConvertTo-HtmlSafe $k)</td><td>$(ConvertTo-HtmlSafe $p[$k])</td></tr>") }
+                [void]$sb.Append("</table></div>")
             }
-            'Table' {
-                $rows = @($s.Data | Where-Object { $null -ne $_ })
-                if ($rows.Count -eq 0) {
-                    [void]$sb.Append("<p class='note'>No items found.</p>")
-                } else {
+            default {
+                $rows = @(Get-SectionRows $s.Data)
+                if ($rows.Count -eq 0) { [void]$sb.Append("<p class='note'>No items found.</p>") }
+                else {
                     $cols = @($rows[0].PSObject.Properties.Name)
-                    [void]$sb.Append("<table><tr>")
-                    foreach ($c in $cols) { [void]$sb.Append("<th>$(ConvertTo-HtmlSafe $c)</th>") }
+                    $isUsage = $s.Type -eq 'Usage'
+                    [void]$sb.Append("<div class='tw'><table><tr>")
+                    foreach ($c in $cols) {
+                        [void]$sb.Append("<th>$(ConvertTo-HtmlSafe $c)</th>")
+                        if ($isUsage -and $c -eq 'Storage') { [void]$sb.Append("<th style='width:26%'>Usage</th>") }
+                    }
                     [void]$sb.Append("</tr>")
                     foreach ($r in $rows) {
                         [void]$sb.Append("<tr>")
                         foreach ($c in $cols) {
                             $v = $r.$c
-                            $style = ''
-                            if ($c -eq 'Status') { $style = Get-StatusStyle ([string]$v) }
+                            $style = if ($c -eq 'Status') { Get-StatusStyle ([string]$v) } else { '' }
                             [void]$sb.Append("<td style='$style'>$(ConvertTo-HtmlSafe $v)</td>")
+                            if ($isUsage -and $c -eq 'Storage') { [void]$sb.Append("<td>$(Get-BarHtml (Get-PercentValue $r.'Used %'))</td>") }
                         }
                         [void]$sb.Append("</tr>")
                     }
-                    [void]$sb.Append("</table>")
+                    [void]$sb.Append("</table></div>")
                 }
             }
         }
         if ($s.Note) { [void]$sb.Append("<p class='note'>$(ConvertTo-HtmlSafe $s.Note)</p>") }
     }
-    [void]$sb.Append("<p class='footer'>Generated by M365 Support Toolkit &nbsp;|&nbsp; Designed by Khaled Wefky</p></body></html>")
     $sb.ToString()
 }
 
-function Export-WordReport {
-    param([string]$BaseName, [string]$Title, [string]$Subject, [string]$Tenant, $Findings, $Sections, [switch]$Landscape)
-    $html = New-ReportHtml -Title $Title -Subject $Subject -Tenant $Tenant -Findings $Findings -Sections $Sections
-    $htmlPath = Get-ReportPath -BaseName $BaseName -Extension 'html'
-    [System.IO.File]::WriteAllText($htmlPath, $html, (New-Object System.Text.UTF8Encoding($true)))
-    $docxPath = [System.IO.Path]::ChangeExtension($htmlPath, 'docx')
+# ---------------- JSON data ----------------
+function New-ReportJson {
+    param($Meta, $Findings, $Sections)
+    $data = [ordered]@{}
+    foreach ($s in @($Sections)) {
+        switch ($s.Type) {
+            'KeyValue' { $data[$s.Title] = Get-SectionPairs $s.Data }
+            'Text'     { $data[$s.Title] = ConvertTo-PlainText $s.Data }
+            default    { $data[$s.Title] = @(Get-SectionRows $s.Data) }
+        }
+    }
+    $obj = [ordered]@{
+        report      = $Meta.Title
+        tenant      = $Meta.Tenant
+        subject     = $Meta.Subject
+        generated   = $Meta.Generated
+        generatedBy = "M365 Support Toolkit v$($Meta.Version)"
+        findings    = @(@($Findings) | ForEach-Object { [ordered]@{ level = $_.Level; finding = $_.Text } })
+        data        = $data
+    }
+    $json = ConvertTo-Json -InputObject $obj -Depth 8
+    $json -replace '\\u0027', "'" -replace '\\u003c', '<' -replace '\\u003e', '>' -replace '\\u0026', '&'
+}
+
+# ---------------- Report files ----------------
+$Script:LogoSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="36" height="36"><defs><linearGradient id="kwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E60000"/><stop offset="1" stop-color="#FF7A59"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#kwg)"/><path d="M15 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="39" width="17" height="5.5" rx="2.75" fill="#fff"/><circle cx="47" cy="19" r="9.5" fill="#fff"/><path d="M42.6 19.3l3.2 3.1 5.6-6" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+function New-ViewerHtml {
+    param($Meta, $Body, [string]$Json)
+    $css = @'
+*{box-sizing:border-box}body{margin:0;background:#F6F7FB;color:#0F172A;font-family:"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.55}
+.wrap{max-width:1150px;margin:0 auto;padding:26px 22px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid #E3E7EF;background:#fff;color:#0F172A;padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;cursor:pointer}
+.btn:focus-visible{outline:2px solid #E60000;outline-offset:2px}
+.btn.primary{background:#E60000;border-color:#E60000;color:#fff}
+.btn.ok{background:#16A34A;border-color:#16A34A;color:#fff}
+h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.4px}
+.meta{color:#5B6478;margin:0 0 16px}
+h2{font-size:17px;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid #E60000;display:inline-block}
+.tw{overflow-x:auto;background:#fff;border:1px solid #E3E7EF;border-radius:12px}
+table{border-collapse:collapse;width:100%}
+th{background:#1F2937;color:#fff;text-align:start;padding:9px 11px;font-size:13px}
+td{padding:8px 11px;border-top:1px solid #EEF1F6;vertical-align:top;font-size:13px}
+td.key{background:#F8FAFC;font-weight:600;width:34%}
+table.score{margin:6px 0 4px;border-collapse:separate;border-spacing:10px 0;margin-inline:-10px}
+table.score td{border:none;border-radius:12px}
+td.num{font-size:26px;text-align:center;padding:12px}
+table.bar td{border:none!important;border-radius:0}
+.note{color:#5B6478;font-size:12.5px;font-style:italic;margin:6px 0 0}
+details{background:#fff;border:1px solid #E3E7EF;border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;font-family:Consolas,monospace;font-size:12px;background:#0D1117;color:#C9D1D9;padding:14px;border-radius:10px;max-height:420px;overflow:auto}
+.offscreen{position:absolute;left:-9999px;top:0;width:10px;height:10px}
+footer{margin-top:34px;color:#94A3B8;font-size:12.5px;text-align:center}
+footer b{color:#0F172A}
+@media print{.actions,details,#jsonData{display:none!important}body{background:#fff}.tw{border:none}}
+'@
+    $js = @'
+(function(){var b=document.getElementById('copyJson'),t=document.getElementById('jsonData');
+function done(){b.textContent='Copied \u2713';b.classList.add('ok');setTimeout(function(){b.textContent='Copy JSON';b.classList.remove('ok')},2200)}
+function fb(){try{t.select();document.execCommand('copy');done()}catch(e){alert('Open "Raw data (JSON)" below and copy the text manually.')}}
+b.addEventListener('click',function(){var v=t.value;if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(v).then(done,fb)}else{fb()}});
+document.getElementById('printBtn').addEventListener('click',function(){window.print()});})();
+'@
+    $j = [System.Net.WebUtility]::HtmlEncode($Json)
+    $title = ConvertTo-HtmlSafe $Meta.Title
+    @"
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>$title - $(ConvertTo-HtmlSafe $Meta.Subject)</title><style>$css</style></head><body><div class="wrap">
+<div class="top"><div class="brand">$($Script:LogoSvg)<span>M365 Support Toolkit</span></div>
+<div class="actions"><button id="copyJson" class="btn primary" type="button">Copy JSON</button><button id="printBtn" class="btn" type="button">Print / Save as PDF</button></div></div>
+<h1>$title</h1>
+<p class="meta"><b>$(ConvertTo-HtmlSafe $Meta.Subject)</b> &nbsp;&middot;&nbsp; Tenant: $(ConvertTo-HtmlSafe $Meta.Tenant) &nbsp;&middot;&nbsp; Generated: $(ConvertTo-HtmlSafe $Meta.Generated)</p>
+$Body
+<h2>Raw data (JSON)</h2>
+<details><summary>Show the JSON data</summary><pre>$j</pre></details>
+<textarea id="jsonData" class="offscreen" readonly aria-hidden="true">$j</textarea>
+<footer>Generated by M365 Support Toolkit v$($Meta.Version) &nbsp;&middot;&nbsp; Designed by <b>Khaled Wefky</b></footer>
+</div><script>$js</script></body></html>
+"@
+}
+
+function New-WordHtml {
+    param($Meta, $Body, [string]$Json)
+    $css = @'
+body{font-family:'Segoe UI',Calibri,Arial,sans-serif;font-size:10pt;color:#1F2937;}
+h1{font-size:22pt;color:#E60000;margin:0 0 2pt 0;}
+h2{font-size:13pt;color:#111827;border-bottom:2pt solid #E60000;padding-bottom:3pt;margin:16pt 0 6pt 0;}
+p.meta{color:#6B7280;font-size:9.5pt;margin:0 0 10pt 0;}
+table{border-collapse:collapse;width:100%;margin-bottom:6pt;}
+th{background:#1F2937;color:#FFFFFF;text-align:left;padding:4pt 6pt;font-size:9pt;border:1pt solid #1F2937;}
+td{padding:4pt 6pt;border:1pt solid #D1D5DB;font-size:9pt;vertical-align:top;}
+td.key{background:#F3F4F6;font-weight:bold;width:32%;}
+td.num{font-size:18pt;font-weight:bold;text-align:center;}
+p.note{color:#6B7280;font-size:8.5pt;font-style:italic;}
+pre{font-family:Consolas,'Courier New',monospace;font-size:7.5pt;background:#F3F4F6;border:1pt solid #D1D5DB;padding:6pt;white-space:pre-wrap;}
+p.footer{color:#9CA3AF;font-size:8.5pt;margin-top:20pt;border-top:1pt solid #E5E7EB;padding-top:6pt;}
+'@
+    $j = [System.Net.WebUtility]::HtmlEncode($Json)
+    @"
+<html><head><meta charset="utf-8"><title>$(ConvertTo-HtmlSafe $Meta.Title)</title><style>$css</style></head><body>
+<h1>$(ConvertTo-HtmlSafe $Meta.Title)</h1>
+<p class="meta"><b>$(ConvertTo-HtmlSafe $Meta.Subject)</b> | Tenant: $(ConvertTo-HtmlSafe $Meta.Tenant) | Generated: $(ConvertTo-HtmlSafe $Meta.Generated)</p>
+$Body
+<h2>Raw data (JSON)</h2>
+<p class="note">The same data in JSON format. It is also saved as a .json file in the same folder.</p>
+<pre>$j</pre>
+<p class="footer">Generated by M365 Support Toolkit v$($Meta.Version) | Designed by Khaled Wefky</p>
+</body></html>
+"@
+}
+
+function Export-WordDocument {
+    param([string]$Html, [string]$DocxPath, [switch]$Landscape)
+    $tmp = [System.IO.Path]::ChangeExtension($DocxPath, 'word.html')
+    [System.IO.File]::WriteAllText($tmp, $Html, (New-Object System.Text.UTF8Encoding($true)))
     $word = $null
     try {
         Write-Host "  Creating the Word document..." -ForegroundColor Cyan
         $word = New-Object -ComObject Word.Application -ErrorAction Stop
         $word.Visible = $false
         $word.DisplayAlerts = 0
-        $doc = $word.Documents.Open($htmlPath)
+        $doc = $word.Documents.Open($tmp, $false, $true)
         try { $doc.ActiveWindow.View.Type = 3 } catch {}
         if ($Landscape) { $doc.PageSetup.Orientation = 1 }
-        $doc.PageSetup.TopMargin = 45; $doc.PageSetup.BottomMargin = 45
-        $doc.PageSetup.LeftMargin = 45; $doc.PageSetup.RightMargin = 45
-        $doc.SaveAs2($docxPath, 16)
+        $doc.PageSetup.TopMargin = 40; $doc.PageSetup.BottomMargin = 40
+        $doc.PageSetup.LeftMargin = 40; $doc.PageSetup.RightMargin = 40
+        $doc.SaveAs2($DocxPath, 16)
         $doc.Close($false)
-        Remove-Item $htmlPath -Force -ErrorAction SilentlyContinue
-        return $docxPath
+        return $true
     } catch {
-        Write-Host "  Microsoft Word was not found on this PC, so the report was saved as a web page." -ForegroundColor Yellow
-        Write-Host "  It opens in any browser, and you can also open it with Word later." -ForegroundColor Yellow
-        return $htmlPath
+        Write-Host "  Microsoft Word is not installed, so no .docx was created. The web report has everything." -ForegroundColor Yellow
+        return $false
     } finally {
         if ($word) {
             try { $word.Quit() } catch {}
             try { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($word) } catch {}
         }
+        Remove-Item $tmp -Force -ErrorAction SilentlyContinue
     }
 }
 
-function Export-ExcelReport {
-    # $Sheets = [ordered]@{ 'Sheet name' = $data; ... }
-    param([string]$BaseName, [System.Collections.IDictionary]$Sheets, [string]$Title, [string]$Tenant)
-    if (-not (Get-Module -ListAvailable -Name ImportExcel)) {
-        Write-Host "  Excel export uses the free 'ImportExcel' module (Excel itself is not required)." -ForegroundColor Cyan
-        [void](Confirm-Modules -Names @('ImportExcel'))
+function Get-SheetName {
+    param([string]$Name, [hashtable]$Used)
+    $n = ($Name -replace '[\[\]\:\*\?\/\\]', ' ').Trim()
+    if ($n.Length -gt 28) { $n = $n.Substring(0, 28).Trim() }
+    $base = $n; $i = 2
+    while ($Used.ContainsKey($n.ToLower())) { $n = "$base $i"; $i++ }
+    $Used[$n.ToLower()] = $true
+    $n
+}
+
+function Get-SheetRows {
+    param($Section)
+    switch ($Section.Type) {
+        'KeyValue' { $p = Get-SectionPairs $Section.Data; foreach ($k in $p.Keys) { [pscustomobject][ordered]@{ 'Field' = $k; 'Value' = $p[$k] } } }
+        'Text'     { [pscustomobject]@{ 'Text' = (ConvertTo-PlainText $Section.Data) } }
+        default    { Get-SectionRows $Section.Data }
     }
-    if (Get-Module -ListAvailable -Name ImportExcel) {
+}
+
+function Export-ExcelFromSections {
+    param([string]$Path, $Meta, $Findings, $Sections)
+    if (-not (Get-Module -ListAvailable -Name ImportExcel)) {
+        Write-Host "  Excel reports use the free 'ImportExcel' module (Excel itself is not required)." -ForegroundColor Cyan
+        if (-not (Initialize-Toolkit -Modules @('ImportExcel'))) { return $false }
+    }
+    try {
+        Write-Host "  Creating the Excel workbook..." -ForegroundColor Cyan
         Import-Module ImportExcel -ErrorAction Stop
-        $path = Get-ReportPath -BaseName $BaseName -Extension 'xlsx'
         $ct = @(
             New-ConditionalText -Text 'Critical' -ConditionalTextColor DarkRed       -BackgroundColor MistyRose
             New-ConditionalText -Text 'Warning'  -ConditionalTextColor DarkGoldenrod -BackgroundColor LemonChiffon
             New-ConditionalText -Text 'Healthy'  -ConditionalTextColor DarkGreen     -BackgroundColor Honeydew
         )
+        $used = @{}
+        $sheets = [ordered]@{}
+        $sheets[(Get-SheetName 'Findings' $used)] = @(@($Findings) | ForEach-Object { [pscustomobject][ordered]@{ 'Status' = $_.Level; 'Finding' = $_.Text } })
+        foreach ($s in @($Sections)) { $sheets[(Get-SheetName $s.Title $used)] = @(Get-SheetRows $s) }
         $i = 0
-        foreach ($name in $Sheets.Keys) {
+        foreach ($name in $sheets.Keys) {
             $i++
-            $data = @($Sheets[$name] | Where-Object { $null -ne $_ })
-            if ($data.Count -eq 0) { $data = @([pscustomobject]@{ Result = 'No items found' }) }
-            $tbl = 'T' + $i + '_' + ($name -replace '[^A-Za-z0-9]', '')
-            ConvertTo-FlatObject $data | Export-Excel -Path $path -WorksheetName $name -TableName $tbl -TableStyle Medium2 -AutoSize -FreezeTopRow -ConditionalText $ct
+            $data = @($sheets[$name])
+            if ($data.Count -eq 0) { $data = @([pscustomobject]@{ 'Result' = 'No items found' }) }
+            $data | Export-Excel -Path $Path -WorksheetName $name -TableName ("T$i") -TableStyle Medium2 -AutoSize -FreezeTopRow -ConditionalText $ct
         }
         [pscustomobject][ordered]@{
-            'Report'       = $Title
-            'Tenant'       = $Tenant
-            'Generated'    = (Get-Date -Format 'dd MMM yyyy, HH:mm')
-            'Generated by' = 'M365 Support Toolkit - Designed by Khaled Wefky'
-        } | Export-Excel -Path $path -WorksheetName 'About' -AutoSize
-        return $path
+            'Report' = $Meta.Title; 'Subject' = $Meta.Subject; 'Tenant' = $Meta.Tenant; 'Generated' = $Meta.Generated
+            'Generated by' = "M365 Support Toolkit v$($Meta.Version) - Designed by Khaled Wefky"
+        } | Export-Excel -Path $Path -WorksheetName 'About' -AutoSize
+        return $true
+    } catch {
+        Write-Host "  Excel export failed: $($_.Exception.Message)" -ForegroundColor Yellow
+        return $false
     }
-    # Fallback: CSV files
-    Write-Host "  Saving as CSV files instead (they open in Excel)." -ForegroundColor Yellow
-    $first = $null
-    foreach ($name in $Sheets.Keys) {
-        $p = Get-ReportPath -BaseName "$BaseName-$name" -Extension 'csv'
-        ConvertTo-FlatObject @($Sheets[$name]) | Export-Csv -Path $p -NoTypeInformation -Encoding UTF8
-        if (-not $first) { $first = $p }
+}
+
+function Copy-ToClipboard {
+    param([string]$Text)
+    try { Set-Clipboard -Value $Text -ErrorAction Stop; return $true } catch {}
+    try { $Text | clip.exe; return $true } catch { return $false }
+}
+
+function Save-ToolkitReport {
+    # Always saves: Word or Excel report + web report (with a Copy JSON button) + .json data file.
+    param([string]$Tool, [string]$Title, [string]$Subject, [string]$Tenant, $Findings, $Sections,
+          [ValidateSet('Word','Excel')][string]$Format, [switch]$Landscape)
+    Write-Title "SAVING THE REPORT"
+    $stamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
+    $safe = ($Subject -replace '[\\/:*?"<>|\s]', '_')
+    if ($safe.Length -gt 60) { $safe = $safe.Substring(0, 60) }
+    $base = "{0}_{1}_{2}" -f $Tool, $safe, $stamp
+    $folder = Join-Path $Script:ReportRoot $base
+    New-Item -ItemType Directory -Path $folder -Force | Out-Null
+
+    $meta = [pscustomobject]@{ Tool = $Tool; Title = $Title; Subject = $Subject; Tenant = $Tenant; Generated = (Get-Date).ToString('yyyy-MM-dd HH:mm', $Script:Inv); Version = $Script:ToolkitVersion }
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+
+    $json = New-ReportJson -Meta $meta -Findings $Findings -Sections $Sections
+    $jsonPath = Join-Path $folder "$base.json"
+    [System.IO.File]::WriteAllText($jsonPath, $json, $utf8)
+
+    $body = New-ReportBody -Findings $Findings -Sections $Sections
+    $viewPath = Join-Path $folder "$base.html"
+    [System.IO.File]::WriteAllText($viewPath, (New-ViewerHtml -Meta $meta -Body $body -Json $json), (New-Object System.Text.UTF8Encoding($true)))
+
+    $main = $viewPath
+    if ($Format -eq 'Word') {
+        $docx = Join-Path $folder "$base.docx"
+        if (Export-WordDocument -Html (New-WordHtml -Meta $meta -Body $body -Json $json) -DocxPath $docx -Landscape:$Landscape) { $main = $docx }
+    } else {
+        $xlsx = Join-Path $folder "$base.xlsx"
+        if (Export-ExcelFromSections -Path $xlsx -Meta $meta -Findings $Findings -Sections $Sections) { $main = $xlsx }
+        else {
+            Write-Host "  Saving CSV files instead (they open in Excel)." -ForegroundColor Yellow
+            foreach ($s in @($Sections)) {
+                $n = ($s.Title -replace '[^A-Za-z0-9]+', '_')
+                @(Get-SheetRows $s) | Export-Csv -Path (Join-Path $folder "$n.csv") -NoTypeInformation -Encoding UTF8
+            }
+        }
     }
-    return $first
+
+    Write-Host ""
+    Write-Host "  Report saved in:" -ForegroundColor Green
+    Write-Host "  $folder" -ForegroundColor Green
+    Write-Host "    - $(Split-Path $main -Leaf)"
+    if ($main -ne $viewPath) { Write-Host "    - $(Split-Path $viewPath -Leaf)   (web view with a 'Copy JSON' button)" }
+    Write-Host "    - $(Split-Path $jsonPath -Leaf)   (raw data in JSON format)"
+    Write-Host "  Send this folder to your support team if you need help." -ForegroundColor DarkGray
+
+    while ($true) {
+        Write-Host ""
+        Write-Host "  [O] Open report   [W] Open web view   [F] Open folder   [J] Copy JSON   [Enter] Continue" -ForegroundColor Cyan
+        $k = ([string](Read-Host "  Choose")).Trim().ToUpper()
+        switch ($k) {
+            'O' { Invoke-Item $main }
+            'W' { Invoke-Item $viewPath }
+            'F' { Invoke-Item $folder }
+            'J' { if (Copy-ToClipboard $json) { Write-Host "  JSON copied to the clipboard." -ForegroundColor Green } else { Write-Host "  Could not copy. Open the .json file instead." -ForegroundColor Yellow } }
+            ''  { return }
+            default { Write-Host "  Please type O, W, F, J, or just press Enter." -ForegroundColor DarkGray }
+        }
+    }
 }
 
-function Show-ExportDone {
-    param([string]$Path)
-    if (-not $Path) { return }
-    Write-Host "  Saved: $Path" -ForegroundColor Green
-    if (Read-YesNo "  Open it now?") { Invoke-Item $Path }
-}
-
-function Get-TenantName {
-    try { $o = Get-MgOrganization -ErrorAction Stop | Select-Object -First 1; if ($o.DisplayName) { return $o.DisplayName } } catch {}
-    return 'Unknown tenant'
-}
-
+# ---------------- License names ----------------
 $Script:LicenseNames = @{
-    'SPE_E3'='Microsoft 365 E3'; 'SPE_E5'='Microsoft 365 E5'; 'SPE_F1'='Microsoft 365 F3'
+    'SPE_E3'='Microsoft 365 E3'; 'SPE_E5'='Microsoft 365 E5'; 'SPE_F1'='Microsoft 365 F3'; 'SPE_E3_NOPSTNCONF'='Microsoft 365 E3'
     'SPB'='Microsoft 365 Business Premium'; 'O365_BUSINESS_PREMIUM'='Microsoft 365 Business Standard'
     'O365_BUSINESS_ESSENTIALS'='Microsoft 365 Business Basic'; 'O365_BUSINESS'='Microsoft 365 Apps for business'
     'OFFICESUBSCRIPTION'='Microsoft 365 Apps for enterprise'; 'ENTERPRISEPACK'='Office 365 E3'
     'ENTERPRISEPREMIUM'='Office 365 E5'; 'STANDARDPACK'='Office 365 E1'; 'DESKLESSPACK'='Office 365 F3'
     'EXCHANGESTANDARD'='Exchange Online (Plan 1)'; 'EXCHANGEENTERPRISE'='Exchange Online (Plan 2)'
-    'EXCHANGEDESKLESS'='Exchange Online Kiosk'; 'Microsoft_365_Copilot'='Microsoft 365 Copilot'
+    'EXCHANGEDESKLESS'='Exchange Online Kiosk'; 'EXCHANGEARCHIVE_ADDON'='Exchange Online Archiving'; 'EXCHANGEARCHIVE'='Exchange Online Archiving'
+    'Microsoft_365_Copilot'='Microsoft 365 Copilot'
     'POWER_BI_PRO'='Power BI Pro'; 'POWER_BI_STANDARD'='Power BI (free)'; 'FLOW_FREE'='Power Automate (free)'
     'TEAMS_EXPLORATORY'='Teams Exploratory'; 'AAD_PREMIUM'='Entra ID P1'; 'AAD_PREMIUM_P2'='Entra ID P2'
     'EMS'='Enterprise Mobility + Security E3'; 'EMSPREMIUM'='Enterprise Mobility + Security E5'
     'INTUNE_A'='Intune Plan 1'; 'VISIOCLIENT'='Visio Plan 2'; 'PROJECTPROFESSIONAL'='Project Plan 3'
     'MCOEV'='Teams Phone Standard'; 'MCOMEETADV'='Teams Audio Conferencing'; 'Microsoft_Teams_Premium'='Teams Premium'
-    'Microsoft_Teams_Rooms_Pro'='Teams Rooms Pro'; 'WINDOWS_STORE'='Windows Store for Business'
+    'Microsoft_Teams_Rooms_Pro'='Teams Rooms Pro'; 'Microsoft_Teams_Enterprise_New'='Microsoft Teams Enterprise'
 }
 function Get-LicenseName { param([string]$Sku) if ($Script:LicenseNames[$Sku]) { $Script:LicenseNames[$Sku] } else { $Sku } }
 #endregion ======================================================================
@@ -347,8 +792,20 @@ function Get-SpfLookupCount {
     $count
 }
 
+function Add-Row {
+    param($Record, $Status, $Value, $Advice)
+    $script:records += [pscustomobject][ordered]@{ 'Record' = $Record; 'Status' = $Status; 'Value found' = $Value; 'What to do' = $Advice }
+}
+
 try {
     Write-Title "M365 SUPPORT TOOLKIT  |  Domain DNS Check"
+    if (-not (Initialize-Toolkit)) { return }
+    if (-not (Get-Command Resolve-DnsName -ErrorAction SilentlyContinue)) {
+        Write-Step Fail "This PC does not have the Windows DNS tools (Resolve-DnsName). Run the script on Windows 10/11 or Windows Server."
+        return
+    }
+    Write-Step OK "Windows DNS tools available (no sign-in needed for this script)"
+    Show-Welcome -Name $env:USERNAME -Service 'Public DNS (no Microsoft 365 sign-in needed)'
 
     do {
         $again = $true
@@ -357,16 +814,13 @@ try {
         if (-not $Domain) { continue }
         Write-Host "Checking $Domain ..." -ForegroundColor Cyan
 
-        $records  = @()
+        $script:records = @()
         $findings = @()
-        function Add-Row { param($Record, $Status, $Value, $Advice)
-            $script:records += [pscustomobject][ordered]@{ 'Record' = $Record; 'Status' = $Status; 'Value found' = $Value; 'What to do' = $Advice } }
 
         # ---------- MX ----------
         $mx = @(Resolve-Record -Name $Domain -Type MX | Sort-Object Preference)
         if (-not $mx.Count) {
-            $any = Resolve-Record -Name $Domain -Type SOA
-            if (-not $any.Count -and -not (Resolve-Record -Name $Domain -Type NS).Count) {
+            if (-not (Resolve-Record -Name $Domain -Type SOA).Count -and -not (Resolve-Record -Name $Domain -Type NS).Count) {
                 Write-Host "The domain '$Domain' does not exist in public DNS. Check the spelling." -ForegroundColor Red
                 $Domain = $null; continue
             }
@@ -454,7 +908,7 @@ try {
 
         # ---------- Show on screen ----------
         Write-Title "DNS RESULTS FOR $($Domain.ToUpper())"
-        foreach ($r in $records) {
+        foreach ($r in $script:records) {
             $c = switch ($r.Status) { 'Critical' {'Red'} 'Warning' {'Yellow'} 'Healthy' {'Green'} default {'Gray'} }
             Write-Host ("  {0,-18} {1}" -f $r.Record, $r.Status) -ForegroundColor $c
             Write-Host "      Found : $($r.'Value found')" -ForegroundColor DarkGray
@@ -462,15 +916,11 @@ try {
         }
         Show-Findings $findings
 
-        # ---------- Export ----------
-        Write-Host ""
-        if (Read-YesNo "Export this report to Word?") {
-            $sections = @(
-                New-ReportSection -Title 'DNS records' -Type Table -Data $records -Note "Checked against public DNS ($Script:DnsServer). Changes can take up to 48 hours to appear."
-            )
-            $file = Export-WordReport -BaseName "DomainDNS_$Domain" -Title 'Domain Email DNS Report' -Subject $Domain -Tenant 'Public DNS check' -Findings $findings -Sections $sections -Landscape
-            Show-ExportDone $file
-        }
+        # ---------- Save the report (always) ----------
+        $sections = @(
+            New-ReportSection -Title 'DNS records' -Type Table -Data $script:records -Note "Checked against public DNS ($Script:DnsServer). DNS changes can take up to 48 hours to appear."
+        )
+        Save-ToolkitReport -Tool 'DomainDNS' -Title 'Domain Email DNS Report' -Subject $Domain -Tenant 'Public DNS check' -Findings $findings -Sections $sections -Format Word -Landscape
 
         $Domain = $null
         $again = Read-YesNo "`nCheck another domain?"

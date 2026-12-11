@@ -213,12 +213,14 @@ footer .container{display:flex;justify-content:space-between;align-items:center;
       <h2 data-i18n="faq_title"></h2>
     </div>
     <div class="faq">
+      <details><summary><span data-i18n="q0"></span></summary><p data-i18n="a0"></p></details>
       <details><summary><span data-i18n="q1"></span></summary><p data-i18n="a1"></p></details>
       <details><summary><span data-i18n="q2"></span></summary><p data-i18n="a2"></p></details>
       <details><summary><span data-i18n="q3"></span></summary><p data-i18n="a3"></p></details>
       <details><summary><span data-i18n="q4"></span></summary><p data-i18n="a4"></p></details>
       <details><summary><span data-i18n="q5"></span></summary><p data-i18n="a5"></p></details>
       <details><summary><span data-i18n="q6"></span></summary><p data-i18n="a6"></p></details>
+      <details><summary><span data-i18n="q7"></span></summary><p data-i18n="a7"></p></details>
     </div>
   </div>
 </section>
@@ -253,10 +255,10 @@ const SCRIPTS = [
              ar:["الـ Mailbox: المستخدم والفاضي والإجمالي","الـ Archive (مساحة إضافية) والـ auto-expanding archive","الـ OneDrive: المستخدم والفاضي والإجمالي","كل لايسنس: اتضاف manual ولا automatic عن طريق group","تاريخ تغيير اللايسنس: إيه اللي اتغيّر، وإمتى، ومين غيّره","أخطاء اللايسنس والـ apps المقفولة","طرق الـ MFA والـ Admin roles وآخر Sign-ins","الـ Forwarding والـ inbox rules الخطيرة والـ delegates"] } },
   { file:"Get-LicenseReport.ps1", icon:"🎫", cat:"Licenses", report:"Excel",
     role:{ en:"Global Reader", ar:"Global Reader" },
-    en:"All licenses in the tenant: total, assigned, and free, plus who has what. Finds wasted and over-assigned licenses.",
-    ar:"كل اللايسنسز اللي في الـ tenant: الإجمالي والمستخدم والفاضي، ومين واخد إيه. وبيطلّعلك اللايسنسز المتضيّعة أو المتوزعة أكتر من المتاح.",
-    checks:{ en:["Expired or suspended subscriptions","Over-assigned licenses","Unused licenses (cost saving)","Blocked users still holding licenses","Active users without a license"],
-             ar:["الـ subscriptions المنتهية أو الموقوفة","لايسنسز متوزعة أكتر من المتاح","لايسنسز مش مستخدمة (توفير فلوس)","يوزرز Blocked ولسه واخدين لايسنس","يوزرز شغالين من غير لايسنس"] } },
+    en:"All licenses in the tenant: total, assigned, and free, plus who has what and whether it was assigned manually or through a group. Finds wasted and over-assigned licenses.",
+    ar:"كل اللايسنسز اللي في الـ tenant: الإجمالي والمستخدم والفاضي، ومين واخد إيه، واتضافت manual ولا عن طريق group. وبيطلّعلك اللايسنسز المتضيّعة أو المتوزعة أكتر من المتاح.",
+    checks:{ en:["Expired or suspended subscriptions","Over-assigned licenses","Unused licenses (cost saving)","Blocked users still holding licenses","Active users without a license","Manual or group-based assignment for each user"],
+             ar:["الـ subscriptions المنتهية أو الموقوفة","لايسنسز متوزعة أكتر من المتاح","لايسنسز مش مستخدمة (توفير فلوس)","يوزرز Blocked ولسه واخدين لايسنس","يوزرز شغالين من غير لايسنس","كل يوزر: اللايسنس manual ولا عن طريق group"] } },
   { file:"Get-MFAStatus.ps1", icon:"🔐", cat:"Security", report:"Excel",
     role:{ en:"Global Reader", ar:"Global Reader" },
     en:"Shows who has MFA and who doesn't, highlights admins without MFA, and checks whether MFA is actually enforced.",
@@ -292,18 +294,20 @@ const T = {
     copylink:"Copy link to this script", copied:"Link copied ✓", report_Word:"Word report", report_Excel:"Excel report", readonly:"Read-only",
     showing:"Showing:", showall:"Show all scripts", empty:"No script matches your search. Try another word.",
     how_eyebrow:"Get started", how_title:"Just 4 steps",
-    how_sub:"No coding needed. The script explains what it's doing as it runs, and it only closes when you press Enter.",
+    how_sub:"No coding and no setup needed. The script prepares PowerShell by itself, explains what it's doing, and only closes when you press Enter.",
     s1t:"Download", s1d:"Pick the script you need above and click <b>Download</b>.",
     s2t:"Run", s2d:"Right-click the file and choose <b>Run with PowerShell</b>. Double-clicking opens Notepad. That's normal.",
-    s3t:"Sign in", s3d:"Sign in with an admin account. If a module is missing, the script offers to install it.",
+    s3t:"Sign in", s3d:"On the first run, the script installs what it needs (type <b>Y</b> when asked). Then sign in with an admin account.",
     s4t:"Send the report", s4d:"The report is saved automatically in <code>Desktop\\M365 Toolkit Reports</code>. Send that folder to support.",
     faq_eyebrow:"Help", faq_title:"Common questions",
+    q0:"I've never used PowerShell on this PC. Will it work?", a0:"Yes. On the first run, the script checks PowerShell and fixes the usual setup problems by itself: it turns on TLS 1.2, allows scripts in that window only, sets up NuGet and the PowerShell Gallery, and installs the Microsoft modules it needs. Everything is installed for your Windows account only, so no admin rights on the PC are needed.",
     q1:"Windows says the file is blocked", a1:"Right-click the file → <b>Properties</b> → tick <b>Unblock</b> → <b>OK</b>, then run it again.",
-    q2:"What's saved in the report folder?", a2:"A Word or Excel report, a web page with a <b>Copy for AI</b> button, and an AI-ready text file. The AI text is also copied to your clipboard automatically, so you can paste it into Copilot right away.",
+    q2:"What's saved in the report folder?", a2:"A Word or Excel report, a web page you can open in any browser (with a <b>Copy JSON</b> button), and the same data as a <b>.json</b> file.",
     q3:"Do I need Excel or Word installed?", a3:"Excel reports work without Excel. Word reports need Word. If it isn't installed, the web page still has everything.",
     q4:"Which admin role do I need?", a4:"Each script card shows the required role. <b>Global Reader</b> is enough for most of them.",
-    q5:"Why does User Info ask me to sign in twice?", a5:"Once for Microsoft Graph (user details, licenses, OneDrive) and once for Exchange Online (mailbox, archive, and the 180-day audit log).",
+    q5:"Why does User Info ask me to sign in twice?", a5:"Once for Exchange Online (mailbox, archive, and the 180-day audit log) and once for Microsoft Graph (user details, licenses, OneDrive).",
     q6:"How far back does the license history go?", a6:"It depends on your audit logs: 7 days on the free Entra ID, 30 days with Entra ID P1 or P2, and about 180 days from the Unified audit log, which needs the <b>View-Only Audit Logs</b> role.",
+    q7:"It says to close all PowerShell windows", a7:"This happens when an older version of a module is already open in another window. Close every PowerShell window, then run the script again.",
     toast_dl:"Downloading {f}. Right-click it and choose Run with PowerShell."
   },
   ar:{
@@ -319,18 +323,20 @@ const T = {
     copylink:"انسخ لينك الـ script ده", copied:"اتنسخ اللينك ✓", report_Word:"تقرير Word", report_Excel:"تقرير Excel", readonly:"Read-only",
     showing:"معروض دلوقتي:", showall:"اعرض كل الـ scripts", empty:"مفيش script بالاسم ده. جرّب كلمة تانية.",
     how_eyebrow:"ابدأ", how_title:"4 خطوات بس",
-    how_sub:"مش محتاج تكون مبرمج. الـ script بيشرحلك بيعمل إيه وهو شغال، ومش بيقفل غير لما تدوس Enter.",
+    how_sub:"مش محتاج تكون مبرمج ولا تجهّز أي حاجة. الـ script بيجهّز الـ PowerShell لوحده، وبيشرحلك بيعمل إيه، ومش بيقفل غير لما تدوس Enter.",
     s1t:"حمّل الـ script", s1d:"اختار الـ script اللي محتاجه من فوق، ودوس <b>تحميل</b>.",
     s2t:"شغّله", s2d:"اعمل Right-click على الملف واختار <b>Run with PowerShell</b>. لو دوست دبل كليك هيفتح في Notepad، وده طبيعي.",
-    s3t:"اعمل Sign in", s3d:"ادخل بحساب Admin. ولو في module ناقص، الـ script هيعرض عليك يسطّبه لوحده.",
+    s3t:"اعمل Sign in", s3d:"أول مرة، الـ script بيسطّب الحاجات اللي محتاجها (اكتب <b>Y</b> لما يسألك). وبعدين ادخل بحساب Admin.",
     s4t:"ابعت التقرير", s4d:"التقرير بيتحفظ لوحده في <code>Desktop\\M365 Toolkit Reports</code>. ابعت الفولدر ده للـ support.",
     faq_eyebrow:"مساعدة", faq_title:"أسئلة شائعة",
+    q0:"عمري ما استخدمت PowerShell على الجهاز ده، هيشتغل؟", a0:"أيوه. أول مرة، الـ script بيعمل Check على الـ PowerShell وبيحل مشاكل الإعداد المعروفة لوحده: بيشغّل TLS 1.2، وبيسمح بتشغيل الـ scripts في الشباك ده بس، وبيجهّز NuGet والـ PowerShell Gallery، وبيسطّب الـ modules اللي محتاجها من Microsoft. كل ده بيتسطّب على حساب الـ Windows بتاعك بس، فمش محتاج صلاحيات Admin على الجهاز.",
     q1:"Windows بيقول إن الملف Blocked", a1:"اعمل Right-click على الملف ← <b>Properties</b> ← علّم على <b>Unblock</b> ← <b>OK</b>، وبعدين شغّله تاني.",
-    q2:"إيه اللي بيتحفظ في فولدر التقرير؟", a2:"تقرير Word أو Excel، وصفحة Web فيها زرار <b>Copy for AI</b>، وملف نصي جاهز للـ AI. وكمان نص الـ AI بيتنسخ على الـ clipboard لوحده، فتقدر تعمله Paste في Copilot على طول.",
+    q2:"إيه اللي بيتحفظ في فولدر التقرير؟", a2:"تقرير Word أو Excel، وصفحة Web تفتحها في أي متصفح (فيها زرار <b>Copy JSON</b>)، ونفس البيانات في ملف <b>.json</b>.",
     q3:"لازم يكون عندي Excel أو Word؟", a3:"تقارير Excel بتشتغل من غير Excel. وتقارير Word محتاجة Word، ولو مش موجود هتلاقي صفحة الـ Web فيها كل حاجة برضو.",
     q4:"محتاج صلاحية Admin إيه؟", a4:"كل script مكتوب على الكارت بتاعه الصلاحية المطلوبة. <b>Global Reader</b> بيكفي لأغلبهم.",
-    q5:"ليه User Info بيطلب Sign in مرتين؟", a5:"مرة لـ Microsoft Graph (بيانات اليوزر واللايسنسز والـ OneDrive)، ومرة لـ Exchange Online (الـ mailbox والـ archive والـ audit log بتاع آخر 180 يوم).",
+    q5:"ليه User Info بيطلب Sign in مرتين؟", a5:"مرة لـ Exchange Online (الـ mailbox والـ archive والـ audit log بتاع آخر 180 يوم)، ومرة لـ Microsoft Graph (بيانات اليوزر واللايسنسز والـ OneDrive).",
     q6:"تاريخ تغيير اللايسنس بيرجع لورا قد إيه؟", a6:"على حسب الـ audit logs عندك: 7 أيام لو Entra ID المجاني، و30 يوم مع Entra ID P1 أو P2، وحوالي 180 يوم من الـ Unified audit log، وده محتاج صلاحية <b>View-Only Audit Logs</b>.",
+    q7:"بيقولي اقفل كل شبابيك الـ PowerShell", a7:"ده بيحصل لما يكون في نسخة قديمة من module مفتوحة في شباك تاني. اقفل كل شبابيك الـ PowerShell، وشغّل الـ script تاني.",
     toast_dl:"بيتحمّل {f}. اعمل عليه Right-click واختار Run with PowerShell."
   }
 };
@@ -347,11 +353,9 @@ const T = {
   $("repoLink").href = repo;
   $("yr").textContent = new Date().getFullYear();
 
-  /* ---------- Language ---------- */
   let lang = params.get("lang") || store.get("tk-lang") || ((navigator.language || "").toLowerCase().startsWith("ar") ? "ar" : "en");
   if (lang !== "ar") lang = "en";
 
-  /* ---------- Deep link (?s=Get-UserInfo or #Get-UserInfo) ---------- */
   const wanted = (params.get("s") || decodeURIComponent(location.hash.replace("#","")) || "").toLowerCase().replace(/\.ps1$/,"");
   let pinned = (SCRIPTS.find(s => baseName(s.file).toLowerCase() === wanted) || {}).file || null;
   let active = "All";
@@ -396,7 +400,6 @@ const T = {
     history.replaceState(null, "", u); applyLang();
   });
 
-  /* ---------- Theme (light by default) ---------- */
   if (store.get("tk-theme") === "dark") root.setAttribute("data-theme","dark");
   $("themeBtn").addEventListener("click", () => {
     const dark = root.getAttribute("data-theme") === "dark";
@@ -404,7 +407,6 @@ const T = {
     store.set("tk-theme", dark ? "light" : "dark");
   });
 
-  /* ---------- Filters ---------- */
   const cats = ["All", ...new Set(SCRIPTS.map(s => s.cat))];
   function renderChips(){
     $("chips").innerHTML = cats.map(c => '<button type="button" class="chip' + (c === active && !pinned ? " active" : "") + '" data-cat="' + esc(c) + '">' + esc(c === "All" ? T[lang].all : c) + '</button>').join("");
@@ -417,7 +419,6 @@ const T = {
     const u = new URL(location.href); u.searchParams.delete("s"); u.hash = ""; history.replaceState(null, "", u);
   }
 
-  /* ---------- Cards ---------- */
   function render(){
     const L = T[lang];
     const q = $("q").value.trim().toLowerCase();
@@ -466,7 +467,6 @@ const T = {
   let tt;
   function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 3200); }
 
-  /* ---------- Start ---------- */
   if (pinned) $("q").value = pinned;
   applyLang();
   if (pinned) setTimeout(() => { const c = document.getElementById(baseName(pinned)); if (c) c.scrollIntoView({ behavior:"smooth", block:"center" }); }, 250);
