@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M365 Support Toolkit – PowerShell Scripts</title>
+<style>
+  :root{--main:#c00000;--dark:#2b2b2b;--light:#f6f7f9;--border:#d9dce1;--text:#222}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:var(--text);background:#fff;line-height:1.6}
+  header{background:var(--dark);color:#fff}
+  .top{max-width:1150px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .brand{font-size:20px;font-weight:700}.brand span{color:#ff5252}
+  nav a{color:#ddd;text-decoration:none;margin-left:18px;font-size:14px}nav a:hover{color:#fff}
+  .wrap{max-width:1150px;margin:auto;padding:30px 20px;display:grid;grid-template-columns:260px 1fr;gap:30px}
+  aside .box{background:var(--light);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:20px}
+  aside h3{margin:0 0 10px;font-size:15px;background:var(--dark);color:#fff;padding:8px 12px;border-radius:6px}
+  aside a{display:block;color:var(--text);text-decoration:none;padding:4px 0;font-size:14px}aside a:hover{color:var(--main)}
+  main h1{font-size:34px;margin:0 0 15px}
+  main h2{font-size:24px;margin-top:35px;border-bottom:3px solid var(--main);display:inline-block;padding-bottom:4px}
+  .toc{display:inline-block;border:1px solid var(--border);border-radius:6px;padding:12px 20px;background:var(--light)}
+  .toc a{color:var(--main);text-decoration:none}
+  .note{background:#fff4e5;border-left:4px solid #ff9800;padding:12px 16px;border-radius:4px}
+  #search{width:100%;padding:12px;font-size:15px;border:1px solid var(--border);border-radius:6px;margin:15px 0}
+  .filters button{border:1px solid var(--border);background:#fff;padding:6px 14px;border-radius:20px;margin:0 6px 8px 0;cursor:pointer;font-size:13px}
+  .filters button.active{background:var(--main);color:#fff;border-color:var(--main)}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th{background:var(--dark);color:#fff;text-align:left;padding:12px}
+  td{border:1px solid var(--border);padding:12px;vertical-align:top}
+  tr:nth-child(even) td{background:var(--light)}
+  td a{color:var(--main);font-weight:700;text-decoration:underline;word-break:break-word}
+  .tag{display:inline-block;font-size:12px;background:#eee;padding:2px 10px;border-radius:12px}
+  code{background:#eee;padding:2px 6px;border-radius:4px}
+  pre{background:#1e1e1e;color:#dcdcdc;padding:14px;border-radius:6px;overflow-x:auto}
+  footer{background:var(--dark);color:#aaa;text-align:center;padding:18px;font-size:13px;margin-top:40px}
+  @media(max-width:800px){.wrap{grid-template-columns:1fr}aside{order:2}nav a{margin:0 12px 0 0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="brand">M365 <span>Support</span> Toolkit</div>
+    <nav>
+      <a href="#about">Home</a>
+      <a href="#scripts">Scripts</a>
+      <a href="#howto">How to Run</a>
+      <a id="repoLinkTop" href="#">GitHub Repository</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside>
+    <div class="box">
+      <h3>Categories</h3>
+      <div id="sideCats"></div>
+    </div>
+    <div class="box">
+      <h3>Need help?</h3>
+      <p style="font-size:14px;margin:0">Contact the Cloud Support Team:<br><b id="contactMail"></b></p>
+    </div>
+  </aside>
+
+  <main>
+    <h1>M365 Support Toolkit – PowerShell Scripts</h1>
+    <div class="toc">
+      <b>Table of Contents</b><br>
+      <a href="#about">1. About these scripts</a><br>
+      <a href="#scripts">2. The Scripts</a><br>
+      <a href="#howto">3. How to run a script</a>
+    </div>
+
+    <h2 id="about">About these scripts</h2>
+    <p>This page lists PowerShell scripts that help you check, troubleshoot, and report on your Microsoft 365 tenant. Each script name links to its source code on GitHub, so you can review it before running it.</p>
+    <div class="note">
+      <b>Before you start:</b>
+      <ul style="margin:6px 0 0">
+        <li>Read the script before running it, and test it first if possible.</li>
+        <li>Most scripts only <b>read</b> information. Scripts that change settings will ask you before making any change.</li>
+        <li>You need the right admin role in Microsoft 365 for each script.</li>
+      </ul>
+    </div>
+
+    <h2 id="scripts">The Scripts</h2>
+    <p>Each script is listed below with a short summary of what it does. Click the name to open the code.</p>
+    <input id="search" type="text" placeholder="Search scripts... (e.g. mailbox, license, MFA)">
+    <div class="filters" id="filters"></div>
+    <table>
+      <thead><tr><th style="width:38%">Script</th><th>Purpose</th><th style="width:15%">Category</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" style="display:none">No scripts found.</p>
+
+    <h2 id="howto">How to run a script</h2>
+    <ol>
+      <li>Click the script name, then click <b>Download raw file</b> on GitHub.</li>
+      <li>Open <b>PowerShell</b> as Administrator.</li>
+      <li>Install the Microsoft Graph module (one time only):</li>
+    </ol>
+    <pre>Install-Module Microsoft.Graph -Scope CurrentUser</pre>
+    <ol start="4">
+      <li>Go to the folder where you saved the script and run it:</li>
+    </ol>
+    <pre>cd $HOME\Downloads
+.\Get-UserInfo.ps1</pre>
+    <p>If Windows blocks the script, run this once: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></p>
+  </main>
+</div>
+
+<footer>© <span id="yr"></span> Cloud Support Team – M365 Support Toolkit</footer>
+
+<script>
+/* =========================================================
+   EDIT ONLY THIS PART
+   ========================================================= */
+const GITHUB_USER = "Eg-Cloud-Support";        // your GitHub username
+const REPO_NAME   = "M365-Support-Toolkit";    // your repository name
+const CONTACT     = "cloudsupport@yourcompany.com";
+
+// To add a script: copy one line and change the 3 values
+const SCRIPTS = [
+  { file: "Get-UserInfo.ps1",      purpose: "Shows a user's details, licenses, groups, MFA methods, and last sign-in. Warns if the account is blocked, has no MFA, or has no usage location.", cat: "Users" },
+  { file: "Get-LicenseReport.ps1", purpose: "Shows all licenses in the tenant (total, assigned, available) and exports a CSV of who has which license. Highlights unused licenses and blocked users who still have one.", cat: "Licenses" }
+];
+/* ========================================================= */
+
+const base = `https://github.com/${GITHUB_USER}/${REPO_NAME}`;
+document.getElementById("repoLinkTop").href = base;
+document.getElementById("contactMail").textContent = CONTACT;
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+const cats = ["All", ...new Set(SCRIPTS.map(s => s.cat))];
+let activeCat = "All";
+const rows = document.getElementById("rows"), search = document.getElementById("search");
+
+function render(){
+  const q = search.value.toLowerCase();
+  const list = SCRIPTS.filter(s =>
+    (activeCat === "All" || s.cat === activeCat) &&
+    (s.file + " " + s.purpose + " " + s.cat).toLowerCase().includes(q));
+  rows.innerHTML = list.map(s => `<tr>
+      <td><a href="${base}/blob/main/${encodeURIComponent(s.file)}" target="_blank">${s.file}</a></td>
+      <td>${s.purpose}</td><td><span class="tag">${s.cat}</span></td></tr>`).join("");
+  document.getElementById("empty").style.display = list.length ? "none" : "block";
+  document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("active", b.textContent === activeCat));
+}
+function setCat(c){ activeCat = c; render(); document.getElementById("scripts").scrollIntoView({behavior:"smooth"}); }
+
+document.getElementById("filters").innerHTML = cats.map(c => `<button type="button">${c}</button>`).join("");
+document.getElementById("sideCats").innerHTML = cats.map(c => `<a href="#scripts">${c}</a>`).join("");
+document.querySelectorAll(".filters button, #sideCats a").forEach(el => el.addEventListener("click", () => setCat(el.textContent)));
+search.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
