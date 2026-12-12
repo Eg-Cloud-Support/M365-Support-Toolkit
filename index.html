@@ -173,7 +173,7 @@ footer .container{display:flex;justify-content:space-between;align-items:center;
 
 <section id="faq"><div class="container">
 <div class="head"><div class="eyebrow" data-i18n="faq_eyebrow"></div><h2 data-i18n="faq_title"></h2></div>
-<div class="faq"><details><summary><span data-i18n="q0"></span></summary><p data-i18n="a0"></p></details><details><summary><span data-i18n="q10"></span></summary><p data-i18n="a10"></p></details><details><summary><span data-i18n="q11"></span></summary><p data-i18n="a11"></p></details><details><summary><span data-i18n="q8"></span></summary><p data-i18n="a8"></p></details><details><summary><span data-i18n="q9"></span></summary><p data-i18n="a9"></p></details><details><summary><span data-i18n="q1"></span></summary><p data-i18n="a1"></p></details><details><summary><span data-i18n="q2"></span></summary><p data-i18n="a2"></p></details><details><summary><span data-i18n="q3"></span></summary><p data-i18n="a3"></p></details><details><summary><span data-i18n="q4"></span></summary><p data-i18n="a4"></p></details><details><summary><span data-i18n="q5"></span></summary><p data-i18n="a5"></p></details><details><summary><span data-i18n="q6"></span></summary><p data-i18n="a6"></p></details><details><summary><span data-i18n="q7"></span></summary><p data-i18n="a7"></p></details></div>
+<div class="faq"><details><summary><span data-i18n="q0"></span></summary><p data-i18n="a0"></p></details><details><summary><span data-i18n="q10"></span></summary><p data-i18n="a10"></p></details><details><summary><span data-i18n="q11"></span></summary><p data-i18n="a11"></p></details><details><summary><span data-i18n="q8"></span></summary><p data-i18n="a8"></p></details><details><summary><span data-i18n="q9"></span></summary><p data-i18n="a9"></p></details><details><summary><span data-i18n="q1"></span></summary><p data-i18n="a1"></p></details><details><summary><span data-i18n="q2"></span></summary><p data-i18n="a2"></p></details><details><summary><span data-i18n="q3"></span></summary><p data-i18n="a3"></p></details><details><summary><span data-i18n="q4"></span></summary><p data-i18n="a4"></p></details><details><summary><span data-i18n="q5"></span></summary><p data-i18n="a5"></p></details><details><summary><span data-i18n="q6"></span></summary><p data-i18n="a6"></p></details><details><summary><span data-i18n="q7"></span></summary><p data-i18n="a7"></p></details><details><summary><span data-i18n="q12"></span></summary><p data-i18n="a12"></p></details></div>
 </div></section>
 
 <footer><div class="container">
@@ -284,6 +284,7 @@ const T = {
     q5:"Why does User Info ask me to sign in twice?", a5:"Once for Exchange Online (mailbox, archive, and the 180-day audit log) and once for Microsoft Graph (user details, licenses, OneDrive).",
     q6:"How far back does the license history go?", a6:"It depends on your audit logs: 7 days on the free Entra ID, 30 days with Entra ID P1 or P2, and about 180 days from the Unified audit log, which needs the <b>View-Only Audit Logs</b> role.",
     q7:"It says to close all PowerShell windows", a7:"This happens when an older version of a module is already open in another window. Close every PowerShell window, then run the script again.",
+    q12:"Does the script keep a record of what I chose?", a12:"Yes. Every script records what was shown on screen and every choice you typed, with the time, in an <b>activity log</b>. It is saved inside the report's <b>.json</b> file (<code>activityLog</code>), as <b>Activity log.json</b> in the report folder, and in <code>Desktop\\M365 Toolkit Reports\\Session logs</code>. It is updated after every answer, so it exists even if the window is closed early. The log stays on your PC.",
     toast_dl:"Downloading {f}. Right-click it and choose Run with PowerShell."
   },
   ar:{
@@ -336,6 +337,7 @@ const T = {
     q5:"ليه User Info بيطلب Sign in مرتين؟", a5:"مرة لـ Exchange Online (الـ mailbox والـ archive والـ audit log بتاع آخر 180 يوم)، ومرة لـ Microsoft Graph (بيانات اليوزر واللايسنسز والـ OneDrive).",
     q6:"تاريخ تغيير اللايسنس بيرجع لورا قد إيه؟", a6:"على حسب الـ audit logs عندك: 7 أيام لو Entra ID المجاني، و30 يوم مع Entra ID P1 أو P2، وحوالي 180 يوم من الـ Unified audit log، وده محتاج صلاحية <b>View-Only Audit Logs</b>.",
     q7:"بيقولي اقفل كل شبابيك الـ PowerShell", a7:"ده بيحصل لما يكون في نسخة قديمة من module مفتوحة في شباك تاني. اقفل كل شبابيك الـ PowerShell، وشغّل الـ script تاني.",
+    q12:"الـ script بيسجّل اللي أنا اخترته؟", a12:"أيوه. كل script بيسجّل كل اللي ظهر على الشاشة وكل اختيار كتبته، ومعاه الوقت، في <b>Activity log</b>. السجل ده بيتحفظ جوه ملف الـ <b>.json</b> بتاع التقرير (<code>activityLog</code>)، وفي ملف اسمه <b>Activity log.json</b> في فولدر التقرير، وفي <code>Desktop\\M365 Toolkit Reports\\Session logs</code>. وبيتحدّث بعد كل إجابة، فبيفضل موجود حتى لو الشباك اتقفل في النص. والسجل بيفضل على جهازك.",
     toast_dl:"بيتحمّل {f}. اعمل عليه Right-click واختار Run with PowerShell."
   }
 };

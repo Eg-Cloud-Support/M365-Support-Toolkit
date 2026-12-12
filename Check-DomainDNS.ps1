@@ -14,16 +14,142 @@ param([string]$Domain)
 
 #region ================= Shared helpers (M365 Support Toolkit) =================
 # You don't need to change anything in this section.
-$Script:ToolkitVersion = '2.4'
+$Script:ToolkitVersion = '2.5'
 $Script:ReportRoot     = Join-Path ([Environment]::GetFolderPath('Desktop')) 'M365 Toolkit Reports'
 $Script:Inv            = [Globalization.CultureInfo]::InvariantCulture
 $Script:G              = 'https://graph.microsoft.com/v1.0'
 $Script:WaitText       = 'Please wait, we are working for you...'
 $Script:Quiet          = $false
 
+# =====================================================================
+#  ACTIVITY LOG
+#  Records everything shown on screen and every choice the user types,
+#  with the time. Saved inside every report .json (activityLog) and as a
+#  separate file in "M365 Toolkit Reports\Session logs". The file is
+#  updated after every answer, so it exists even if the window is closed.
+# =====================================================================
+$Script:ActivityLog   = New-Object System.Collections.ArrayList
+$Script:LogLineBuffer = ''
+$Script:LogMax        = 20000
+$Script:LogDropped    = 0
+$Script:SavedReports  = New-Object System.Collections.ArrayList
+$Script:SessionStart  = Get-Date
+$Script:ScriptFile    = if ($PSCommandPath) { Split-Path $PSCommandPath -Leaf } else { 'Unknown script' }
+$Script:ScriptVersion = ''
+try { if ($PSCommandPath) { $vl = Select-String -LiteralPath $PSCommandPath -Pattern 'Version\s+(\d+(\.\d+)+)' -List -ErrorAction Stop; if ($vl) { $Script:ScriptVersion = $vl.Matches[0].Groups[1].Value } } } catch {}
+$Script:Session = [ordered]@{
+    sessionId      = [guid]::NewGuid().ToString()
+    script         = $Script:ScriptFile
+    scriptVersion  = $Script:ScriptVersion
+    toolkitVersion = $Script:ToolkitVersion
+    computer       = $env:COMPUTERNAME
+    windowsUser    = "$env:USERDOMAIN\$env:USERNAME"
+    powershell     = "$($PSVersionTable.PSVersion) ($($PSVersionTable.PSEdition))"
+    adminAccount   = ''
+    tenant         = ''
+    started        = $Script:SessionStart.ToString('yyyy-MM-dd HH:mm:ss', $Script:Inv)
+    ended          = ''
+    durationMinutes = 0
+    outcome        = 'Running'
+    reports        = @()
+}
+$Script:SessionLogPath = Join-Path (Join-Path $Script:ReportRoot 'Session logs') ("{0}_{1}_{2}.json" -f ($Script:ScriptFile -replace '\.ps1$', ''), $Script:SessionStart.ToString('yyyy-MM-dd_HHmmss', $Script:Inv), $Script:Session.sessionId.Substring(0, 8))
+
+function Add-ToolkitLog {
+    param([string]$Type, [string]$Text, [string]$Answer)
+    if ($Script:ActivityLog.Count -ge $Script:LogMax) { $Script:LogDropped++; return }
+    $e = [ordered]@{ time = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss', $Script:Inv); type = $Type; text = $Text }
+    if ($PSBoundParameters.ContainsKey('Answer')) { $e['answer'] = $Answer }
+    [void]$Script:ActivityLog.Add($e)
+}
+
+function Clear-ToolkitLogBuffer {
+    if ($Script:LogLineBuffer) {
+        $t = $Script:LogLineBuffer.TrimEnd()
+        $Script:LogLineBuffer = ''
+        if ($t.Trim() -and $t -notmatch '^\s*[=\-]{10,}\s*$') { Add-ToolkitLog -Type 'Screen' -Text $t }
+    }
+}
+
+function Write-Host {
+    # Same as the normal Write-Host, but also records the text in the activity log.
+    [CmdletBinding()]
+    param([Parameter(Position = 0)][object]$Object, [switch]$NoNewline, [object]$Separator, [System.ConsoleColor]$ForegroundColor, [System.ConsoleColor]$BackgroundColor)
+    Microsoft.PowerShell.Utility\Write-Host @PSBoundParameters
+    $txt = if ($null -eq $Object) { '' } elseif ($Object -is [string]) { $Object } else { (@($Object) | ForEach-Object { [string]$_ }) -join ' ' }
+    $Script:LogLineBuffer += $txt
+    if ($txt -match '^\s*Something went wrong') { $Script:Session.outcome = 'Error' }
+    elseif ($txt -match '^\s*Sign-in failed') { $Script:Session.outcome = 'Sign-in failed' }
+    if (-not $NoNewline) { Clear-ToolkitLogBuffer }
+}
+
+function Read-Host {
+    # Same as the normal Read-Host, but records the question and the answer in the activity log.
+    [CmdletBinding()]
+    param([Parameter(Position = 0)][object]$Prompt, [switch]$AsSecureString)
+    Clear-ToolkitLogBuffer
+    if ($AsSecureString) {
+        $s = if ($PSBoundParameters.ContainsKey('Prompt')) { Microsoft.PowerShell.Utility\Read-Host -Prompt $Prompt -AsSecureString } else { Microsoft.PowerShell.Utility\Read-Host -AsSecureString }
+        Add-ToolkitLog -Type 'Input' -Text ([string]$Prompt) -Answer '(hidden)'
+        Save-SessionLog
+        return $s
+    }
+    $a = if ($PSBoundParameters.ContainsKey('Prompt')) { Microsoft.PowerShell.Utility\Read-Host -Prompt $Prompt } else { Microsoft.PowerShell.Utility\Read-Host }
+    Add-ToolkitLog -Type 'Input' -Text ([string]$Prompt).Trim() -Answer $(if ([string]$a -eq '') { '(Enter)' } else { [string]$a })
+    Save-SessionLog
+    return $a
+}
+
+function Get-ActivityLogObject {
+    Clear-ToolkitLogBuffer
+    $now = Get-Date
+    $Script:Session.durationMinutes = [math]::Round(($now - $Script:SessionStart).TotalMinutes, 1)
+    $Script:Session.reports = @($Script:SavedReports | ForEach-Object { $_.Path })
+    [ordered]@{
+        session = $Script:Session
+        note    = 'Everything shown on screen (Screen), every question and answer (Input), and important events (Event), in order.'
+        droppedEntries = $Script:LogDropped
+        steps   = @($Script:ActivityLog.ToArray())
+    }
+}
+
+function ConvertTo-ToolkitJson {
+    param($Object)
+    $json = ConvertTo-Json -InputObject $Object -Depth 10
+    $json -replace '\\u0027', "'" -replace '\\u003c', '<' -replace '\\u003e', '>' -replace '\\u0026', '&'
+}
+
+function Save-SessionLog {
+    try {
+        $dir = Split-Path $Script:SessionLogPath -Parent
+        if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        [System.IO.File]::WriteAllText($Script:SessionLogPath, (ConvertTo-ToolkitJson (Get-ActivityLogObject)), (New-Object System.Text.UTF8Encoding($false)))
+    } catch {}
+}
+
+function Complete-ToolkitSession {
+    # Called once at the end: writes the full activity log into every report .json of this session.
+    $Script:Session.ended = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss', $Script:Inv)
+    if ($Script:Session.outcome -eq 'Running') { $Script:Session.outcome = $(if ($Script:SavedReports.Count) { 'Completed' } else { 'Ended without a report' }) }
+    Add-ToolkitLog -Type 'Event' -Text "Session ended: $($Script:Session.outcome)"
+    $log = Get-ActivityLogObject
+    foreach ($r in $Script:SavedReports) {
+        try {
+            $r.Object['activityLog'] = $log
+            [System.IO.File]::WriteAllText($r.Path, (ConvertTo-ToolkitJson $r.Object), (New-Object System.Text.UTF8Encoding($false)))
+        } catch {}
+    }
+    Save-SessionLog
+    if ($Script:SavedReports.Count) {
+        try { Copy-Item -LiteralPath $Script:SessionLogPath -Destination (Join-Path (Split-Path $Script:SavedReports[$Script:SavedReports.Count - 1].Path -Parent) 'Activity log.json') -Force } catch {}
+    }
+}
+
 # ---------------- Console helpers ----------------
 function Wait-BeforeExit {
-    Write-Host ""
+    Complete-ToolkitSession
+    Microsoft.PowerShell.Utility\Write-Host ""
+    Microsoft.PowerShell.Utility\Write-Host "  Activity log saved: $($Script:SessionLogPath)" -ForegroundColor DarkGray
     Read-Host "Press Enter to close this window" | Out-Null
 }
 
@@ -97,7 +223,6 @@ function Write-Highlight {
 }
 
 function Show-Steps {
-    # Prints the numbered steps of the script, so the user always knows what happens next
     param([string[]]$Steps)
     Write-Title "HOW THIS SCRIPT WORKS"
     $i = 0
@@ -114,6 +239,7 @@ function Initialize-Toolkit {
     #>
     param([string[]]$Modules = @(), [hashtable]$MinVersions = @{})
     Write-Title "CHECKING POWERSHELL ON THIS PC"
+    Write-Step Info "Activity log is ON: what is shown and what you choose is saved on this PC (Desktop\M365 Toolkit Reports\Session logs)."
 
     $v = $PSVersionTable.PSVersion
     if ($v.Major -lt 5 -or ($v.Major -eq 5 -and $v.Minor -lt 1)) {
@@ -244,6 +370,14 @@ function Show-Welcome {
     Write-Host ("  " + ("-" * 60)) -ForegroundColor DarkGreen
 }
 
+function Set-SessionIdentity {
+    param([string]$Account, [string]$Tenant, [string]$Service)
+    if ($Account -and -not $Script:Session.adminAccount) { $Script:Session.adminAccount = $Account }
+    if ($Tenant -and $Tenant -ne 'Unknown tenant' -and -not $Script:Session.tenant) { $Script:Session.tenant = $Tenant }
+    Add-ToolkitLog -Type 'Event' -Text "Signed in to $Service as $Account (tenant: $Tenant)"
+    Save-SessionLog
+}
+
 function Connect-ToolkitGraph {
     param([string[]]$Scopes)
     Write-Host "`nSigning in to Microsoft 365 (Microsoft Graph)... a sign-in window will open." -ForegroundColor Cyan
@@ -253,6 +387,7 @@ function Connect-ToolkitGraph {
     $tenant = Get-TenantName
     $acct = if ($me) { $me['userPrincipalName'] } else { (Get-MgContext).Account }
     Show-Welcome -Name $(if ($me) { $me['displayName'] }) -Account $acct -Tenant $tenant -Service 'Microsoft Graph'
+    Set-SessionIdentity -Account $acct -Tenant $tenant -Service 'Microsoft Graph'
     [pscustomobject]@{ Tenant = $tenant; Account = $acct; Name = $(if ($me) { $me['displayName'] } else { '' }) }
 }
 
@@ -267,6 +402,7 @@ function Connect-ToolkitExchange {
     try { $oc = Get-OrganizationConfig -ErrorAction Stop; $tenant = $(if ($oc.DisplayName) { $oc.DisplayName } else { $oc.Name }) } catch {}
     if (-not $Quiet) { Show-Welcome -Name $name -Account $acct -Tenant $tenant -Service 'Exchange Online' }
     else { Write-Step OK "Connected to Exchange Online" }
+    Set-SessionIdentity -Account $acct -Tenant $tenant -Service 'Exchange Online'
     [pscustomobject]@{ Tenant = $(if ($tenant) { $tenant } else { 'Unknown tenant' }); Account = $acct; Name = $name }
 }
 
@@ -312,14 +448,18 @@ function Import-IdentityFile {
             $rows = @(Import-Csv -LiteralPath $p)
             if ($rows.Count -and @($rows[0].PSObject.Properties).Count -eq 1 -and $rows[0].PSObject.Properties.Name -match ';') { $rows = @(Import-Csv -LiteralPath $p -Delimiter ';') }
         } else {
-            return ConvertTo-IdentityList ((Get-Content -LiteralPath $p) -join ',')
+            $ids = ConvertTo-IdentityList ((Get-Content -LiteralPath $p) -join ',')
+            Add-ToolkitLog -Type 'Event' -Text "Read $(@($ids).Count) email address(es) from file: $p"
+            return $ids
         }
     } catch { Write-Step Fail "Could not read the file: $($_.Exception.Message)"; return @() }
     if (-not $rows.Count) { Write-Step Fail "The file is empty."; return @() }
     $cols = @($rows[0].PSObject.Properties.Name)
     $col = $cols | Where-Object { $_ -match '^\s*(UserPrincipalName|UPN|Email|E-mail|EmailAddress|Mail|PrimarySmtpAddress|User|Mailbox)\s*$' } | Select-Object -First 1
     if ($col) { Write-Step OK "Using the column: $col" } else { $col = $cols[0]; Write-Step Info "No 'UserPrincipalName' column found. Using the first column: $col" }
-    ConvertTo-IdentityList (($rows | ForEach-Object { $_.$col }) -join ',')
+    $ids = ConvertTo-IdentityList (($rows | ForEach-Object { $_.$col }) -join ',')
+    Add-ToolkitLog -Type 'Event' -Text "Read $(@($ids).Count) email address(es) from file: $p"
+    $ids
 }
 
 function Get-GroupIdentities {
@@ -393,9 +533,9 @@ function Select-ToolkitUsers {
       Asks who to check: one, several, a file, a group, or everyone.
       Returns a list of email addresses (empty list = the user chose to quit).
     #>
-    param([ValidateSet('Graph','Exchange')][string]$Source, [string]$Noun = 'user', [int]$SecondsEach = 5)
+    param([ValidateSet('Graph','Exchange')][string]$Source, [string]$Noun = 'user', [int]$SecondsEach = 5, [string]$Question = 'WHO DO YOU WANT TO CHECK?')
     while ($true) {
-        Write-Title "WHO DO YOU WANT TO CHECK?"
+        Write-Title $Question
         Write-Host "  [1] One $Noun"
         Write-Host "  [2] Several ${Noun}s (type the email addresses, separated by commas)"
         Write-Host "  [3] From a file (CSV, Excel, or TXT)"
@@ -411,21 +551,24 @@ function Select-ToolkitUsers {
         elseif ($c -eq '4') { $list = @(Get-GroupIdentities -Source $Source) }
         elseif ($c -eq '5') { $list = @(Get-AllIdentities -Source $Source) }
         elseif ($c -eq 'T') { New-UserTemplate; $valid = $false }
-        elseif ($c -eq 'Q') { return @() }
+        elseif ($c -eq 'Q') { Add-ToolkitLog -Type 'Event' -Text 'User chose to quit at the selection menu'; return @() }
         else { Write-Host "  Please type 1, 2, 3, 4, 5, T, or Q." -ForegroundColor DarkGray; $valid = $false }
         if (-not $valid) { continue }
 
         $list = @($list | Where-Object { $_ } | Select-Object -Unique)
         if (-not $list.Count) { Write-Step Warn "No valid email addresses were found. Please try again."; continue }
-        if ($list.Count -eq 1) { return $list }
+        if ($list.Count -eq 1) { Add-ToolkitLog -Type 'Event' -Text "Selected 1 ${Noun}: $($list[0])"; return $list }
 
         Write-Host ""
         Write-Step OK "$($list.Count) ${Noun}s selected"
         $list | Select-Object -First 10 | ForEach-Object { Write-Host "         - $_" -ForegroundColor Gray }
         if ($list.Count -gt 10) { Write-Host "         ... and $($list.Count - 10) more" -ForegroundColor DarkGray }
         $mins = [math]::Ceiling(($list.Count * $SecondsEach) / 60)
-        if ($list.Count -ge 20) { Write-Highlight Notice @("This will check $($list.Count) ${Noun}s and can take about $mins minute(s).", "Keep this window open until it finishes.") }
-        if (Read-YesNo "  Continue with these $($list.Count) ${Noun}s?") { return $list }
+        if ($list.Count -ge 20) { Write-Highlight Notice @("This will process $($list.Count) ${Noun}s and can take about $mins minute(s).", "Keep this window open until it finishes.") }
+        if (Read-YesNo "  Continue with these $($list.Count) ${Noun}s?") {
+            Add-ToolkitLog -Type 'Event' -Text "Selected $($list.Count) ${Noun}s: $(($list | Select-Object -First 500) -join ', ')"
+            return $list
+        }
     }
 }
 
@@ -499,7 +642,6 @@ function Get-PercentValue {
 }
 
 function Get-Bytes {
-    # Exchange sizes look like "1.5 GB (1,610,612,736 bytes)". Returns bytes as [double], or $null for Unlimited.
     param($Value)
     $s = [string]$Value
     if ($s -match '\(([\d,\.\s]+)\s*bytes\)') { return [double]($Matches[1] -replace '[^\d]', '') }
@@ -657,41 +799,39 @@ function New-ReportBody {
 
     foreach ($s in @($Sections)) {
         [void]$sb.Append("<h2>$(ConvertTo-HtmlSafe $s.Title)</h2>")
-        switch ($s.Type) {
-            'Text' { [void]$sb.Append("<p>$(ConvertTo-HtmlSafe $s.Data)</p>") }
-            'KeyValue' {
-                $p = Get-SectionPairs $s.Data
-                [void]$sb.Append("<div class='tw'><table>")
-                foreach ($k in $p.Keys) { [void]$sb.Append("<tr><td class='key'>$(ConvertTo-HtmlSafe $k)</td><td>$(ConvertTo-HtmlSafe $p[$k])</td></tr>") }
-                [void]$sb.Append("</table></div>")
-            }
-            default {
-                $rows = @(Get-SectionRows $s.Data)
-                if ($rows.Count -eq 0) { [void]$sb.Append("<p class='note'>No items found.</p>") }
-                else {
-                    $cols = @($rows[0].PSObject.Properties.Name)
-                    $isUsage = $s.Type -eq 'Usage'
-                    [void]$sb.Append("<div class='tw'><table><tr>")
+        if ($s.Type -eq 'Text') { [void]$sb.Append("<p>$(ConvertTo-HtmlSafe $s.Data)</p>") }
+        elseif ($s.Type -eq 'KeyValue') {
+            $p = Get-SectionPairs $s.Data
+            [void]$sb.Append("<div class='tw'><table>")
+            foreach ($k in $p.Keys) { [void]$sb.Append("<tr><td class='key'>$(ConvertTo-HtmlSafe $k)</td><td>$(ConvertTo-HtmlSafe $p[$k])</td></tr>") }
+            [void]$sb.Append("</table></div>")
+        }
+        else {
+            $rows = @(Get-SectionRows $s.Data)
+            if ($rows.Count -eq 0) { [void]$sb.Append("<p class='note'>No items found.</p>") }
+            else {
+                $cols = @($rows[0].PSObject.Properties.Name)
+                $isUsage = $s.Type -eq 'Usage'
+                [void]$sb.Append("<div class='tw'><table><tr>")
+                foreach ($c in $cols) {
+                    [void]$sb.Append("<th>$(ConvertTo-HtmlSafe $c)</th>")
+                    if ($isUsage -and $c -eq 'Storage') { [void]$sb.Append("<th style='width:26%'>Usage</th>") }
+                }
+                [void]$sb.Append("</tr>")
+                $n = 0
+                foreach ($r in $rows) {
+                    $n++; if ($n -gt $MaxHtmlRows) { break }
+                    [void]$sb.Append("<tr>")
                     foreach ($c in $cols) {
-                        [void]$sb.Append("<th>$(ConvertTo-HtmlSafe $c)</th>")
-                        if ($isUsage -and $c -eq 'Storage') { [void]$sb.Append("<th style='width:26%'>Usage</th>") }
+                        $v = $r.$c
+                        $style = if ($c -eq 'Status') { Get-StatusStyle ([string]$v) } else { '' }
+                        [void]$sb.Append("<td style='$style'>$(ConvertTo-HtmlSafe $v)</td>")
+                        if ($isUsage -and $c -eq 'Storage') { [void]$sb.Append("<td>$(Get-BarHtml (Get-PercentValue $r.'Used %'))</td>") }
                     }
                     [void]$sb.Append("</tr>")
-                    $n = 0
-                    foreach ($r in $rows) {
-                        $n++; if ($n -gt $MaxHtmlRows) { break }
-                        [void]$sb.Append("<tr>")
-                        foreach ($c in $cols) {
-                            $v = $r.$c
-                            $style = if ($c -eq 'Status') { Get-StatusStyle ([string]$v) } else { '' }
-                            [void]$sb.Append("<td style='$style'>$(ConvertTo-HtmlSafe $v)</td>")
-                            if ($isUsage -and $c -eq 'Storage') { [void]$sb.Append("<td>$(Get-BarHtml (Get-PercentValue $r.'Used %'))</td>") }
-                        }
-                        [void]$sb.Append("</tr>")
-                    }
-                    [void]$sb.Append("</table></div>")
-                    if ($rows.Count -gt $MaxHtmlRows) { [void]$sb.Append("<p class='note'>Showing the first $MaxHtmlRows of $($rows.Count) rows. All rows are in the Excel and JSON files.</p>") }
                 }
+                [void]$sb.Append("</table></div>")
+                if ($rows.Count -gt $MaxHtmlRows) { [void]$sb.Append("<p class='note'>Showing the first $MaxHtmlRows of $($rows.Count) rows. All rows are in the Excel and JSON files.</p>") }
             }
         }
         if ($s.Note) { [void]$sb.Append("<p class='note'>$(ConvertTo-HtmlSafe $s.Note)</p>") }
@@ -700,17 +840,15 @@ function New-ReportBody {
 }
 
 # ---------------- JSON data ----------------
-function New-ReportJson {
+function New-ReportObject {
     param($Meta, $Findings, $Sections)
     $data = [ordered]@{}
     foreach ($s in @($Sections)) {
-        switch ($s.Type) {
-            'KeyValue' { $data[$s.Title] = Get-SectionPairs $s.Data }
-            'Text'     { $data[$s.Title] = ConvertTo-PlainText $s.Data }
-            default    { $data[$s.Title] = @(Get-SectionRows $s.Data) }
-        }
+        if ($s.Type -eq 'KeyValue') { $data[$s.Title] = Get-SectionPairs $s.Data }
+        elseif ($s.Type -eq 'Text') { $data[$s.Title] = ConvertTo-PlainText $s.Data }
+        else { $data[$s.Title] = @(Get-SectionRows $s.Data) }
     }
-    $obj = [ordered]@{
+    [ordered]@{
         report      = $Meta.Title
         tenant      = $Meta.Tenant
         subject     = $Meta.Subject
@@ -718,9 +856,13 @@ function New-ReportJson {
         generatedBy = "M365 Support Toolkit v$($Meta.Version)"
         findings    = @(@($Findings) | ForEach-Object { [ordered]@{ level = $_.Level; finding = $_.Text } })
         data        = $data
+        activityLog = (Get-ActivityLogObject)
     }
-    $json = ConvertTo-Json -InputObject $obj -Depth 8
-    $json -replace '\\u0027', "'" -replace '\\u003c', '<' -replace '\\u003e', '>' -replace '\\u0026', '&'
+}
+
+function New-ReportJson {
+    param($Meta, $Findings, $Sections)
+    ConvertTo-ToolkitJson (New-ReportObject -Meta $Meta -Findings $Findings -Sections $Sections)
 }
 
 # ---------------- Report files ----------------
@@ -806,7 +948,7 @@ p.footer{color:#9CA3AF;font-size:8.5pt;margin-top:20pt;border-top:1pt solid #E5E
 <p class="meta"><b>$(ConvertTo-HtmlSafe $Meta.Subject)</b> | Tenant: $(ConvertTo-HtmlSafe $Meta.Tenant) | Generated: $(ConvertTo-HtmlSafe $Meta.Generated)</p>
 $Body
 <h2>Raw data (JSON)</h2>
-<p class="note">The same data in JSON format. It is also saved as a .json file in the same folder.</p>
+<p class="note">The same data in JSON format. It is also saved as a .json file in the same folder (with the full activity log).</p>
 <pre>$j</pre>
 <p class="footer">Generated by M365 Support Toolkit v$($Meta.Version) | Designed by Khaled Wefky</p>
 </body></html>
@@ -855,11 +997,9 @@ function Get-SheetName {
 
 function Get-SheetRows {
     param($Section)
-    switch ($Section.Type) {
-        'KeyValue' { $p = Get-SectionPairs $Section.Data; foreach ($k in $p.Keys) { [pscustomobject][ordered]@{ 'Field' = $k; 'Value' = $p[$k] } } }
-        'Text'     { [pscustomobject]@{ 'Text' = (ConvertTo-PlainText $Section.Data) } }
-        default    { Get-SectionRows $Section.Data }
-    }
+    if ($Section.Type -eq 'KeyValue') { $p = Get-SectionPairs $Section.Data; foreach ($k in $p.Keys) { [pscustomobject][ordered]@{ 'Field' = $k; 'Value' = $p[$k] } } }
+    elseif ($Section.Type -eq 'Text') { [pscustomobject]@{ 'Text' = (ConvertTo-PlainText $Section.Data) } }
+    else { Get-SectionRows $Section.Data }
 }
 
 function Export-ExcelFromSections {
@@ -922,8 +1062,8 @@ function New-ReportFolder {
 function Save-ToolkitReport {
     <#
       Always saves: Word or Excel report + web report (with a Copy JSON button) + .json data file.
-      -Folder : save inside an existing folder (used for many users).
-      -NoMenu : save quietly without the Open/Copy menu (used for the per-user files).
+      The .json file also contains the activity log (activityLog) and is updated again when the script ends.
+      -Folder : save inside an existing folder.  -NoMenu : save quietly without the Open/Copy menu.
     #>
     param([string]$Tool, [string]$Title, [string]$Subject, [string]$Tenant, $Findings, $Sections,
           [ValidateSet('Word','Excel')][string]$Format, [switch]$Landscape, [string]$Folder, [switch]$NoMenu)
@@ -934,8 +1074,12 @@ function Save-ToolkitReport {
 
     $meta = [pscustomobject]@{ Tool = $Tool; Title = $Title; Subject = $Subject; Tenant = $Tenant; Generated = (Get-Date).ToString('yyyy-MM-dd HH:mm', $Script:Inv); Version = $Script:ToolkitVersion }
 
-    $json = New-ReportJson -Meta $meta -Findings $Findings -Sections $Sections
     $jsonPath = Join-Path $Folder "$base.json"
+    [void]$Script:SavedReports.Add([pscustomobject]@{ Path = $jsonPath; Object = $null })
+    Add-ToolkitLog -Type 'Event' -Text "Report saved: $jsonPath"
+    $obj = New-ReportObject -Meta $meta -Findings $Findings -Sections $Sections
+    $Script:SavedReports[$Script:SavedReports.Count - 1].Object = $obj
+    $json = ConvertTo-ToolkitJson $obj
     [System.IO.File]::WriteAllText($jsonPath, $json, (New-Object System.Text.UTF8Encoding($false)))
 
     $body = New-ReportBody -Findings $Findings -Sections $Sections
@@ -957,6 +1101,7 @@ function Save-ToolkitReport {
             }
         }
     }
+    Save-SessionLog
     if ($NoMenu) { return $main }
 
     Write-Host ""
@@ -964,7 +1109,8 @@ function Save-ToolkitReport {
     Write-Host "  $Folder" -ForegroundColor Green
     Write-Host "    - $(Split-Path $main -Leaf)"
     if ($main -ne $viewPath) { Write-Host "    - $(Split-Path $viewPath -Leaf)   (web view with a 'Copy JSON' button)" }
-    Write-Host "    - $(Split-Path $jsonPath -Leaf)   (raw data in JSON format)"
+    Write-Host "    - $(Split-Path $jsonPath -Leaf)   (raw data in JSON format + activity log)"
+    Write-Host "    - Activity log.json   (what was shown and chosen - saved when the script closes)"
     if (Test-Path (Join-Path $Folder 'Per-user reports')) { Write-Host "    - Per-user reports\   (one Word report for each one)" }
     Write-Host "  Send this folder to your support team if you need help." -ForegroundColor DarkGray
 
@@ -999,6 +1145,7 @@ $Script:LicenseNames = @{
     'Microsoft_Teams_Rooms_Pro'='Teams Rooms Pro'; 'Microsoft_Teams_Enterprise_New'='Microsoft Teams Enterprise'
 }
 function Get-LicenseName { param([string]$Sku) if ($Script:LicenseNames[$Sku]) { $Script:LicenseNames[$Sku] } else { $Sku } }
+Add-ToolkitLog -Type 'Event' -Text "Script started: $($Script:ScriptFile) $($Script:ScriptVersion) on $env:COMPUTERNAME by $env:USERDOMAIN\$env:USERNAME"
 #endregion ======================================================================
 
 
