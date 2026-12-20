@@ -1,16 +1,20 @@
 {
   "Start-Toolkit": "1.0",
-  "Diagnose-SignIn": "1.0",
-  "Trace-MessageDelivery": "1.0",
   "Get-UserInfo": "4.0",
+  "Diagnose-SignIn": "1.0",
+  "Get-InactiveUsers": "1.0",
+  "Get-GuestUsersReport": "1.0",
+  "Offboard-User": "1.0",
+  "Trace-MessageDelivery": "1.0",
   "Check-MailboxIssues": "2.0",
+  "Get-MailboxPermissionsReport": "1.0",
   "Enable-MailboxArchive": "1.0",
-  "Get-LicenseReport": "2.4",
+  "Get-OneDriveUsage": "1.0",
   "Get-MFAStatus": "1.4",
-  "Check-DomainDNS": "1.4",
   "Check-CompromisedAccount": "1.0",
   "Secure-CompromisedAccount": "1.0",
+  "Get-TenantHealthCheck": "1.0",
+  "Get-LicenseReport": "2.4",
   "Remove-BlockedUserLicenses": "1.0",
-  "Offboard-User": "1.0",
-  "Get-TenantHealthCheck": "1.0"
+  "Check-DomainDNS": "1.4"
 }
