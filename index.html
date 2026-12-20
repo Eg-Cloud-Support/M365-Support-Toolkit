@@ -454,7 +454,6 @@ const T = {
   "toast_dl": "بيتحمّل {f}. اعمل عليه Right-click واختار Run with PowerShell."
  }
 };
-
 /* ---------------- Smart search engine ---------------- */
 const CONCEPT_PROBLEM = { signin:"signin", mfa:"health", blocked:"signin", mail:"mail", ndr:"mail", missing:"mail", full:"full", lic:"lic", health:"health", hack:"hack", leave:"leave", dns:"dns" };
 const CONCEPT_SCRIPTS = {
@@ -465,7 +464,6 @@ const CONCEPT_SCRIPTS = {
   dns:["Check-DomainDNS.ps1"], user:["Get-UserInfo.ps1"],
   health:["Get-TenantHealthCheck.ps1","Get-MFAStatus.ps1","Get-LicenseReport.ps1"] };
 const STOP = new Set("the a an is are was to for of in on my our i we it its how why what can cant cannot not dont doesnt with and or from at be this that user users user's في على من عن مش عايز عاوز ازاي ليه انا هو هي ده دي اللي و يا لما مع او بس كل حاجه حاجة يوزر يوزرز".split(" "));
-
 function norm(s){
   return String(s||"").toLowerCase()
     .replace(/[\u064B-\u065F\u0670\u0640]/g,"")   /* Arabic marks + tatweel */
@@ -504,7 +502,6 @@ const INDEX = SCRIPTS.map(s => {
   return { s, toks:[...toks], tokSet:toks, cs };
 });
 const VOCAB = [...new Set(INDEX.flatMap(x => x.toks).concat(SYN.map(s => s.stem)).filter(w => w && w.length >= 4 && !w.includes(" ")))];
-
 function findCode(q){
   const up = q.toUpperCase();
   let m = up.match(/AADSTS\s*(\d{4,7})/) || up.match(/\b(50\d{3}|53\d{3}|500\d{3}|65001|90072)\b/);
@@ -558,7 +555,6 @@ function smartSearch(q){
   if (top) problem = PROBLEMS.find(p => p.id === top) || null;
   return { code, problem, results:res, qtokens:qt };
 }
-
 (function(){
   const $ = id => document.getElementById(id);
   const root = document.documentElement;
@@ -575,7 +571,6 @@ function smartSearch(q){
   $("repoLink").href = repo; $("yr").textContent = new Date().getFullYear();
   const wanted = (params.get("s") || "").toLowerCase().replace(/\.ps1$/,"");
   const st = { domain:"All", type:"All", problem:"", pinned:(SCRIPTS.find(s => !s.soon && baseName(s.file).toLowerCase() === wanted) || {}).file || null, q:"" };
-
   const LATIN = /[A-Za-z0-9][\w .:\-\\\/+%&@#=~'>]*[A-Za-z0-9%]|[A-Za-z0-9]/g;
   function isolate(el){
     if (!el || lang !== "ar") return;
@@ -593,7 +588,6 @@ function smartSearch(q){
       const re = new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")", "gi"); h = h.replace(re, "<mark>$1</mark>");
     }); return h;
   }
-
   function applyLang(){
     const L = T[lang]; root.lang = lang; root.dir = lang === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = L[el.dataset.i18n]; isolate(el); });
@@ -606,13 +600,11 @@ function smartSearch(q){
     const u = new URL(location.href); if (lang === "ar") u.searchParams.set("lang","ar"); else u.searchParams.delete("lang"); history.replaceState(null, "", u); applyLang(); });
   if (store.get("tk-theme") === "dark") root.setAttribute("data-theme","dark");
   $("themeBtn").addEventListener("click", () => { const dark = root.getAttribute("data-theme") === "dark"; if (dark) root.removeAttribute("data-theme"); else root.setAttribute("data-theme","dark"); store.set("tk-theme", dark ? "light" : "dark"); });
-
   function setUrl(){ const u = new URL(location.href); if (st.pinned) u.searchParams.set("s", baseName(st.pinned)); else u.searchParams.delete("s"); u.hash = ""; history.replaceState(null, "", u); }
   function pin(file){ st.pinned = file; st.domain = "All"; st.type = "All"; setUrl(); renderFilters(); renderCards();
     setTimeout(() => { const c = document.getElementById(baseName(file)); if (c) c.scrollIntoView({ behavior:"smooth", block:"center" }); }, 60); }
   function unpin(){ st.pinned = null; setUrl(); }
   function openProblem(id){ st.problem = id; renderProblems(); setTimeout(() => $("solve").scrollIntoView({ behavior:"smooth", block:"start" }), 40); }
-
   function dlBtn(s, cls){ return '<a class="btn primary ' + (cls||"") + '" href="' + encodeURIComponent(s.file) + '" download="' + esc(s.file) + '" data-dl="' + esc(s.file) + '">⬇ ' + T[lang].download + '</a>'; }
   function typeTag(s){ const L = T[lang]; return s.type === "Fix" ? '<span class="tag ch">⚠ ' + L.changes + '</span>' : '<span class="tag ro">' + L.readonly + '</span>'; }
   function wire(box){
@@ -621,7 +613,6 @@ function smartSearch(q){
     box.querySelectorAll("[data-pin]").forEach(b => b.addEventListener("click", () => pin(b.dataset.pin)));
     box.querySelectorAll("[data-prob]").forEach(b => b.addEventListener("click", () => openProblem(b.dataset.prob)));
   }
-
   /* ---------- Search box + instant results ---------- */
   function renderExamples(){
     const L = T[lang];
@@ -664,7 +655,6 @@ function smartSearch(q){
   $("q").addEventListener("keydown", e => { if (e.key === "Escape") { $("q").value = ""; onSearch(); }
     if (e.key === "Enter") { const r = smartSearch($("q").value); const best = r && r.results.find(x => !x.s.soon); if (best) pin(best.s.file); } });
   $("clr").addEventListener("click", () => { $("q").value = ""; onSearch(); $("q").focus(); });
-
   /* ---------- Problems + solve panel ---------- */
   function renderProblems(){
     const L = T[lang];
@@ -688,7 +678,6 @@ function smartSearch(q){
     $("solveX").addEventListener("click", () => { st.problem = ""; renderProblems(); $("problems").scrollIntoView({ behavior:"smooth", block:"start" }); });
     wire(box); isolate(box);
   }
-
   /* ---------- Filters + cards ---------- */
   function renderFilters(){
     const L = T[lang];
@@ -733,15 +722,15 @@ function smartSearch(q){
   }
   function renderAll(){ renderProblems(); renderFilters(); renderCards(); }
   $("showAll").addEventListener("click", () => { st.domain = "All"; st.type = "All"; unpin(); $("q").value = ""; st.q = ""; renderSR(); renderFilters(); renderCards(); });
-
   function copyLink(id){ const u = new URL(location.origin + location.pathname); u.searchParams.set("s", id); if (lang === "ar") u.searchParams.set("lang","ar");
     const text = u.toString(), done = () => toast(T[lang].copied);
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback(text, done)); else fallback(text, done); }
   function fallback(text, done){ const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch(e) { prompt("Copy:", text); } t.remove(); }
   let tt; function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 3200); }
-
   const pq = params.get("q"); if (pq) { $("q").value = pq; st.q = pq; }
   applyLang();
   if (st.pinned) setTimeout(() => { const c = document.getElementById(baseName(st.pinned)); if (c) c.scrollIntoView({ behavior:"smooth", block:"center" }); }, 250);
 })();
-</script></body></html>
+</script>
+<script src="toolkit-plus.js" defer></script>
+</body></html>
