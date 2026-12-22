@@ -17,17 +17,20 @@ a{color:inherit}.container{max-width:1120px;margin:0 auto;padding:0 22px}:focus-
 .nav-right{display:flex;align-items:center;gap:4px}.nav-right a{text-decoration:none;font-size:14px;color:var(--muted);padding:8px 10px;border-radius:8px}.nav-right a:hover,.nav-right a.on{color:var(--text);background:var(--surface2)}
 .pill-btn,.icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);height:38px;border-radius:10px;cursor:pointer;font:inherit;font-size:14px;font-weight:600}
 .pill-btn{padding:0 14px;font-family:var(--font-ar)}html[lang="ar"] .pill-btn{font-family:var(--font-en)}.icon-btn{width:38px;display:grid;place-items:center}
-.hero{position:relative;overflow:hidden;padding:54px 0 26px;text-align:center}
+.hero{position:relative;overflow:hidden;padding:46px 0 22px;text-align:center}
 .hero:before{content:"";position:absolute;inset:-30% -10% auto -10%;height:520px;pointer-events:none;background:radial-gradient(38% 50% at 30% 40%,rgba(230,0,0,.12),transparent 70%),radial-gradient(34% 46% at 72% 32%,rgba(255,122,89,.14),transparent 70%);z-index:-1}
 .hero .container{position:relative;max-width:860px}
 .badge-top{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,transparent);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent);padding:6px 14px;border-radius:999px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(22,163,74,.16)}
-h1{font-size:clamp(30px,5vw,48px);line-height:1.12;letter-spacing:-1.2px;margin:16px 0 12px}html[lang="ar"] h1{letter-spacing:0;line-height:1.35}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;letter-spacing:-1.2px;margin:16px 0 12px}html[lang="ar"] h1{letter-spacing:0;line-height:1.35}
 .grad{background:linear-gradient(90deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{font-size:17px;color:var(--muted);margin:0 auto;max-width:680px}
-.search{position:relative;display:block;max-width:660px;margin:24px auto 0}
-.search input{width:100%;padding:15px 44px 15px 18px;padding-inline-start:50px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:16px;box-shadow:var(--shadow)}
+.searchrow{display:flex;gap:8px;max-width:700px;margin:24px auto 0;align-items:stretch}
+.search{position:relative;display:block;flex:1}
+.search input{width:100%;padding:15px 18px;padding-inline-start:50px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:16px;box-shadow:var(--shadow);height:100%}
 .search svg{position:absolute;inset-inline-start:18px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.wizbtn{border-radius:14px;border:1px solid color-mix(in srgb,var(--brand) 35%,var(--border));background:var(--surface);color:var(--brand);font:inherit;font-weight:700;font-size:14px;padding:0 16px;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow)}
+.wizbtn:hover{background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
 input[type=search]::-webkit-search-cancel-button{display:none}
 .examples{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;font-size:13px;color:var(--muted)}
 .ex{border:1px dashed var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;cursor:pointer}.ex:hover{color:var(--text);border-color:var(--muted)}
@@ -37,32 +40,33 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .hit{display:flex;align-items:center;gap:12px;padding:10px 8px;border-top:1px solid var(--border);text-decoration:none;border-radius:10px}.hit:first-of-type{border-top:none}.hit:hover{background:var(--surface2)}
 .hit .ic{font-size:22px;width:36px;text-align:center;flex:none}.hit .tx{flex:1;min-width:0}.hit p{margin:1px 0 0;font-size:13.5px;color:var(--muted)}
 .best{font-size:11px;font-weight:700;color:#fff;background:var(--ok);border-radius:999px;padding:1px 8px;margin-inline-start:6px}
-section{padding:30px 0}.head{margin-bottom:18px}
+section{padding:26px 0}.head{margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.head>div{min-width:0}
 .eyebrow{font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--brand)}html[lang="ar"] .eyebrow{letter-spacing:0;font-size:14px}
 h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.6px;margin:4px 0 6px}html[lang="ar"] h2{letter-spacing:0}
 .sub{color:var(--muted);margin:0;max-width:740px}
-.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.area{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;text-decoration:none;box-shadow:var(--shadow);transition:transform .2s,border-color .2s;position:relative;overflow:hidden}
+.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.area{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;text-decoration:none;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
 .area:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--brand) 40%,var(--border))}
-.area .ai{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--surface2)}
-.area b{font-size:17px}.area p{margin:0;color:var(--muted);font-size:14px}.area .cnt{margin-top:auto;font-size:13px;font-weight:700;color:var(--brand)}
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}.feat b{display:block;margin:6px 0 2px}.feat p{margin:0;color:var(--muted);font-size:14px}.feat .fi{font-size:24px}
+.area .ai{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--surface2)}
+.area b{font-size:16px}.area p{margin:0;color:var(--muted);font-size:13.5px}.area .cnt{margin-top:auto;font-size:13px;font-weight:700;color:var(--brand)}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.feat{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}.feat b{display:block;margin:6px 0 2px}.feat p{margin:0;color:var(--muted);font-size:14px}.feat .fi{font-size:24px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);padding:6px 13px;border-radius:999px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none}
-.chip:hover{color:var(--text)}.chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.fix.active{background:var(--chg);border-color:var(--chg);color:#fff}
+.chip:hover{color:var(--text)}.chip.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.fix.active{background:var(--chg);border-color:var(--chg);color:#fff}.chip.ro.active{background:var(--ok);border-color:var(--ok);color:#fff}
 .crumb{font-size:13.5px;color:var(--muted);margin:22px 0 4px}.crumb a{text-decoration:none;color:var(--brand);font-weight:600}
 .pagehead{display:flex;gap:16px;align-items:center;margin-bottom:14px}.pagehead .ai{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:var(--surface);border:1px solid var(--border)}
 .bar2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:14px 0}
 .tool{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin-bottom:10px;box-shadow:var(--shadow);scroll-margin-top:90px}
-.tool.fx{border-inline-start:4px solid var(--chg)}.tool[open]{border-color:color-mix(in srgb,var(--brand) 35%,var(--border))}
+.tool.fx{border-inline-start:4px solid var(--chg)}.tool.ckt{border-inline-start:4px solid var(--ok)}.tool[open]{border-color:color-mix(in srgb,var(--brand) 35%,var(--border))}
 .tool>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 18px}.tool>summary::-webkit-details-marker{display:none}
 .tool .ti{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--surface2)}
 .tool .tn{flex:1;min-width:0}.tool .tn b{display:block;font-size:16px}.tool .tn small{color:var(--muted);font-size:13px}
 .tool .chev{color:var(--muted);transition:transform .2s;flex:none}.tool[open] .chev{transform:rotate(180deg)}
 .tool .tb{padding:0 18px 18px;display:grid;gap:12px}
 .tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
-.tag.ro{color:var(--ok);background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.25)}.tag.ch{color:#fff;background:var(--chg);border-color:var(--chg)}.tag.new{color:#fff;background:var(--ok);border-color:var(--ok)}
-.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px}
+.tag.ro{color:var(--ok);background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.3)}.tag.ch{color:var(--chg);background:color-mix(in srgb,var(--chg) 10%,transparent);border-color:color-mix(in srgb,var(--chg) 35%,transparent)}.tag.new{color:#fff;background:var(--brand);border-color:var(--brand)}
+.need{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;background:var(--surface2);border-radius:12px;padding:9px 14px}.need b{font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px}
 .lbl{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:0 0 4px}html[lang="ar"] .lbl{letter-spacing:0;font-size:13.5px}
 .tb ul{margin:0;padding-inline-start:20px;font-size:14.5px}.tb ul li{margin:2px 0}.tb p{margin:0}
 .warnline{font-size:13.5px;color:var(--chg);font-weight:600;background:color-mix(in srgb,var(--chg) 8%,transparent);border-radius:10px;padding:8px 12px}
@@ -70,11 +74,13 @@ h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.6px;margin:4px 0 6px}html[lan
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;border-radius:11px;font:inherit;font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap}
 .btn:hover{background:var(--surface2)}.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.primary:hover{filter:brightness(.95);background:var(--brand)}.btn.sm{padding:6px 11px;font-size:13px}
-.probs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.btn.sim{border-color:color-mix(in srgb,#2563eb 40%,var(--border));color:#2563eb}[data-theme="dark"] .btn.sim{color:#93c5fd}
+.btn.inb{background:var(--ok);border-color:var(--ok);color:#fff}
+.probs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .pc{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;text-align:start;color:var(--text);cursor:pointer;font:inherit;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;text-decoration:none}
 .pc:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--border))}
 .pc.on{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 14%,transparent)}.pc .e{font-size:26px}.pc b{display:block;font-size:15px}.pc small{color:var(--muted)}
-.pc.hot{border-color:color-mix(in srgb,var(--brand) 45%,var(--border));background:color-mix(in srgb,var(--brand) 5%,var(--surface))}
+.pc.big{padding:18px}.pc.big .e{font-size:32px}.pc.big b{font-size:16.5px}
 .solve{margin-top:16px;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--brand);border-radius:18px;padding:20px 22px;scroll-margin-top:80px}
 .solvehead{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
 .tips{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:8px;counter-reset:t}
@@ -86,6 +92,8 @@ h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.6px;margin:4px 0 6px}html[lan
 .ps{display:flex;gap:12px;border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--surface);align-items:flex-start}
 .ps.fx{border-inline-start:4px solid var(--chg)}.ps .tx{flex:1;min-width:0}.ps .tx b{display:block}.ps .tx p{margin:2px 0 0;color:var(--muted);font-size:14px}.ps .tx .who{font-size:12.5px;color:var(--muted);margin-top:4px}
 .ps .act{display:flex;gap:6px;flex-wrap:wrap;align-self:center}
+.bundle{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px dashed color-mix(in srgb,var(--brand) 45%,var(--border));background:color-mix(in srgb,var(--brand) 4%,var(--surface));border-radius:14px;padding:12px 14px;margin:12px 0 0}
+.bundle .tx{flex:1;min-width:220px}.bundle p{margin:0;color:var(--muted);font-size:13.5px}
 .steps,.fixgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.opts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .opt{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow)}.opt h3{margin:4px 0;font-size:15px}.opt p{margin:0;font-size:13.5px;color:var(--muted)}
 .opt b.k{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px}.fixgrid .opt b.k{background:var(--chg);color:#fff}
@@ -97,26 +105,43 @@ h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.6px;margin:4px 0 6px}html[lan
 footer{border-top:1px solid var(--border);padding:24px 0 18px;margin-top:30px}footer .container{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .signature{display:flex;align-items:center;gap:12px}.signature svg{width:40px;height:40px}.signature small{display:block;color:var(--muted);font-size:12px}.signature b{font-size:16px}
 .copy{color:var(--muted);font-size:13px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:99;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:99;max-width:calc(100% - 32px);text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .ov{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px}.ov.on{display:flex}
 .m{background:var(--surface);color:var(--text);border-radius:20px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35)}
-.mh{background:linear-gradient(120deg,#9f1239,var(--brand) 55%,var(--brand2));color:#fff;padding:18px 22px}.mh.fx{background:linear-gradient(120deg,#7c2d12,var(--chg),#fb923c)}.mh small{opacity:.85}.mh h3{margin:2px 0 0;font-family:Consolas,monospace;font-size:18px;direction:ltr;text-align:start}
+.m.wide{max-width:860px}
+.mh{background:linear-gradient(120deg,#9f1239,var(--brand) 55%,var(--brand2));color:#fff;padding:18px 22px;position:relative}.mh.fx{background:linear-gradient(120deg,#7c2d12,var(--chg),#fb923c)}.mh.simh{background:linear-gradient(120deg,#1e3a8a,#2563eb,#38bdf8)}.mh small{opacity:.85}.mh h3{margin:2px 0 0;font-size:18px}
+.mh .x{position:absolute;top:12px;inset-inline-end:12px;width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.15);color:#fff;font-size:18px;cursor:pointer}
 .mh .pb{height:4px;background:rgba(255,255,255,.3);border-radius:4px;margin-top:12px;overflow:hidden}.mh .pb i{display:block;height:100%;width:0;background:#fff;animation:pb 1.2s ease-out forwards}@keyframes pb{to{width:100%}}
 .mb{padding:16px 22px;display:grid;gap:12px}.mmeta{display:flex;flex-wrap:wrap;gap:8px}.mmeta span{background:var(--surface2);border-radius:999px;padding:3px 12px;font-size:13px}
 .note{border-radius:12px;padding:10px 14px;font-size:14px;background:var(--surface2)}.note.fx{background:color-mix(in srgb,var(--chg) 12%,var(--surface));color:var(--chg);font-weight:600}
 .st{display:flex;gap:12px}.st .n{flex:none;width:30px;height:30px;border-radius:10px;background:var(--surface2);color:var(--brand);font-weight:800;display:grid;place-items:center}.st b{display:block}.st p{margin:0;color:var(--muted);font-size:14px}
 .ctx{margin-top:8px;border:1px solid var(--border);border-radius:10px;width:200px;font-size:13px;overflow:hidden;direction:ltr}.ctx div{padding:5px 12px}.ctx .hl{background:color-mix(in srgb,var(--brand) 15%,transparent);font-weight:700}
 .mf{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 18px;flex-wrap:wrap}
+/* simulation */
+.term{direction:ltr;text-align:left;background:#012456;color:#eef3ff;font:13px/1.55 Consolas,"Cascadia Code",monospace;border-radius:12px;padding:14px 16px;height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.term .ttl{display:block;margin:-14px -16px 10px;padding:6px 12px;background:#e8e8e8;color:#222;font:12px "Segoe UI",Arial,sans-serif;border-radius:12px 12px 0 0}
+.term .y{color:#fde047}.term .g{color:#4ade80}.term .r{color:#f87171}.term .c{color:#67e8f9}.term .w{color:#fff;font-weight:700}.term .d{color:#9fb3d9}.term .in{color:#fff;background:rgba(255,255,255,.12);padding:0 3px;border-radius:3px}
+.term .cur{display:inline-block;width:8px;height:15px;background:#eef3ff;vertical-align:-2px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.simnote{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.simnote b{color:#2563eb}
+.simbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.simprog{flex:1;min-width:120px;height:6px;border-radius:6px;background:var(--surface2);overflow:hidden}.simprog i{display:block;height:100%;width:0;background:#2563eb;transition:width .25s}
+.simcap{font-size:14px;background:var(--surface2);border-radius:10px;padding:8px 12px;min-height:40px}
+/* wizard */
+.wq{display:grid;gap:8px}.wo{display:flex;gap:12px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:11px 14px;background:var(--surface);cursor:pointer;font:inherit;color:var(--text);text-align:start}.wo:hover{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 4%,var(--surface))}.wo .e{font-size:22px}
+.wsteps{display:flex;gap:6px}.wsteps i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.3)}.wsteps i.on{background:#fff}
+/* bundle bar */
+.cart{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;display:none;gap:10px;align-items:center;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:calc(100% - 24px);flex-wrap:wrap}
+.cart.on{display:flex}.cart .btn{border:none}.cart .btn.ghost{background:transparent;color:var(--bg);border:1px solid rgba(255,255,255,.3)}
 @media (max-width:980px){.areas,.feats{grid-template-columns:1fr 1fr}.probs,.fixgrid,.steps{grid-template-columns:1fr 1fr}.opts{grid-template-columns:1fr 1fr}}
-@media (max-width:640px){.nav .container{padding:0 14px}.logo{min-width:0;font-size:15px}.logo span{overflow:hidden;text-overflow:ellipsis}.nav-right{flex:none}.nav-right a{display:none}.areas,.feats,.probs,.fixgrid,.steps,.opts{grid-template-columns:1fr}.hero{padding:38px 0 16px}.tool>summary{padding:12px}.tool .tags{display:none}.ps{flex-wrap:wrap}}
+@media (max-width:640px){.nav .container{padding:0 14px}.logo{min-width:0;font-size:15px}.logo span{overflow:hidden;text-overflow:ellipsis}.nav-right{flex:none}.nav-right a{display:none}.areas,.feats,.probs,.fixgrid,.steps,.opts{grid-template-columns:1fr}.hero{padding:34px 0 14px}.tool>summary{padding:12px}.tool .tags{display:none}.tool .tb .tags{display:flex}.ps{flex-wrap:wrap}.searchrow{flex-direction:column}.wizbtn{padding:12px}.term{height:300px;font-size:12px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-@media print{.nav,footer,.tkr .bar,.ps .act,.solvehead .actions,.probs{display:none}}
+@media print{.nav,footer,.tkr .bar,.ps .act,.solvehead .actions,.probs,.bundle,.cart{display:none}}
 .tkr{--bd:#e4e8ef;--mu:#5b6478;--s1:#fff;--s2:#f3f5f9;--tx:#0f172a;color:var(--tx);font:14px/1.55 "Segoe UI",system-ui,Arial,sans-serif}
 .tkr.dark{--bd:#243049;--mu:#9aa4ba;--s1:#121826;--s2:#1a2233;--tx:#e6e9f2}
-.tkr .hero{border-radius:18px;padding:22px;color:#fff;background:linear-gradient(120deg,#15803d,#22c55e);margin-bottom:14px}
+.tkr .hero{border-radius:18px;padding:22px;color:#fff;background:linear-gradient(120deg,#15803d,#22c55e);margin-bottom:14px;text-align:start}
 .tkr .hero.wa{background:linear-gradient(120deg,#b45309,#f59e0b)}.tkr .hero.ba{background:linear-gradient(120deg,#b91c1c,#ef4444)}
-.tkr .hrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.tkr .hero small{opacity:.85}.tkr .hero h1{margin:2px 0;font-size:24px;color:#fff}
-.tkr .hero .meta{opacity:.9;font-size:13px}.tkr .verdict{margin-top:6px;font-weight:700}
+.tkr .hrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.tkr .hero small{opacity:.85}.tkr .hero h1{margin:2px 0;font-size:24px;color:#fff;letter-spacing:0}
+.tkr .hero .meta{opacity:.9;font-size:13px;border:none;color:#fff;padding:0}.tkr .verdict{margin-top:6px;font-weight:700}
 .tkr .ring{position:relative;width:96px;height:96px;flex:none}.tkr .ring svg{width:96px;height:96px;transform:rotate(-90deg)}.tkr .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px}
 .tkr .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tkr .bar button{border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.15);color:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer}
 .tkr .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
@@ -126,18 +151,31 @@ footer{border-top:1px solid var(--border);padding:24px 0 18px;margin-top:30px}fo
 .tkr summary{cursor:pointer;padding:13px 16px;font-weight:700;display:flex;gap:8px;align-items:center}.tkr summary .n{background:var(--s2);border-radius:999px;padding:0 8px;font-size:12px;color:var(--mu)}.tkr summary .dots{margin-inline-start:auto;display:flex;gap:4px}
 .tkr .tw{overflow-x:auto}.tkr table{border-collapse:collapse;width:100%}.tkr th{background:var(--s2);text-align:start;padding:8px 11px;font-size:12.5px;cursor:pointer;white-space:nowrap}.tkr td{border-top:1px solid var(--bd);padding:8px 11px;vertical-align:top;font-size:13px}
 .tkr .kv{display:grid;grid-template-columns:minmax(120px,32%) 1fr}.tkr .kv>div{padding:8px 14px;border-top:1px solid var(--bd)}.tkr .kv>div:nth-child(odd){color:var(--mu);background:var(--s2)}
-.tkr .chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:var(--s2)}
+.tkr .chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:var(--s2);border:none;cursor:default;color:inherit}
 .tkr .c-ba{background:#fde2e2;color:#b91c1c}.tkr .c-wa{background:#fdf0d8;color:#b45309}.tkr .c-ok{background:#dcfce7;color:#15803d}.tkr .c-in{background:#dbeafe;color:#1d4ed8}
 .tkr .empty{padding:14px 16px;color:var(--mu)}.tkr .foot{color:var(--mu);font-size:12px;text-align:center;margin-top:16px}
+.tkr .todo{background:var(--s1);border:2px solid #2563eb;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.tkr .todo h2{margin:0 0 4px;font-size:18px;letter-spacing:0}.tkr .todo .tsub{color:var(--mu);font-size:13px;margin:0 0 10px}
+.tkr .tdp{height:6px;border-radius:6px;background:var(--s2);overflow:hidden;margin-bottom:10px}.tkr .tdp i{display:block;height:100%;background:#16a34a;width:0;transition:width .3s}
+.tkr .ns{display:flex;gap:12px;border:1px solid var(--bd);border-radius:12px;padding:11px 13px;margin-top:8px;align-items:flex-start;background:var(--s1)}
+.tkr .ns.done{opacity:.55}.tkr .ns.done .nt{text-decoration:line-through}
+.tkr .ns input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#16a34a;cursor:pointer}
+.tkr .ns .nb{flex:1;min-width:0}.tkr .ns .nt{font-weight:700}.tkr .ns .nw{color:var(--mu);font-size:13px;margin-top:2px}
+.tkr .ns .how{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tkr .how a,.tkr .how span{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600;border-radius:8px;padding:4px 10px;text-decoration:none;border:1px solid var(--bd);background:var(--s2);color:var(--tx)}
+.tkr .how a.tool{background:#e60000;border-color:#e60000;color:#fff}.tkr .how a.ui{background:#2563eb;border-color:#2563eb;color:#fff}
+.tkr .pr{flex:none;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;margin-top:2px}
+.tkr .pr.p1{background:#fde2e2;color:#b91c1c}.tkr .pr.p2{background:#fdf0d8;color:#b45309}.tkr .pr.p3{background:#dbeafe;color:#1d4ed8}
 @media print{.tkr .bar,.tkr .find{display:none}.tkr details.sec{break-inside:avoid}}
 </style></head><body>
 <nav class="nav"><div class="container"><a class="logo" href="#/" aria-label="M365 Support Toolkit"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E60000"/><stop offset="1" stop-color="#FF7A59"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#kw1)"/><path d="M15 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="39" width="17" height="5.5" rx="2.75" fill="#fff"/><circle cx="47" cy="19" r="9.5" fill="#fff"/><path d="M42.6 19.3l3.2 3.1 5.6-6" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>M365 Support Toolkit</span></a>
-<div class="nav-right"><a href="#/" data-nav="home" data-t="nav_home"></a><a href="#/problems" data-nav="problems" data-t="nav_problems"></a><a href="#/reports" data-nav="reports" data-t="nav_reports"></a><a href="#/help" data-nav="help" data-t="nav_help"></a>
+<div class="nav-right"><a href="#/" data-nav="home" data-t="nav_home"></a><a href="#/problems" data-nav="problems" data-t="nav_problems"></a><a href="#/tools" data-nav="tools" data-t="nav_tools"></a><a href="#/reports" data-nav="reports" data-t="nav_reports"></a><a href="#/help" data-nav="help" data-t="nav_help"></a>
 <button class="pill-btn" id="langBtn" type="button"></button><button class="icon-btn" id="themeBtn" type="button" aria-label="Light / dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div></div></nav>
 <main id="app"></main>
 <footer><div class="container"><div class="signature"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="kw2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E60000"/><stop offset="1" stop-color="#FF7A59"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#kw2)"/><path d="M15 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="39" width="17" height="5.5" rx="2.75" fill="#fff"/><circle cx="47" cy="19" r="9.5" fill="#fff"/><path d="M42.6 19.3l3.2 3.1 5.6-6" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><small>Designed by</small><b>Khaled Wefky</b></div></div>
 <div class="copy">&copy; <span id="yr"></span> M365 Support Toolkit &middot; <a id="repoLink" href="#" target="_blank" rel="noopener">GitHub</a></div></div></footer>
 <div class="ov" id="ov" role="dialog" aria-modal="true"></div>
+<div class="cart" id="cart"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 /* =========================================================
@@ -147,6 +185,7 @@ footer{border-top:1px solid var(--border);padding:24px 0 18px;margin-top:30px}fo
    ========================================================= */
 const GITHUB_USER = "Eg-Cloud-Support";
 const REPO_NAME   = "M365-Support-Toolkit";
+const SITE_URL    = "https://eg-cloud-support.github.io/M365-Support-Toolkit/";
 const AREAS = [
   {"id":"users","icon":"👤","en":"Users & sign-in","ar":"المستخدمين وتسجيل الدخول","den":"Account details, sign-in and MFA problems, inactive accounts, guests and employees who leave.","dar":"بيانات الحسابات، ومشاكل الدخول والـ MFA، والحسابات المش مستخدمة، والضيوف، والموظفين اللي بيمشوا."},
   {"id":"exchange","icon":"📧","en":"Exchange & email","ar":"Exchange والإيميل","den":"Emails that didn't arrive or can't be sent, phishing emails, Outlook problems, full mailboxes and mailbox access.","dar":"إيميلات موصلتش أو مش بتتبعت، وإيميلات الـ Phishing، ومشاكل Outlook، والـ Mailbox المليان، والصلاحيات على الـ Mailboxes."},
@@ -160,18 +199,18 @@ const PROBLEMS = [
   {"id":"phish","icon":"🎣","hot":true,"en":"Phishing or suspicious email","ar":"إيميل Phishing أو مشبوه","tips":{"en":["Do not release the emails from quarantine, and tell users not to click anything.","Write down the sender, domain, sending IP and subject. You will type them in the tools.","Block the sender and domain in Microsoft Defender > Tenant Allow/Block Lists.","Anyone who opened the email or clicked a link should be checked for a hacked account."],"ar":["متعملش Release للميلات من الـ Quarantine، وقول لليوزرز ميضغطوش على أي حاجة.","اكتب الراسل والدومين والـ IP اللي بعت والـ Subject، هتكتبهم في الأدوات.","اعمل Block للراسل والدومين من Microsoft Defender > Tenant Allow/Block Lists.","أي حد فتح الميل أو ضغط على لينك لازم أكونته يتفحص."]}},
   {"id":"hack","icon":"🚨","hot":true,"en":"Account may be hacked","ar":"شاكك إن أكونت اتسرق","tips":{"en":["Block sign-in right away if you are not sure.","Reset the password and sign the user out of all sessions.","Check inbox rules and forwarding to outside addresses.","Check the MFA methods for phones or apps the user didn't add."],"ar":["اقفل الدخول فورًا لو مش متأكد.","غيّر الباسورد واعمل Sign out من كل الأجهزة.","شوف الـ Inbox rules والـ Forwarding لعناوين برّه.","شوف طرق الـ MFA، لو في موبايل أو App اليوزر مضافهمش."]}},
   {"id":"signin","icon":"🔐","hot":true,"en":"A user can't sign in","ar":"يوزر مش عارف يدخل","tips":{"en":["Ask for the exact error code (it starts with AADSTS) and type it in the search box.","Check the account is not blocked and the password has not expired.","Try signing in from a private (InPrivate) window to rule out saved passwords.","If MFA fails, check the user still has the phone or app, and re-register MFA if needed."],"ar":["اطلب كود الخطأ بالظبط (بيبدأ بـ AADSTS) واكتبه في خانة البحث.","اتأكد إن الأكونت مش Blocked والباسورد مش منتهي.","جرّب الدخول من نافذة InPrivate علشان تستبعد الباسوردات المحفوظة.","لو الـ MFA هو اللي بيفشل، اتأكد إن الموبايل أو الـ app لسه مع اليوزر، واعمله Re-register لو محتاج."]}},
-  {"id":"mfa","icon":"📱","en":"New phone or lost MFA","ar":"موبايل جديد أو الـ MFA ضاع","tips":{"en":["Confirm who the user is first (a call or video, not only an email).","Remove the old phone and app, then let the user register again.","Give a Temporary Access Pass so the user can sign in once and add the new phone.","Admins need a Privileged Authentication Administrator to reset their MFA."],"ar":["اتأكد من هوية اليوزر الأول (مكالمة أو فيديو، مش إيميل بس).","شيل الموبايل والـ App القديم، وخلي اليوزر يسجّل من جديد.","ادّيه Temporary Access Pass علشان يدخل مرة ويضيف الموبايل الجديد.","الـ Admins محتاجين Privileged Authentication Administrator علشان يتعملهم Reset."]}},
   {"id":"mail","icon":"📭","hot":true,"en":"An email didn't arrive","ar":"ميل موصلش أو بيضيع","tips":{"en":["Ask the sender for the bounce message (NDR) and type its code (for example 5.1.1) in the search box.","Check the Junk Email folder and the Quarantine (Microsoft Defender > Quarantine).","Check the mailbox is not full.","Look for inbox rules or forwarding that move or delete emails."],"ar":["اطلب من الراسل الميل المرتجع (NDR) واكتب الكود اللي فيه (زي 5.1.1) في خانة البحث.","شوف فولدر الـ Junk والـ Quarantine (Microsoft Defender > Quarantine).","اتأكد إن الـ Mailbox مش مليان.","دوّر على Inbox rules أو Forwarding بتنقل أو بتمسح الميلات."]}},
+  {"id":"leave","icon":"👋","hot":true,"en":"An employee is leaving","ar":"موظف ماشي","tips":{"en":["Block sign-in first, then sign the user out of all devices.","Convert the mailbox to shared. Up to 50 GB it needs no license.","Give the manager access and set an automatic reply.","Move important OneDrive files before the account is deleted."],"ar":["اقفل الدخول الأول، وبعدين Sign out من كل الأجهزة.","حوّل الـ Mailbox لـ Shared، ولحد 50 GB مش محتاج لايسنس.","ادّي المدير صلاحية، وحط رد تلقائي.","انقل ملفات الـ OneDrive المهمة قبل ما الأكونت يتمسح."]}},
+  {"id":"health","icon":"🩺","hot":true,"en":"Full tenant check","ar":"فحص شامل للـ Tenant","tips":{"en":["Every admin must have MFA.","Keep 2 to 4 Global Administrators.","Review guests and inactive accounts every few months.","Run the full health check for a score out of 100."],"ar":["كل الـ Admins لازم يكون عندهم MFA.","خلي عدد الـ Global Administrators من 2 لـ 4.","راجع الضيوف والحسابات المش مستخدمة كل كام شهر.","شغّل الفحص الشامل علشان تاخد Score من 100."]}},
+  {"id":"mfa","icon":"📱","en":"New phone or lost MFA","ar":"موبايل جديد أو الـ MFA ضاع","tips":{"en":["Confirm who the user is first (a call or video, not only an email).","Remove the old phone and app, then let the user register again.","Give a Temporary Access Pass so the user can sign in once and add the new phone.","Admins need a Privileged Authentication Administrator to reset their MFA."],"ar":["اتأكد من هوية اليوزر الأول (مكالمة أو فيديو، مش إيميل بس).","شيل الموبايل والـ App القديم، وخلي اليوزر يسجّل من جديد.","ادّيه Temporary Access Pass علشان يدخل مرة ويضيف الموبايل الجديد.","الـ Admins محتاجين Privileged Authentication Administrator علشان يتعملهم Reset."]}},
   {"id":"send","icon":"📤","en":"Can't send to outside","ar":"الميلات مش بتتبعت لبرّه","tips":{"en":["Read the bounce: 5.1.8 or 5.7.708 means Microsoft blocked the sender.","A blocked sender is often a hacked account. Check the account before you release it.","Emails that land in spam outside usually mean SPF, DKIM or DMARC is missing.","Check sending limits: too many recipients in one day blocks the user."],"ar":["اقرا الميل المرتجع: 5.1.8 أو 5.7.708 معناها إن Microsoft منعت الراسل.","الراسل الممنوع غالبًا أكونته اتسرق. افحص الأكونت قبل ما تفك المنع.","الميلات اللي بتروح Spam برّه غالبًا سببها SPF أو DKIM أو DMARC ناقص.","شوف حدود الإرسال: عدد كبير من المستلمين في يوم واحد بيوقف اليوزر."]}},
   {"id":"outlook","icon":"🖥️","en":"Outlook keeps asking for password","ar":"Outlook بيفضل يطلب باسورد","tips":{"en":["Make sure the user can sign in at outlook.office.com. If not, it's an account problem.","Close Outlook and remove saved MicrosoftOffice entries from Credential Manager.","Old registry workarounds (like disabling modern sign-in) cause password prompts.","Run the Outlook connection check on the user's own PC."],"ar":["اتأكد إن اليوزر يقدر يدخل على outlook.office.com. لو مش قادر، المشكلة في الأكونت.","اقفل Outlook وامسح الـ MicrosoftOffice المحفوظة من Credential Manager.","إعدادات Registry قديمة (زي قفل الـ Modern sign-in) بتعمل طلب باسورد متكرر.","شغّل فحص اتصال Outlook على جهاز اليوزر نفسه."]}},
   {"id":"access","icon":"🗝️","en":"Shared mailbox or calendar access","ar":"صلاحيات Shared mailbox أو Calendar","tips":{"en":["Full Access lets a person open the mailbox. Send As lets them send from it.","A new Full Access can take up to 60 minutes to show in Outlook.","Turn off auto-mapping if Outlook gets slow with many mailboxes.","For calendars, Reviewer can see details and Editor can change them."],"ar":["الـ Full Access بيخلي الشخص يفتح الـ Mailbox، والـ Send As بيخليه يبعت منه.","الـ Full Access الجديد ممكن ياخد لحد 60 دقيقة لحد ما يظهر في Outlook.","اقفل الـ Auto-mapping لو Outlook بقى بطيء من كتر الـ Mailboxes.","في الـ Calendar، الـ Reviewer بيشوف التفاصيل والـ Editor يقدر يعدّل."]}},
-  {"id":"leave","icon":"👋","en":"An employee is leaving","ar":"موظف ماشي","tips":{"en":["Block sign-in first, then sign the user out of all devices.","Convert the mailbox to shared. Up to 50 GB it needs no license.","Give the manager access and set an automatic reply.","Move important OneDrive files before the account is deleted."],"ar":["اقفل الدخول الأول، وبعدين Sign out من كل الأجهزة.","حوّل الـ Mailbox لـ Shared، ولحد 50 GB مش محتاج لايسنس.","ادّي المدير صلاحية، وحط رد تلقائي.","انقل ملفات الـ OneDrive المهمة قبل ما الأكونت يتمسح."]}},
   {"id":"full","icon":"📦","en":"Mailbox or storage is full","ar":"الـ Mailbox أو المساحة مليانة","tips":{"en":["Empty Deleted Items, then purge 'Recover items deleted from this folder'.","Sort by size and remove large attachments you don't need.","Turn on the archive mailbox for extra storage.","For OneDrive and SharePoint, check who is near the limit before syncing stops."],"ar":["فضّي الـ Deleted Items، وبعدين امسح 'Recover items deleted from this folder'.","رتّب بالحجم وامسح الـ Attachments الكبيرة اللي مش محتاجها.","فعّل الـ Archive mailbox علشان مساحة زيادة.","في OneDrive وSharePoint، شوف مين قرب يوصل للحد قبل ما الـ Sync يقف."]}},
   {"id":"lic","icon":"🎫","en":"Licenses","ar":"لايسنسز ناقصة أو متضيّعة","tips":{"en":["Remove licenses from blocked users and people who left.","Find accounts nobody used for 90 days. They often still hold licenses.","Every user needs a usage location before a license can be assigned.","Compare Total and Assigned before buying more."],"ar":["شيل اللايسنسز من اليوزرز الـ Blocked واللي مشيوا.","دوّر على الحسابات اللي محدش استخدمها 90 يوم، غالبًا لسه معاها لايسنسز.","كل يوزر لازم يكون عنده Usage location قبل ما ياخد لايسنس.","قارن الإجمالي بالمستخدم قبل ما تشتري لايسنسز زيادة."]}},
   {"id":"sync","icon":"🔄","en":"AD changes don't show in Microsoft 365","ar":"تغييرات الـ AD مش بتظهر في Microsoft 365","tips":{"en":["Sync runs every 30 minutes. Wait one cycle after a change.","Check the user is in an OU that is synced.","A duplicate email address or UPN stops the user from syncing.","Change synced users in AD, not in the Microsoft 365 admin center."],"ar":["الـ Sync بيشتغل كل 30 دقيقة. استنى دورة بعد أي تغيير.","اتأكد إن اليوزر في OU بيتعمله Sync.","إيميل أو UPN متكرر بيوقف الـ Sync بتاع اليوزر.","عدّل اليوزرز اللي بيتعملهم Sync من الـ AD، مش من Admin center."]}},
   {"id":"collab","icon":"👥","en":"Teams and sharing review","ar":"مراجعة Teams والمشاركة","tips":{"en":["Every Team needs at least 2 owners.","Archive or delete Teams nobody used for 90 days.","Limit 'Anyone' links or give them an expiry date.","Review guests every few months and block the inactive ones."],"ar":["كل Team محتاج 2 Owners على الأقل.","اعمل Archive أو امسح الـ Teams اللي محدش استخدمها من 90 يوم.","قلّل الـ 'Anyone' links أو حط لها تاريخ انتهاء.","راجع الضيوف كل كام شهر واقفل المش مستخدمين."]}},
-  {"id":"dns","icon":"🌐","en":"Domain and DNS","ar":"الدومين والـ DNS","tips":{"en":["DNS changes can take up to 48 hours.","A domain must have only ONE SPF record.","Turn on DKIM after the two CNAME records are added.","Start DMARC with p=none, then quarantine, then reject."],"ar":["تغييرات الـ DNS ممكن تاخد لحد 48 ساعة.","الدومين لازم يكون عنده SPF record واحد بس.","فعّل الـ DKIM بعد ما تضيف الـ CNAME records الاتنين.","ابدأ الـ DMARC بـ p=none، وبعدين quarantine، وبعدين reject."]}},
-  {"id":"health","icon":"🩺","en":"Full tenant check","ar":"فحص شامل للـ Tenant","tips":{"en":["Every admin must have MFA.","Keep 2 to 4 Global Administrators.","Review guests and inactive accounts every few months.","Run the full health check for a score out of 100."],"ar":["كل الـ Admins لازم يكون عندهم MFA.","خلي عدد الـ Global Administrators من 2 لـ 4.","راجع الضيوف والحسابات المش مستخدمة كل كام شهر.","شغّل الفحص الشامل علشان تاخد Score من 100."]}}
+  {"id":"dns","icon":"🌐","en":"Domain and DNS","ar":"الدومين والـ DNS","tips":{"en":["DNS changes can take up to 48 hours.","A domain must have only ONE SPF record.","Turn on DKIM after the two CNAME records are added.","Start DMARC with p=none, then quarantine, then reject."],"ar":["تغييرات الـ DNS ممكن تاخد لحد 48 ساعة.","الدومين لازم يكون عنده SPF record واحد بس.","فعّل الـ DKIM بعد ما تضيف الـ CNAME records الاتنين.","ابدأ الـ DMARC بـ p=none، وبعدين quarantine، وبعدين reject."]}}
 ];
 /* Step-by-step plan for each problem: [tool file, what to do in English, what to do in Arabic] */
 const PLANS = {
@@ -359,126 +398,82 @@ const CODES = [["AADSTS50126","Diagnose-SignIn.ps1","Wrong username or password.
 const SYNONYMS = {"login":["signin"],"log in":["signin"],"sign in":["signin"],"signin":["signin"],"password":["signin"],"locked":["signin"],"دخول":["signin"],"يدخل":["signin"],"لوجن":["signin"],"باسورد":["signin"],"كلمة السر":["signin"],"مقفول":["signin"],"mfa":["mfa"],"2fa":["mfa"],"authenticator":["mfa"],"تحقق":["mfa"],"new phone":["mfareset"],"lost phone":["mfareset"],"changed phone":["mfareset"],"reset mfa":["mfareset"],"mfa reset":["mfareset"],"موبايل جديد":["mfareset"],"تليفون جديد":["mfareset"],"غير موبايله":["mfareset"],"ضيع الموبايل":["mfareset"],"phishing":["phish"],"phish":["phish"],"suspicious email":["phish"],"suspicious":["phish"],"spoof":["phish"],"spoofing":["phish"],"malicious":["phish"],"campaign":["phish"],"فيشينج":["phish"],"تصيد":["phish"],"مشبوه":["phish"],"ميل مشبوه":["phish"],"احتيال":["phish"],"email":["mail"],"emails":["mail"],"mail":["mail"],"ميل":["mail"],"ميلات":["mail"],"ايميل":["mail"],"رسالة":["mail"],"bounce":["ndr"],"ndr":["ndr"],"مرتجع":["ndr"],"رجع":["ndr"],"موصلش":["ndr","mail"],"send":["send"],"sending":["send"],"outbound":["send"],"can't send":["send"],"بيبعت":["send"],"يبعت":["send"],"ارسال":["send"],"برا":["send"],"missing":["missing"],"disappear":["missing"],"بيختفي":["missing"],"ضايع":["missing"],"outlook":["outlook"],"اوتلوك":["outlook"],"autodiscover":["outlook"],"password prompt":["outlook"],"asking for password":["outlook"],"keeps asking":["outlook"],"keep asking":["outlook"],"outlook password":["outlook"],"disconnected":["outlook"],"بيطلب باسورد":["outlook"],"full":["full"],"quota":["full"],"storage":["full"],"مليان":["full"],"مساحة":["full"],"archive":["full"],"ارشيف":["full"],"onedrive":["onedrive"],"one drive":["onedrive"],"ون درايف":["onedrive"],"اون درايف":["onedrive"],"license":["lic"],"licenses":["lic"],"لايسنس":["lic"],"لايسنسز":["lic"],"رخصة":["lic"],"hacked":["hack"],"compromised":["hack"],"اتسرق":["hack"],"اتهكر":["hack"],"اختراق":["hack"],"leaving":["leave"],"offboard":["leave"],"resign":["leave"],"ساب":["leave"],"مشي":["leave"],"استقالة":["leave"],"dns":["dns"],"domain":["dns"],"دومين":["dns"],"spf":["dns"],"dkim":["dns"],"dmarc":["dns"],"mx":["dns"],"spam":["dns","send"],"سبام":["dns","send"],"health":["health"],"score":["health"],"audit":["health"],"فحص":["health"],"شامل":["health"],"guest":["guest"],"guests":["guest"],"external":["guest"],"ضيف":["guest"],"ضيوف":["guest"],"inactive":["inactive"],"unused":["inactive"],"stale":["inactive"],"مش مستخدمة":["inactive"],"قديمة":["inactive"],"permission":["perm"],"permissions":["perm"],"full access":["perm"],"send as":["perm"],"shared mailbox":["perm"],"calendar":["perm"],"صلاحية":["perm"],"صلاحيات":["perm"],"شيرد":["perm"],"كالندر":["perm"],"تقويم":["perm"],"sync":["sync"],"entra connect":["sync"],"active directory":["sync"],"مزامنة":["sync"],"سينك":["sync"],"teams":["collab"],"تيمز":["collab"],"sharepoint":["collab"],"شيربوينت":["collab"],"sharing":["collab"],"مشاركة":["collab"],"admin":["admins"],"admins":["admins"],"ادمن":["admins"],"conditional access":["ca"],"كونديشنال":["ca"],"risky":["risky"],"risk":["risky"],"خطر":["risky"],"convert":["conv"],"تحويل":["conv"],"حول":["conv"],"out of office":["ooo"],"auto reply":["ooo"],"رد تلقائي":["ooo"],"اجازة":["ooo"],"user":["user"],"يوزر":["user"],"account":["user"],"اكونت":["user"]};
 const CONCEPTS = {signin:["Diagnose-SignIn.ps1","Get-UserInfo.ps1"],mfa:["Get-MFAStatus.ps1","Reset-UserMFA.ps1","Diagnose-SignIn.ps1"],mfareset:["Reset-UserMFA.ps1","Get-MFAStatus.ps1"],phish:["Investigate-PhishingCampaign.ps1","Remove-PhishingEmails.ps1","Check-CompromisedAccount.ps1"],mail:["Trace-MessageDelivery.ps1","Check-MailboxIssues.ps1"],ndr:["Trace-MessageDelivery.ps1","Check-OutboundMail.ps1"],send:["Check-OutboundMail.ps1","Check-DomainDNS.ps1","Check-CompromisedAccount.ps1"],missing:["Check-MailboxIssues.ps1","Trace-MessageDelivery.ps1"],outlook:["Test-OutlookConnectivity.ps1","Diagnose-SignIn.ps1"],full:["Enable-MailboxArchive.ps1","Get-OneDriveUsage.ps1","Get-UserInfo.ps1"],onedrive:["Get-OneDriveUsage.ps1","Get-UserInfo.ps1"],lic:["Get-LicenseReport.ps1","Set-UserLicenses.ps1","Get-InactiveUsers.ps1","Remove-BlockedUserLicenses.ps1"],hack:["Check-CompromisedAccount.ps1","Secure-CompromisedAccount.ps1","Diagnose-SignIn.ps1"],leave:["Offboard-User.ps1","Convert-ToSharedMailbox.ps1","Set-AutoReply.ps1"],dns:["Check-DomainDNS.ps1"],health:["Get-TenantHealthCheck.ps1","Get-MFAStatus.ps1","Get-GuestUsersReport.ps1"],guest:["Get-GuestUsersReport.ps1","Disable-InactiveGuests.ps1"],inactive:["Get-InactiveUsers.ps1"],perm:["Set-MailboxAccess.ps1","Get-MailboxPermissionsReport.ps1","Check-MailboxIssues.ps1"],user:["Get-UserInfo.ps1"],sync:["Check-DirectorySync.ps1"],collab:["Get-TeamsHealth.ps1","Get-ExternalSharingReport.ps1","Get-SharePointStorage.ps1"],admins:["Get-AdminRolesReport.ps1"],ca:["Get-ConditionalAccessReport.ps1"],risky:["Get-RiskyUsers.ps1","Check-CompromisedAccount.ps1"],ooo:["Set-AutoReply.ps1"],conv:["Convert-ToSharedMailbox.ps1"]};
 const CONCEPT_PROBLEM = {signin:"signin",mfareset:"mfa",phish:"phish",mail:"mail",ndr:"mail",send:"send",missing:"mail",outlook:"outlook",full:"full",onedrive:"full",lic:"lic",inactive:"lic",hack:"hack",leave:"leave",dns:"dns",health:"health",mfa:"health",guest:"collab",perm:"access",sync:"sync",collab:"collab",risky:"hack",ca:"health",admins:"health",ooo:"leave",conv:"leave"};
-/* M365 Support Toolkit - report renderer (same code on the website and inside the reports) */
-window.TKRender=function(root,P,opts){
-opts=opts||{};
-var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});};
-var nice=function(k){return String(k).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,function(c){return c.toUpperCase();});};
-var forced=null,raw=P;
-if(P&&!P.tool&&(P.report||P.findings)){
- var fs=Array.isArray(P.findings)?P.findings:[],cnt={Critical:0,Warning:0,Healthy:0,Info:0};
- fs.forEach(function(f){if(cnt[f.level]!=null)cnt[f.level]++;});
- var Q={tool:String(P.generatedBy||'').replace(/^M365 Support Toolkit\s*/,''),version:'',title:(P.report||'Report')+(P.subject?' \u2013 '+P.subject:''),tenant:P.tenant||'',time:String(P.generated||'').replace(' ','T'),data:{}};
- Q.summary=fs.length?'Critical: '+cnt.Critical+'  Warning: '+cnt.Warning+'  Healthy: '+cnt.Healthy+'  Info: '+cnt.Info:'';
- if(fs.length)Q.data.Findings=fs.map(function(f){return {Level:f.level,Finding:f.finding};});
- Object.keys(P.data||{}).forEach(function(k){Q.data[k]=P.data[k];});
- forced=cnt.Critical?'ba':cnt.Warning?'wa':'';P=Q;
-}
-var sum=String(P.summary||''),score=(sum.match(/Score:\s*(\d+)/i)||[])[1],verdict=(sum.match(/Verdict:\s*([^\n]+)/i)||[])[1]||'';
-var tone='';
-if(forced!=null)tone=forced;else if(score!=null)tone=+score>=80?'':+score>=55?'wa':'ba';
-else if(/HIGH/i.test(verdict))tone='ba';else if(/MEDIUM|Problem(s)?:\s*[1-9]|Failed:\s*[1-9]|Errors:\s*[1-9]/i.test(verdict+' '+sum))tone='wa';else if(/Warning(s)?:\s*[1-9]/i.test(sum))tone='wa';
-var kpis=[];sum.split('\n').forEach(function(l){var m=l.match(/^([^:]{2,40}):\s*(.+)$/);if(m&&!/Verdict|Tenant|Score/i.test(m[1]))m[2].split(/\s{2,}/).forEach(function(part){var mm=part.match(/^([^:]+):\s*(.+)$/);if(mm)kpis.push([mm[1],mm[2]]);else kpis.push([m[1],part]);});});
-function level(v){v=String(v);if(/^(critical|high|problem|failed|false|bad|no|missing|off|blocked)\b/i.test(v))return 'c-ba';if(/^(medium|warning|warn|unknown|skipped|p=none)/i.test(v))return 'c-wa';if(/^(healthy|ok|low|done|yes|true|on|success|active|removed|restored|enabled)\b/i.test(v))return 'c-ok';if(/^info/i.test(v))return 'c-in';return '';}
-var CHIP=/^(level|status|risk|result|mfa|enabled|dkim|spf|dmarc)$/i,data=P.data||{},secs=[];
-Object.keys(data).forEach(function(k){var v=data[k];
- if(Array.isArray(v))secs.push({t:nice(k),a:v});
- else if(v&&typeof v==='object'){var ks=Object.keys(v);if(ks.every(function(x){return v[x]==null||typeof v[x]!=='object';}))secs.push({t:nice(k),kv:v,a:ks});else ks.forEach(function(x){secs.push({t:nice(x),a:Array.isArray(v[x])?v[x]:[v[x]]});});}
- else if(typeof v==='string'&&v.length>40)secs.push({t:nice(k),tx:v,a:[v]});});
-var scal=Object.keys(data).filter(function(k){var v=data[k];return v!=null&&typeof v!=='object'&&!(typeof v==='string'&&v.length>40)&&!(score!=null&&/^score$/i.test(k));});
-var dark=opts.dark||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-var h='<div class="tkr'+(dark?' dark':'')+'"><div class="hero '+tone+'"><div class="hrow">';
-if(score!=null){var c=2*Math.PI*42,off=c*(1-Math.min(100,+score)/100);h+='<div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="48" cy="48" r="42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'"/></svg><b>'+esc(score)+'</b></div>';}
-h+='<div style="flex:1;min-width:200px"><small>M365 Support Toolkit'+(P.tool?' \u00b7 '+esc(P.tool):'')+(P.version?' v'+esc(P.version):'')+'</small><h1>'+esc(P.title||nice(String(P.tool||'Report').replace(/^[A-Za-z]+-/,'')))+'</h1><div class="meta">'+esc(P.tenant||'')+(P.runBy?' \u00b7 '+esc(P.runBy):'')+(P.time?' \u00b7 '+esc(new Date(P.time).toLocaleString()):'')+'</div>'+(verdict?'<div class="verdict">'+esc(verdict)+'</div>':'')+'</div></div>';
-h+='<div class="bar"><button type="button" data-a="print">Print / PDF</button><button type="button" data-a="copy">Copy JSON</button><button type="button" data-a="dl">Download JSON</button><button type="button" data-a="open">Open all</button></div></div>';
-if(kpis.length||scal.length)h+='<div class="kpis">'+kpis.slice(0,8).map(function(x){return '<div class="kpi"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>';}).join('')+scal.slice(0,4).map(function(k){return '<div class="kpi"><b>'+esc(data[k])+'</b><span>'+esc(nice(k))+'</span></div>';}).join('')+'</div>';
-h+='<div class="find"><input type="search" placeholder="Search everything in this report..." aria-label="Search the report"></div>';
-secs.forEach(function(s,si){
- var a=s.a.filter(function(x){return x!=null;}),objs=!s.kv&&a.length&&a.every(function(x){return typeof x==='object'&&!Array.isArray(x);}),bad=0,warn=0;
- if(objs)a.forEach(function(r){Object.keys(r).forEach(function(c){if(CHIP.test(c)){var l=level(r[c]);if(l==='c-ba')bad++;else if(l==='c-wa')warn++;}});});
- h+='<details class="sec"'+(si<3||bad?' open':'')+'><summary>'+esc(s.t)+' <span class="n">'+a.length+'</span><span class="dots">'+(bad?'<span class="chip c-ba">'+bad+'</span>':'')+(warn?'<span class="chip c-wa">'+warn+'</span>':'')+'</span></summary>';
- if(s.kv)h+='<div class="kv">'+s.a.map(function(k){var v=s.kv[k],l=/^(yes|no|true|false|on|off|enabled|blocked)$/i.test(String(v))?level(v):'';return '<div>'+esc(k)+'</div><div>'+(l?'<span class="chip '+l+'">'+esc(v)+'</span>':esc(v))+'</div>';}).join('')+'</div>';
- else if(s.tx!=null)h+='<div class="empty" style="white-space:pre-wrap;color:inherit">'+esc(s.tx)+'</div>';
- else if(!a.length)h+='<div class="empty">Nothing found.</div>';
- else if(objs){var cols=[];a.forEach(function(r){Object.keys(r).forEach(function(c){if(cols.indexOf(c)<0&&c.charAt(0)!=='_')cols.push(c);});});
-  h+='<div class="tw"><table><thead><tr>'+cols.map(function(c,ci){return '<th data-c="'+ci+'">'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+a.map(function(r){return '<tr>'+cols.map(function(c){var v=r[c];if(Array.isArray(v))v=v.join(', ');else if(v&&typeof v==='object')v=JSON.stringify(v);var l=CHIP.test(c)?level(v):'';return '<td>'+(CHIP.test(c)&&v!==''&&v!=null?'<span class="chip '+l+'">'+esc(v)+'</span>':esc(v))+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
- else h+='<div class="kv">'+a.map(function(v,i){return '<div>'+(i+1)+'</div><div>'+esc(typeof v==='object'?JSON.stringify(v):v)+'</div>';}).join('')+'</div>';
- h+='</details>';});
-h+='<div class="foot">Made with M365 Support Toolkit \u00b7 This page works offline and does not send your data anywhere.</div></div>';
-root.innerHTML=h;var R=root.querySelector('.tkr'),json=JSON.stringify(raw,null,2);
-R.querySelector('.bar').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-a');
- if(a==='print')window.print();
- if(a==='open')R.querySelectorAll('details.sec').forEach(function(d){d.open=true;});
- if(a==='dl'){var u=URL.createObjectURL(new Blob([json],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=(P.tool||'Report')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u);},3000);}
- if(a==='copy'){var done=function(){b.textContent='Copied \u2713';setTimeout(function(){b.textContent='Copy JSON';},1800);};var fb=function(){var t=document.createElement('textarea');t.value=json;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(x){}t.remove();};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(json).then(done,fb);else fb();}});
-var inp=R.querySelector('.find input');inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase();R.querySelectorAll('details.sec').forEach(function(d){var hit=0;d.querySelectorAll('tbody tr').forEach(function(r){var ok=!q||r.textContent.toLowerCase().indexOf(q)>-1;r.style.display=ok?'':'none';if(ok)hit++;});var all=d.textContent.toLowerCase().indexOf(q)>-1;d.style.display=(!q||hit||all)?'':'none';if(q&&(hit||all))d.open=true;});});
-R.querySelectorAll('th').forEach(function(th){th.addEventListener('click',function(){var tb=th.closest('table').tBodies[0],i=+th.getAttribute('data-c'),dir=th.getAttribute('data-d')==='1'?-1:1;th.setAttribute('data-d',dir===1?'1':'0');var rows=[].slice.call(tb.rows);rows.sort(function(x,y){var p=x.cells[i].textContent,q=y.cells[i].textContent,np=parseFloat(p),nq=parseFloat(q);return (!isNaN(np)&&!isNaN(nq)?np-nq:p.localeCompare(q))*dir;});rows.forEach(function(r){tb.appendChild(r);});});});
+/* License the TENANT needs for the full result (the admin running the tool only needs the role). */
+const LICS = {
+  "Investigate-PhishingCampaign.ps1":{"en":"Any plan · link clicks need Defender for Office 365 P2","ar":"أي باقة · ضغطات اللينكات محتاجة Defender for Office 365 P2"},
+  "Diagnose-SignIn.ps1":{"en":"Sign-in log needs Entra ID P1","ar":"سجل الدخول محتاج Entra ID P1"},
+  "Get-InactiveUsers.ps1":{"en":"Last sign-in needs Entra ID P1","ar":"آخر دخول محتاج Entra ID P1"},
+  "Disable-InactiveGuests.ps1":{"en":"Last sign-in needs Entra ID P1","ar":"آخر دخول محتاج Entra ID P1"},
+  "Get-AdminRolesReport.ps1":{"en":"Entra ID P1 (PIM needs P2)","ar":"Entra ID P1 (والـ PIM محتاج P2)"},
+  "Get-ConditionalAccessReport.ps1":{"en":"Entra ID P1","ar":"Entra ID P1"},
+  "Get-RiskyUsers.ps1":{"en":"Entra ID P2","ar":"Entra ID P2"},
+  "Check-CompromisedAccount.ps1":{"en":"Entra ID P1 (risk needs P2)","ar":"Entra ID P1 (والـ Risk محتاج P2)"},
+  "Get-TenantHealthCheck.ps1":{"en":"Any plan · some checks need Entra ID P1","ar":"أي باقة · شوية فحوصات محتاجة Entra ID P1"}
 };
-const T = {
- en:{nav_home:"Home",nav_problems:"Problems",nav_reports:"Report viewer",nav_help:"How it works",lang_btn:"عربي",
-  pill:"Free · Safe · Open code",h1:'Fix Microsoft 365 problems <span class="grad">step by step</span>.',
-  lead:"Pick your problem below. You get what to do right now, and the tools to run in order. Check tools only read. Fix tools ask before any change.",
-  search_ph:"Describe the problem or paste an error code...",try:"Try:",ex:["phishing email","user can't sign in","AADSTS50126","email bounced 5.1.8","new phone","shared mailbox access"],
-  sr_code:"Error code",sr_best:"Best match",sr_none:"Nothing matches yet. Try simpler words, or pick a problem below.",sr_prob:"Looks like:",open_steps:"Open the steps",
-  start_eyebrow:"Start here",start_title:"What do you need help with?",start_sub:"Choose the closest problem. Each one has quick tips and a step-by-step plan.",steps_n:"{n} steps",
-  areas_eyebrow:"All tools",areas_title:"Browse by area",areas_sub:"Every tool, grouped by Microsoft 365 service.",tools_n:"{n} tools",
-  f1t:"Read-only checks",f1d:"Check tools only read information. They never change anything.",f2t:"Safe fixes",f2d:"Fix tools show a preview, save a BACKUP and ask you to type a number before any change.",f3t:"Private reports",f3d:"Reports stay on your PC. Open them here in the Report viewer, nothing is uploaded.",
-  home:"Home",all:"All",t_Check:"Check (read-only)",t_Fix:"Fix (makes changes)",readonly:"Read-only",changes:"Makes changes",new:"New",
-  usewhen:"Use it when",learn_Check:"What you'll find out",learn_Fix:"What it does",role:"Role",time:"Time",updated:"Updated",version:"Version",scope:"Works on",report:"Report",
-  download:"Download",code:"View code",copylink:"Copy link",copied:"Link copied ✓",next:"Next step:",empty:"No tools here for this filter.",other_areas:"Other areas:",details:"Details",
-  pr_title:"What's the problem?",pr_sub:"Pick your problem. You'll get quick tips and the tools to run, in order.",tips_title:"Do this right now",plan_title:"Step-by-step plan",plan_sub:"Run the tools in this order. Skip a step if it does not apply.",
-  share_steps:"🔗 Copy link to these steps",print_steps:"🖨 Print",step:"Step",other_tools:"Other tools that can help",
-  rv_eyebrow:"Report viewer",rv_title:"Open any report in your browser",rv_sub:"Every tool saves a .json file with its report. Drop it here to get an interactive view: search, sort, print or save as PDF.",
-  rv_drop:"Drop a report file here",rv_or:".json file, or the .html web report",rv_pick:"Choose a file",rv_sample:"Show a sample",rv_err:"This file is not a toolkit report. Choose the .json file from the report folder.",rv_private:"🔒 The file is read on this PC only. Nothing is uploaded.",rv_close:"Close report",
-  hw_eyebrow:"How it works",hw_title:"Just 4 steps",hw_sub:"No coding and no setup. Every tool prepares PowerShell by itself and only closes when you press Enter.",
-  s1t:"Download",s1d:"Open the tool and click Download.",s2t:"Run",s2d:"Right-click the file and choose Run with PowerShell.",s3t:"Sign in",s3d:"First time only: type Y to install what is needed. Then sign in with an admin account.",s4t:"Read the report",s4d:"It opens by itself, and is saved in Desktop\\M365 Toolkit Reports.",
-  fx_title:"Fix tools are safe by design",fx_sub:"Every Fix tool follows the same safety steps:",
-  fx:[["Preview first","See exactly what will change. Nothing changes yet."],["Automatic backup","Current settings are saved to a BACKUP file first."],["Test on one","Apply to ONE first, check it, then continue."],["Type to confirm","You type the number (for example 37), not just Y."],["Colored warnings","Yellow = a change. Red = hard or impossible to undo."],["Safety stop","5 errors in a row and the tool stops and asks you."],["Change log","Who changed what and when, in Change log.csv."],["Undo","Run the tool again, choose Undo, and drag in the BACKUP file."]],
-  mu_title:"One user or hundreds",mu_sub:"Tools that work on users or mailboxes ask who you want to check:",mu:[["One","Type one email address."],["Several","Type addresses separated by commas."],["From a file","Drag a CSV, Excel or TXT file."],["A group","All members, including nested groups."],["Everyone","All users or mailboxes in the tenant."]],
-  faq_title:"Common questions",faq:[
-   ["I've never used PowerShell on this PC. Will it work?","Yes. The first run turns on TLS 1.2, allows scripts in that window only, and installs the official Microsoft modules for your Windows account only. No admin rights on the PC are needed."],
-   ["Windows says the file is blocked","Right-click the file > Properties > tick Unblock > OK."],
-   ["Which admin role do I need?","Each tool shows its role. Global Reader is enough for most Check tools. Fix tools need a role that can make the change."],
-   ["Which license does my tenant need?","Most tools work with any Microsoft 365 plan. Sign-in history and Conditional Access need Entra ID P1 (in Microsoft 365 Business Premium, E3 and E5). Risky users needs Entra ID P2 (in E5). Link clicks need Defender for Office 365 Plan 2. The admin running the tool does not need a license, only the role."],
-   ["Where is the report saved?","In Desktop\\M365 Toolkit Reports, one folder per run: an Excel or CSV report, a web page, a .json file and an activity log. Fix tools also save a BACKUP and a Change log."],
-   ["Does any data leave my PC?","No. The tools talk only to Microsoft 365 with your own sign-in. Reports are saved on your PC, and the Report viewer reads files locally."],
-   ["How do I undo a Fix tool?","Run the same tool again, choose Undo, and drag in the file whose name starts with BACKUP. You will see a preview and must type the number to confirm."],
-   ["It says to close all PowerShell windows","An older module is open in another window. Close every PowerShell window and run the tool again."],
-   ["Some sections say Skipped","Those checks need a license such as Entra ID P1, or a permission the signed-in account does not have. Everything else still runs."]],
-  m_title:"Downloading",m_role:"Admin role",m_time:"Takes",m_fix:"⚠ This tool makes changes. It shows a preview, saves a BACKUP and asks you to type a number before any change.",
-  m_s1t:"Run it",m_s1d:"Open your Downloads folder, right-click the file and choose Run with PowerShell.",m_s2t:"Sign in",m_s2d:"First time only: type Y to install what is needed. Then sign in with an admin account.",m_s2lt:"No sign-in",m_s2l:"Run it on the PC that has the problem, signed in to Windows as that user. Then type the user's email address.",m_s3t:"Read the report",m_s3d:"It opens by itself, and is saved in Desktop\\M365 Toolkit Reports.",m_block:"Windows says the file is blocked? Right-click it > Properties > tick Unblock > OK.",m_copy:"📋 Copy the steps",m_ok:"Got it",m_copied:"Steps copied ✓"},
- ar:{nav_home:"الرئيسية",nav_problems:"المشاكل",nav_reports:"عارض التقارير",nav_help:"إزاي بيشتغل",lang_btn:"English",
-  pill:"مجاني · آمن · الكود مفتوح",h1:'حل مشاكل Microsoft 365 <span class="grad">خطوة بخطوة</span>.',
-  lead:"اختار مشكلتك من تحت. هتعرف تعمل إيه دلوقتي، والأدوات اللي تشغّلها بالترتيب. أدوات الـ Check بتقرا بس، وأدوات الـ Fix بتسألك قبل أي تغيير.",
-  search_ph:"اكتب المشكلة بكلامك أو الصق كود الـ Error...",try:"جرّب:",ex:["ميل مشبوه","اليوزر مش عارف يدخل","AADSTS50126","الميل رجع 5.1.8","موبايل جديد","صلاحيات شيرد"],
-  sr_code:"كود الـ Error",sr_best:"الأنسب",sr_none:"مفيش نتيجة مناسبة. جرّب كلام أبسط، أو اختار مشكلة من تحت.",sr_prob:"شكلها:",open_steps:"افتح الخطوات",
-  start_eyebrow:"ابدأ من هنا",start_title:"محتاج مساعدة في إيه؟",start_sub:"اختار أقرب مشكلة ليك. كل واحدة فيها نصايح سريعة وخطة خطوة بخطوة.",steps_n:"{n} خطوات",
-  areas_eyebrow:"كل الأدوات",areas_title:"تصفّح حسب القسم",areas_sub:"كل الأدوات، مقسّمة حسب خدمة Microsoft 365.",tools_n:"{n} أدوات",
-  f1t:"فحص بيقرا بس",f1d:"أدوات الـ Check بتقرا المعلومات بس، ومبتغيّرش أي حاجة.",f2t:"إصلاح آمن",f2d:"أدوات الـ Fix بتعرض Preview، وبتحفظ BACKUP، وبتطلب تكتب رقم قبل أي تغيير.",f3t:"تقارير خاصة",f3d:"التقارير بتفضل على جهازك. افتحها هنا في عارض التقارير، ومفيش حاجة بتترفع.",
-  home:"الرئيسية",all:"الكل",t_Check:"Check (بيقرا بس)",t_Fix:"Fix (بيغيّر حاجات)",readonly:"Read-only",changes:"بيغيّر حاجات",new:"جديد",
-  usewhen:"استخدمه لما",learn_Check:"هتعرف منه",learn_Fix:"بيعمل إيه",role:"الصلاحية",time:"الوقت",updated:"آخر تحديث",version:"النسخة",scope:"بيشتغل على",report:"التقرير",
-  download:"تحميل",code:"شوف الكود",copylink:"انسخ اللينك",copied:"اتنسخ اللينك ✓",next:"الخطوة الجاية:",empty:"مفيش أدوات بالفلتر ده.",other_areas:"أقسام تانية:",details:"التفاصيل",
-  pr_title:"مشكلتك إيه؟",pr_sub:"اختار مشكلتك، وهيظهرلك نصايح سريعة والأدوات اللي تشغّلها بالترتيب.",tips_title:"اعمل ده دلوقتي",plan_title:"الخطة خطوة بخطوة",plan_sub:"شغّل الأدوات بالترتيب ده، وعدّي أي خطوة مش محتاجها.",
-  share_steps:"🔗 انسخ لينك الخطوات دي",print_steps:"🖨 طباعة",step:"خطوة",other_tools:"أدوات تانية ممكن تساعد",
-  rv_eyebrow:"عارض التقارير",rv_title:"افتح أي تقرير في المتصفح",rv_sub:"كل أداة بتحفظ ملف .json فيه التقرير. اسحبه هنا وهيظهرلك تقرير تفاعلي: بحث، وترتيب، وطباعة أو حفظ PDF.",
-  rv_drop:"اسحب ملف التقرير هنا",rv_or:"ملف .json، أو صفحة الـ .html بتاعة التقرير",rv_pick:"اختار ملف",rv_sample:"اعرض مثال",rv_err:"الملف ده مش تقرير من الأدوات. اختار ملف الـ .json من فولدر التقرير.",rv_private:"🔒 الملف بيتقري على الجهاز ده بس، ومفيش حاجة بتترفع.",rv_close:"اقفل التقرير",
-  hw_eyebrow:"إزاي بيشتغل",hw_title:"4 خطوات بس",hw_sub:"مش محتاج تكون مبرمج ولا تجهّز حاجة. كل أداة بتجهّز الـ PowerShell لوحدها، ومش بتقفل غير لما تدوس Enter.",
-  s1t:"حمّل",s1d:"افتح الأداة ودوس تحميل.",s2t:"شغّل",s2d:"اعمل Right-click على الملف واختار Run with PowerShell.",s3t:"Sign in",s3d:"أول مرة بس: اكتب Y علشان يسطّب اللي محتاجه، وبعدين ادخل بحساب Admin.",s4t:"اقرا التقرير",s4d:"بيفتح لوحده، وبيتحفظ في Desktop\\M365 Toolkit Reports.",
-  fx_title:"أدوات الـ Fix معمولة علشان تبقى آمنة",fx_sub:"كل أداة Fix ماشية على نفس خطوات الأمان:",
-  fx:[["Preview الأول","تشوف بالظبط إيه اللي هيتغيّر، ولسه مفيش حاجة اتغيّرت."],["Backup لوحده","الإعدادات الحالية بتتحفظ في ملف BACKUP الأول."],["جرّب على واحد","طبّق على واحد الأول، واتأكد، وبعدين كمّل."],["اكتب الرقم للتأكيد","بتكتب العدد بنفسك (مثلًا 37)، مش مجرد Y."],["تحذيرات ملوّنة","الأصفر = تغيير. والأحمر = صعب أو مستحيل يترجع."],["وقفة أمان","لو حصل 5 Errors ورا بعض، الأداة بتقف وتسألك."],["Change log","مين غيّر إيه وإمتى، في Change log.csv."],["Undo","شغّل الأداة تاني، واختار Undo، واسحب ملف الـ BACKUP."]],
-  mu_title:"يوزر واحد أو المئات",mu_sub:"الأدوات اللي بتشتغل على يوزرز أو Mailboxes بتسألك عايز تعمل Check على مين:",mu:[["واحد","اكتب إيميل واحد."],["كذا واحد","اكتب الإيميلات وافصل بينهم بـ Comma."],["من ملف","اسحب ملف CSV أو Excel أو TXT."],["Group","كل الأعضاء، ومعاهم الـ Groups اللي جواها."],["الكل","كل اليوزرز أو الـ Mailboxes في الـ Tenant."]],
-  faq_title:"أسئلة شائعة",faq:[
-   ["عمري ما استخدمت PowerShell على الجهاز ده، هيشتغل؟","أيوه. أول مرة بيشغّل TLS 1.2، وبيسمح بالـ Scripts في الشباك ده بس، وبيسطّب الـ Modules الرسمية من Microsoft على حساب الـ Windows بتاعك بس. مش محتاج صلاحيات Admin على الجهاز."],
-   ["Windows بيقول إن الملف Blocked","اعمل Right-click على الملف > Properties > علّم على Unblock > OK."],
-   ["محتاج صلاحية Admin إيه؟","كل أداة مكتوب عليها الصلاحية. Global Reader بيكفي لأغلب أدوات الـ Check، وأدوات الـ Fix محتاجة صلاحية تقدر تعمل التغيير."],
-   ["الـ Tenant محتاج أنهي لايسنس؟","أغلب الأدوات بتشتغل مع أي باقة Microsoft 365. سجل الدخول والـ Conditional Access محتاجين Entra ID P1 (موجود في Business Premium وE3 وE5). اليوزرز المعرضين للخطر محتاجة Entra ID P2 (موجود في E5). ضغطات اللينكات محتاجة Defender for Office 365 Plan 2. الأدمن اللي بيشغّل الأداة مش محتاج لايسنس، محتاج الصلاحية بس."],
-   ["التقرير بيتحفظ فين؟","في Desktop\\M365 Toolkit Reports، فولدر لكل مرة: تقرير Excel أو CSV، وصفحة Web، وملف .json، وActivity log. وأدوات الـ Fix بتحفظ كمان BACKUP وChange log."],
-   ["هل في بيانات بتخرج من جهازي؟","لأ. الأدوات بتكلّم Microsoft 365 بس بالـ Sign in بتاعك. التقارير بتتحفظ على جهازك، وعارض التقارير بيقرا الملفات على الجهاز."],
-   ["أعمل Undo لأداة Fix إزاي؟","شغّل نفس الأداة تاني، واختار Undo، واسحب الملف اللي اسمه بيبدأ بـ BACKUP. هيعرضلك Preview، ولازم تكتب الرقم علشان تأكد."],
-   ["بيقولي اقفل كل شبابيك الـ PowerShell","في Module قديم مفتوح في شباك تاني. اقفل كل الشبابيك وشغّل الأداة تاني."],
-   ["في أجزاء مكتوب عليها Skipped","الفحوصات دي محتاجة لايسنس زي Entra ID P1، أو صلاحية مش موجودة عند الحساب. وباقي الفحوصات بتشتغل عادي."]],
-  m_title:"جاري التحميل",m_role:"الصلاحية",m_time:"بياخد",m_fix:"⚠ الأداة دي بتغيّر حاجات. بتعرض Preview، وبتحفظ BACKUP، وبتطلب تكتب رقم قبل أي تغيير.",
-  m_s1t:"شغّلها",m_s1d:"افتح فولدر Downloads، واعمل Right-click على الملف واختار Run with PowerShell.",m_s2t:"Sign in",m_s2d:"أول مرة بس: اكتب Y علشان يسطّب اللي محتاجه، وبعدين ادخل بحساب Admin.",m_s2lt:"من غير Sign in",m_s2l:"شغّلها على الجهاز اللي فيه المشكلة، واليوزر نفسه عامل Sign in على Windows، وبعدين اكتب إيميله.",m_s3t:"اقرا التقرير",m_s3d:"بيفتح لوحده، وبيتحفظ في Desktop\\M365 Toolkit Reports.",m_block:"Windows قال إن الملف Blocked؟ Right-click > Properties > علّم على Unblock > OK.",m_copy:"📋 انسخ الخطوات",m_ok:"تمام",m_copied:"اتنسخت الخطوات ✓"}
+/* Admin center pages used in "What to do now" (UI way). */
+const PORTALS = {
+  defenderTABL:{url:"https://security.microsoft.com/tenantAllowBlockList",en:"Microsoft Defender › Email & collaboration › Policies › Tenant Allow/Block Lists",ar:"Microsoft Defender › Email & collaboration › Policies › Tenant Allow/Block Lists"},
+  defenderConn:{url:"https://security.microsoft.com/antispam",en:"Microsoft Defender › Policies › Anti-spam › Connection filter policy › IP Block list",ar:"Microsoft Defender › Policies › Anti-spam › Connection filter policy › IP Block list"},
+  defenderQuar:{url:"https://security.microsoft.com/quarantine",en:"Microsoft Defender › Email & collaboration › Review › Quarantine",ar:"Microsoft Defender › Email & collaboration › Review › Quarantine"},
+  explorer:{url:"https://security.microsoft.com/threatexplorerv3",en:"Microsoft Defender › Email & collaboration › Explorer › select emails › Take action",ar:"Microsoft Defender › Email & collaboration › Explorer › اختار الميلات › Take action"},
+  entraUser:{url:"https://entra.microsoft.com/#view/Microsoft_AAD_UsersAndTenants/UserManagementMenuBlade/~/AllUsers",en:"Entra admin center › Users › select the user › Revoke sessions / Edit properties",ar:"Entra admin center › Users › اختار اليوزر › Revoke sessions / Edit properties"},
+  entraAuth:{url:"https://entra.microsoft.com/#view/Microsoft_AAD_UsersAndTenants/UserManagementMenuBlade/~/AllUsers",en:"Entra admin center › Users › select the user › Authentication methods",ar:"Entra admin center › Users › اختار اليوزر › Authentication methods"},
+  entraRisky:{url:"https://entra.microsoft.com/#view/Microsoft_AAD_IAM/IdentityProtectionMenuBlade/~/RiskyUsers",en:"Entra admin center › Protection › Identity Protection › Risky users",ar:"Entra admin center › Protection › Identity Protection › Risky users"},
+  entraCA:{url:"https://entra.microsoft.com/#view/Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies",en:"Entra admin center › Protection › Conditional Access › Policies",ar:"Entra admin center › Protection › Conditional Access › Policies"},
+  entraRoles:{url:"https://entra.microsoft.com/#view/Microsoft_AAD_IAM/AllRolesBlade",en:"Entra admin center › Identity › Roles & admins",ar:"Entra admin center › Identity › Roles & admins"},
+  exoMailbox:{url:"https://admin.exchange.microsoft.com/#/mailboxes",en:"Exchange admin center › Recipients › Mailboxes › select the mailbox",ar:"Exchange admin center › Recipients › Mailboxes › اختار الـ Mailbox"},
+  exoTrace:{url:"https://admin.exchange.microsoft.com/#/messagetrace",en:"Exchange admin center › Mail flow › Message trace",ar:"Exchange admin center › Mail flow › Message trace"},
+  restricted:{url:"https://security.microsoft.com/restrictedentities",en:"Microsoft Defender › Email & collaboration › Review › Restricted entities",ar:"Microsoft Defender › Email & collaboration › Review › Restricted entities"},
+  m365Lic:{url:"https://admin.microsoft.com/#/licenses",en:"Microsoft 365 admin center › Billing › Licenses",ar:"Microsoft 365 admin center › Billing › Licenses"},
+  m365Users:{url:"https://admin.microsoft.com/#/users",en:"Microsoft 365 admin center › Users › Active users",ar:"Microsoft 365 admin center › Users › Active users"},
+  dkim:{url:"https://security.microsoft.com/authentication?viewid=DKIM",en:"Microsoft Defender › Policies › Email authentication settings › DKIM",ar:"Microsoft Defender › Policies › Email authentication settings › DKIM"},
+  spoSharing:{url:"https://admin.microsoft.com/sharepoint?page=sharing",en:"SharePoint admin center › Policies › Sharing",ar:"SharePoint admin center › Policies › Sharing"},
+  teamsAdmin:{url:"https://admin.teams.microsoft.com/teams/manage",en:"Teams admin center › Teams › Manage teams",ar:"Teams admin center › Teams › Manage teams"},
+  reportsNames:{url:"https://admin.microsoft.com/#/Settings/Services/:/Settings/L1/Reports",en:"Microsoft 365 admin center › Settings › Org settings › Reports",ar:"Microsoft 365 admin center › Settings › Org settings › Reports"}
+};
+/* Simulation (demo) data for every tool. Sample tenant: Contoso. Nothing here touches a real tenant.
+   in : questions the tool asks and the sample answer.
+   pv : Fix tools only, the preview rows shown before any change.
+   f  : sample findings -> [level, English, Arabic, fix tool, admin center page key]   (level: P1 urgent, P2 important, P3 improve) */
+const SIM = {
+ "Investigate-PhishingCampaign.ps1":{in:[["Sender address (or Enter to skip)","budapest@phish-example.hu"],["Sender domain","phish-example.hu"],["Sending IP","203.0.113.10"],["Part of the subject","Annual Benefits Compliance"],["Days back (1-10)","3"]],
+   f:[["P1","2 emails reached Inbox (sara@, omar@)","ميلين وصلوا الـ Inbox (sara@ وomar@)","Remove-PhishingEmails.ps1","explorer"],["P1","Check the 2 users who received it","افحص اليوزرين اللي استلموا","Check-CompromisedAccount.ps1","entraUser"],["P2","IP 203.0.113.10 is not blocked","الـ IP 203.0.113.10 مش Blocked","","defenderConn"],["P3","5 emails in quarantine: do not release them","5 ميلات في الـ Quarantine: متعملهمش Release","","defenderQuar"]]},
+ "Remove-PhishingEmails.ps1":{in:[["Sender address","budapest@phish-example.hu"],["Subject contains","Annual Benefits Compliance"],["Received from (yyyy-mm-dd)","2026-12-21"]],pv:["sara@contoso.com      1 email","omar@contoso.com      1 email"],
+   f:[["P1","Check the 2 users whose emails were removed","افحص اليوزرين اللي الميلات اتمسحت من عندهم","Check-CompromisedAccount.ps1","entraUser"],["P2","Block the sender domain so it can't come back","اعمل Block لدومين الراسل علشان ميرجعش","","defenderTABL"]]},
+ "Check-DirectorySync.ps1":{in:[],f:[["P1","3 users have a duplicate UPN sync error","3 يوزرز عندهم Sync error بسبب UPN متكرر","Get-UserInfo.ps1","m365Users"],["P3","Password writeback is off","الـ Password writeback مقفول","",""]]},
+ "Disable-InactiveGuests.ps1":{in:[["No sign-in for how many days?","90"],["Guests to keep (Enter for none)",""]],pv:["partner1@fabrikam.com   last sign-in 214 days","old.vendor@litware.com never accepted","ahmed@tailspin.com      last sign-in 133 days"],
+   f:[["P3","Review guests again in 3 months","راجع الضيوف تاني بعد 3 شهور","Get-GuestUsersReport.ps1",""]]},
+ "Convert-ToSharedMailbox.ps1":{in:[["Who? [1] One [2] Several [3] File [4] Group [5] Everyone","1"],["Mailbox","ex.employee@contoso.com"]],pv:["ex.employee@contoso.com  12.4 GB  no archive  no hold  -> license can be removed"],
+   f:[["P2","Give the manager access to the shared mailbox","ادّي المدير صلاحية على الـ Shared mailbox","Set-MailboxAccess.ps1","exoMailbox"],["P2","Remove the license to save cost","شيل اللايسنس علشان توفّر","Set-UserLicenses.ps1","m365Lic"]]},
+ "Set-AutoReply.ps1":{in:[["Who? [1] One [2] Several [3] File [4] Group [5] Everyone","2"],["Mailboxes","sara@contoso.com, omar@contoso.com"],["Start (yyyy-mm-dd HH:mm)","2026-12-24 17:00"],["End","2027-01-02 09:00"]],pv:["sara@contoso.com   OFF -> ON (24 Dec - 2 Jan)","omar@contoso.com   OFF -> ON (24 Dec - 2 Jan)"],f:[]},
+ "Get-AdminRolesReport.ps1":{in:[],f:[["P1","2 admins have no MFA","2 Admins من غير MFA","Reset-UserMFA.ps1","entraAuth"],["P1","6 Global Administrators (keep 2 to 4)","6 Global Administrators (خليهم من 2 لـ 4)","","entraRoles"],["P2","A blocked account still has a role","حساب Blocked لسه معاه Role","","entraRoles"]]},
+ "Get-ConditionalAccessReport.ps1":{in:[],f:[["P1","Legacy sign-in (POP/IMAP) is not blocked","الدخول القديم (POP/IMAP) مش مقفول","","entraCA"],["P2","1 policy is stuck in Report-only","Policy واحدة واقفة على Report-only","","entraCA"]]},
+ "Get-RiskyUsers.ps1":{in:[],f:[["P1","1 user at High risk (leaked password)","يوزر واحد High risk (باسورد متسرب)","Secure-CompromisedAccount.ps1","entraRisky"],["P2","2 users at Medium risk: check them","2 يوزرز Medium risk: افحصهم","Check-CompromisedAccount.ps1","entraRisky"]]},
+ "Get-TeamsHealth.ps1":{in:[],f:[["P2","4 Teams have no active owner","4 Teams من غير Owner شغال","","teamsAdmin"],["P3","7 Teams unused for 90 days","7 Teams مش مستخدمة من 90 يوم","","teamsAdmin"],["P3","Review guests in 5 Teams","راجع الضيوف في 5 Teams","Get-GuestUsersReport.ps1",""]]},
+ "Get-SharePointStorage.ps1":{in:[],f:[["P2","2 sites are over 90% full","2 Sites عدّوا 90%","","spoSharing"]]},
+ "Get-ExternalSharingReport.ps1":{in:[],f:[["P2","'Anyone' links are allowed with no expiry","الـ 'Anyone' links مسموحة ومن غير تاريخ انتهاء","","spoSharing"],["P3","Guests can re-share files","الضيوف يقدروا يشيروا الملفات لغيرهم","","spoSharing"]]},
+ "Set-UserLicenses.ps1":{in:[["[1] Give  [2] Remove","1"],["License","Microsoft 365 Business Premium (4 free)"],["Who? [1] One [2] Several [3] File","2"],["Users","new1@contoso.com, new2@contoso.com"]],pv:["new1@contoso.com   + Business Premium (usage location EG set)","new2@contoso.com   + Business Premium"],f:[]},
+ "Get-UserInfo.ps1":{in:[["Who? [1] One [2] Several [3] File [4] Group [5] Everyone","1"],["User","sara@contoso.com"]],f:[["P1","No MFA registered","مفيش MFA متسجّل","Reset-UserMFA.ps1","entraAuth"],["P2","Mailbox is 94% full","الـ Mailbox مليان 94%","Enable-MailboxArchive.ps1","exoMailbox"]]},
+ "Diagnose-SignIn.ps1":{in:[["Who? [1] One [2] Several [3] File","1"],["User","sara@contoso.com"],["Days back (1-30)","7"]],f:[["P1","AADSTS50053: account locked by wrong passwords","AADSTS50053: الأكونت اتقفل من الباسوردات الغلط","Check-CompromisedAccount.ps1","entraUser"],["P2","Sign-ins from 2 countries","Sign-ins من دولتين","Check-CompromisedAccount.ps1",""]]},
+ "Get-InactiveUsers.ps1":{in:[["No sign-in for how many days?","90"]],f:[["P2","9 inactive accounts still hold paid licenses","9 حسابات مش مستخدمة لسه معاها لايسنسز","Set-UserLicenses.ps1","m365Lic"],["P2","3 blocked accounts hold licenses","3 حسابات Blocked معاها لايسنسز","Remove-BlockedUserLicenses.ps1","m365Lic"]]},
+ "Get-GuestUsersReport.ps1":{in:[],f:[["P2","12 guests never accepted the invitation","12 ضيف عمرهم ما قبلوا الدعوة","Disable-InactiveGuests.ps1",""],["P3","8 guests inactive for 90+ days","8 ضيوف مدخلوش من 90 يوم","Disable-InactiveGuests.ps1",""]]},
+ "Reset-UserMFA.ps1":{in:[["User","sara@contoso.com"],["[1] Reset MFA  [2] Only create a Temporary Access Pass","1"]],pv:["Microsoft Authenticator  (iPhone 12)   remove","Phone  +20 10xx xxx 123               remove","Temporary Access Pass    1 hour, one use  create"],f:[["P3","Check MFA for everyone again later","اتأكد من الـ MFA للكل بعدين","Get-MFAStatus.ps1",""]]},
+ "Offboard-User.ps1":{in:[["Leaving user","ex.employee@contoso.com"],["Manager (gets access)","manager@contoso.com"],["Automatic reply text","I have left Contoso. Please contact manager@contoso.com."]],pv:["Block sign-in             yes","Sign out all devices      yes (cannot be undone)","Mailbox -> Shared         12.4 GB, OK","Manager Full Access       manager@contoso.com","Automatic reply           on","Licenses                  remove (safe)"],f:[["P2","Move important OneDrive files to the manager","انقل ملفات الـ OneDrive المهمة للمدير","","m365Users"]]},
+ "Trace-MessageDelivery.ps1":{in:[["Sender (Enter to skip)","client@fabrikam.com"],["Recipient","sara@contoso.com"],["Days back","2"]],f:[["P2","1 email in quarantine (spam)","ميل واحد في الـ Quarantine (Spam)","","defenderQuar"],["P3","1 email delivered but moved by a rule","ميل اتسلّم بس Rule نقلته","Check-MailboxIssues.ps1",""]]},
+ "Check-OutboundMail.ps1":{in:[["Who? [1] One [2] Several [3] File","1"],["Sender","sales@contoso.com"]],f:[["P1","Sender is blocked (Restricted entities)","الراسل ممنوع (Restricted entities)","Check-CompromisedAccount.ps1","restricted"],["P2","DKIM is off for contoso.com","الـ DKIM مقفول لـ contoso.com","Check-DomainDNS.ps1","dkim"]]},
+ "Test-OutlookConnectivity.ps1":{in:[["Email address of this user","sara@contoso.com"]],f:[["P1","Registry: modern sign-in is turned off","Registry: الـ Modern sign-in مقفول","",""],["P2","Old saved passwords in Credential Manager","باسوردات قديمة محفوظة في Credential Manager","",""]]},
+ "Check-MailboxIssues.ps1":{in:[["Who? [1] One [2] Several [3] File","1"],["Mailbox","sara@contoso.com"]],f:[["P1","Inbox rule moves emails to RSS Feeds","Inbox rule بتنقل الميلات لـ RSS Feeds","Check-CompromisedAccount.ps1","exoMailbox"],["P2","Forwarding to an outside address","Forwarding لعنوان برّه","Secure-CompromisedAccount.ps1","exoMailbox"]]},
+ "Get-MailboxPermissionsReport.ps1":{in:[["Who? [1] One [2] Several [3] File [4] Group [5] Everyone","5"]],f:[["P2","A blocked account still has Full Access on 3 mailboxes","حساب Blocked لسه معاه Full Access على 3 Mailboxes","Set-MailboxAccess.ps1","exoMailbox"]]},
+ "Set-MailboxAccess.ps1":{in:[["Mailbox","info@contoso.com"],["[1] Full Access [2] Send As [3] Send on behalf [4] Calendar","1"],["[1] Give [2] Remove","1"],["People","sara@contoso.com, omar@contoso.com"]],pv:["sara@contoso.com   + Full Access (auto-mapping on)","omar@contoso.com   already has it, skipped"],f:[["P3","It can take up to 60 minutes to show in Outlook","ممكن تاخد لحد 60 دقيقة لحد ما تظهر في Outlook","",""]]},
+ "Enable-MailboxArchive.ps1":{in:[["Who? [1] One [2] Several [3] File","1"],["Mailbox","sara@contoso.com"]],pv:["sara@contoso.com   47.1 / 50 GB  -> archive ON"],f:[]},
+ "Get-OneDriveUsage.ps1":{in:[],f:[["P2","3 users are over 90% of their OneDrive","3 يوزرز عدّوا 90% من الـ OneDrive","","m365Users"],["P3","Names hidden? Turn off concealed names","الأسماء مش ظاهرة؟ اقفل الـ concealed names","","reportsNames"]]},
+ "Get-MFAStatus.ps1":{in:[],f:[["P1","2 admins have no MFA","2 Admins من غير MFA","Reset-UserMFA.ps1","entraAuth"],["P2","41 users (18%) have no MFA","41 يوزر (18%) من غير MFA","","entraCA"]]},
+ "Check-CompromisedAccount.ps1":{in:[["User","omar@contoso.com"],["Days back (1-30)","7"]],f:[["P1","HIGH risk: sign-in from a new country + forwarding rule","خطر HIGH: دخول من دولة جديدة + Forwarding rule","Secure-CompromisedAccount.ps1","entraUser"],["P1","New MFA phone added yesterday","موبايل MFA جديد اتضاف امبارح","Reset-UserMFA.ps1","entraAuth"]]},
+ "Secure-CompromisedAccount.ps1":{in:[["User","omar@contoso.com"]],pv:["Block sign-in               yes","Sign out all sessions       yes (cannot be undone)","Reset password              yes (shown once on screen)","Remove forwarding           external@gmail-example.com","Turn off inbox rules        2 risky rules"],f:[["P1","Remove the MFA method the attacker added","شيل طريقة الـ MFA اللي المهاجم ضافها","Reset-UserMFA.ps1","entraAuth"],["P2","Check the user did not send spam","اتأكد إن اليوزر مبعتش Spam","Check-OutboundMail.ps1","restricted"]]},
+ "Get-TenantHealthCheck.ps1":{in:[],f:[["P1","2 admins without MFA","2 Admins من غير MFA","Get-AdminRolesReport.ps1","entraRoles"],["P1","Legacy sign-in is allowed","الدخول القديم مسموح","Get-ConditionalAccessReport.ps1","entraCA"],["P2","DMARC missing on contoso.com","الـ DMARC مش موجود لـ contoso.com","Check-DomainDNS.ps1",""],["P2","9 wasted licenses","9 لايسنسز متضيّعة","Get-InactiveUsers.ps1","m365Lic"]]},
+ "Get-LicenseReport.ps1":{in:[],f:[["P2","5 blocked users still hold licenses","5 يوزرز Blocked لسه معاهم لايسنسز","Remove-BlockedUserLicenses.ps1","m365Lic"],["P3","1 subscription expires in 12 days","Subscription هتنتهي بعد 12 يوم","","m365Lic"]]},
+ "Remove-BlockedUserLicenses.ps1":{in:[],pv:["old.user1@contoso.com   Business Premium  (direct)  remove","old.user2@contoso.com   Business Basic    (direct)  remove","ex.employee@contoso.com user mailbox      SKIPPED (needs license)"],f:[["P3","Convert the skipped user mailbox to shared first","حوّل الـ User mailbox اللي اتعدّى لـ Shared الأول","Convert-ToSharedMailbox.ps1",""]]},
+ "Check-DomainDNS.ps1":{in:[["Domain","contoso.com"]],f:[["P1","DMARC record is missing","الـ DMARC record مش موجود","",""],["P2","DKIM is not turned on","الـ DKIM مش متفعّل","","dkim"],["P3","SPF ends with ~all (use -all when ready)","الـ SPF آخره ~all (استخدم -all لما تكون جاهز)","",""]]}
 };
 /* ---------------- search ---------------- */
 function norm(s){return String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\p{L}\p{N}.\-\s]/gu," ").replace(/\s+/g," ").trim();}
@@ -498,6 +493,185 @@ function smartSearch(q){q=String(q||"").trim();if(!q)return null;const code=find
   cs.forEach(c=>{const l=CONCEPTS[c]||[],r=l.indexOf(x.s.file);if(r===0)sc+=16;else if(r>0)sc+=10;});return {s:x.s,score:sc};}).filter(r=>r.score>=6).sort((a,b)=>b.score-a.score);
  const pv={};cs.forEach(c=>{const p=CONCEPT_PROBLEM[c];if(p)pv[p]=(pv[p]||0)+1;});const top=Object.keys(pv).sort((a,b)=>pv[b]-pv[a])[0];
  return {code,problem:top?PROBLEMS.find(p=>p.id===top):null,results:res};}
+/* M365 Support Toolkit - report renderer (same code on the website and inside the reports).
+   NEW: "What to do now" box. Every finding can carry its fix:
+     findings[].fixTool   = "Remove-PhishingEmails.ps1"  -> button that opens the tool page on the website
+     findings[].fixPortal = "Microsoft Defender > Policies > ..." and findings[].fixUrl = "https://..."  -> admin center way
+     findings[].priority  = "P1" | "P2" | "P3"
+   or the report can carry nextSteps:[{priority,title,why,tool,toolName,portal,url}]. Ticks are remembered on this PC. */
+window.TKRender=function(root,P,opts){
+opts=opts||{};
+var AR=opts.lang==='ar',site=opts.site||(typeof SITE_URL!=='undefined'?SITE_URL:'https://eg-cloud-support.github.io/M365-Support-Toolkit/');
+var W=AR?{todo:'\u2705 \u0627\u0639\u0645\u0644 \u0625\u064a\u0647 \u062f\u0644\u0648\u0642\u062a\u064a\u061f',tsub:'\u062e\u0637\u0629 \u0627\u0644\u0625\u0635\u0644\u0627\u062d \u0628\u0627\u0644\u062a\u0631\u062a\u064a\u0628. \u0639\u0644\u0651\u0645 \u0639\u0644\u0649 \u0643\u0644 \u062e\u0637\u0648\u0629 \u062a\u062e\u0644\u0635\u0647\u0627.',run:'\u26a1 \u0634\u063a\u0651\u0644',ui:'\ud83d\uddb1 \u0645\u0646 \u0627\u0644\u0640 Admin center',done:'\u062e\u0644\u0635',of:'\u0645\u0646',p:{P1:'\u0639\u0627\u062c\u0644',P2:'\u0645\u0647\u0645',P3:'\u062a\u062d\u0633\u064a\u0646'}}
+ :{todo:'\u2705 What to do now',tsub:'Your fix plan, most urgent first. Tick each step when it is done.',run:'\u26a1 Run',ui:'\ud83d\uddb1 Admin center',done:'done',of:'of',p:{P1:'Urgent',P2:'Important',P3:'Improve'}};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});};
+var nice=function(k){return String(k).replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,function(c){return c.toUpperCase();});};
+var forced=null,raw=P;
+var srcFind=Array.isArray(P&&P.findings)?P.findings:(P&&P.data&&Array.isArray(P.data.Findings)?P.data.Findings:[]);
+if(P&&!P.tool&&(P.report||P.findings)){
+ var fs=Array.isArray(P.findings)?P.findings:[],cnt={Critical:0,Warning:0,Healthy:0,Info:0};
+ fs.forEach(function(f){if(cnt[f.level]!=null)cnt[f.level]++;});
+ var Q={tool:String(P.generatedBy||'').replace(/^M365 Support Toolkit\s*/,''),version:'',title:(P.report||'Report')+(P.subject?' \u2013 '+P.subject:''),tenant:P.tenant||'',time:String(P.generated||'').replace(' ','T'),data:{},nextSteps:P.nextSteps};
+ Q.summary=fs.length?'Critical: '+cnt.Critical+'  Warning: '+cnt.Warning+'  Healthy: '+cnt.Healthy+'  Info: '+cnt.Info:'';
+ if(fs.length)Q.data.Findings=fs.map(function(f){return {Level:f.level,Finding:f.finding,Fix:f.fix||''};});
+ Object.keys(P.data||{}).forEach(function(k){Q.data[k]=P.data[k];});
+ forced=cnt.Critical?'ba':cnt.Warning?'wa':'';P=Q;
+}
+/* ---- build the fix plan ---- */
+var steps=[];
+function pr(x){x=String(x||'');if(/^P[123]$/i.test(x))return x.toUpperCase();if(/crit|high|problem|fail|bad/i.test(x))return 'P1';if(/warn|medium/i.test(x))return 'P2';return 'P3';}
+(Array.isArray(P.nextSteps)?P.nextSteps:[]).forEach(function(s){steps.push({p:pr(s.priority),t:s.title,w:s.why||'',tool:s.tool||'',tn:s.toolName||'',portal:s.portal||'',url:s.url||''});});
+if(!steps.length)srcFind.forEach(function(f){var lv=f.Level||f.level||'',tool=f.FixTool||f.fixTool||'',portal=f.FixPortal||f.fixPortal||'',url=f.FixUrl||f.fixUrl||'';
+ if(/^(ok|healthy|info|pass)/i.test(lv)&&!tool&&!portal)return;if(!tool&&!portal&&!(f.Fix||f.fix))return;
+ steps.push({p:f.priority||f.Priority?pr(f.priority||f.Priority):pr(lv),t:f.Check||f.Finding||f.finding||f.check||'',w:f.Fix||f.fix||'',tool:tool,tn:f.FixToolName||'',portal:portal,url:url});});
+steps.sort(function(a,b){return a.p.localeCompare(b.p);});
+var tname=function(f){if(opts.toolName){var n=opts.toolName(f);if(n)return n;}return String(f).replace(/\.ps1$/i,'');};
+var key='tk-todo-'+String((P.tool||'')+'|'+(P.time||'')+'|'+(P.title||''));
+var ticks={};try{ticks=JSON.parse(localStorage.getItem(key)||'{}');}catch(e){}
+var sum=String(P.summary||''),score=(sum.match(/Score:\s*(\d+)/i)||[])[1],verdict=(sum.match(/Verdict:\s*([^\n]+)/i)||[])[1]||'';
+var tone='';
+if(steps.some(function(s){return s.p==='P1';}))tone='ba';else if(forced!=null)tone=forced;else if(score!=null)tone=+score>=80?'':+score>=55?'wa':'ba';
+else if(/HIGH/i.test(verdict))tone='ba';else if(/MEDIUM|Problem(s)?:\s*[1-9]|Failed:\s*[1-9]|Errors:\s*[1-9]/i.test(verdict+' '+sum))tone='wa';else if(/Warning(s)?:\s*[1-9]/i.test(sum))tone='wa';
+var kpis=[];sum.split('\n').forEach(function(l){var m=l.match(/^([^:]{2,40}):\s*(.+)$/);if(m&&!/Verdict|Tenant|Score/i.test(m[1]))m[2].split(/\s{2,}/).forEach(function(part){var mm=part.match(/^([^:]+):\s*(.+)$/);if(mm)kpis.push([mm[1],mm[2]]);else kpis.push([m[1],part]);});});
+function level(v){v=String(v);if(/^(critical|high|problem|failed|fail|false|bad|no|missing|off|blocked|p1)\b/i.test(v))return 'c-ba';if(/^(medium|warning|warn|unknown|skipped|p=none|p2|none|softfail)/i.test(v))return 'c-wa';if(/^(healthy|ok|low|done|yes|true|on|success|active|removed|restored|enabled|pass|p3)\b/i.test(v))return 'c-ok';if(/^info/i.test(v))return 'c-in';return '';}
+var CHIP=/^(level|status|risk|result|mfa|enabled|dkim|spf|dmarc|compauth|priority)$/i,HIDE=/^(fixtool|fixportal|fixurl|fixtoolname)$/i,data=P.data||{},secs=[];
+Object.keys(data).forEach(function(k){var v=data[k];
+ if(Array.isArray(v))secs.push({t:nice(k),a:v});
+ else if(v&&typeof v==='object'){var ks=Object.keys(v);if(ks.every(function(x){return v[x]==null||typeof v[x]!=='object';}))secs.push({t:nice(k),kv:v,a:ks});else ks.forEach(function(x){secs.push({t:nice(x),a:Array.isArray(v[x])?v[x]:[v[x]]});});}
+ else if(typeof v==='string'&&v.length>40)secs.push({t:nice(k),tx:v,a:[v]});});
+var scal=Object.keys(data).filter(function(k){var v=data[k];return v!=null&&typeof v!=='object'&&!(typeof v==='string'&&v.length>40)&&!(score!=null&&/^score$/i.test(k));});
+var dark=opts.dark||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+var h='<div class="tkr'+(dark?' dark':'')+'"'+(AR?' dir="rtl"':'')+'><div class="hero '+tone+'"><div class="hrow">';
+if(score!=null){var c=2*Math.PI*42,off=c*(1-Math.min(100,+score)/100);h+='<div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="10"/><circle cx="48" cy="48" r="42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'"/></svg><b>'+esc(score)+'</b></div>';}
+h+='<div style="flex:1;min-width:200px"><small>M365 Support Toolkit'+(P.tool?' \u00b7 '+esc(P.tool):'')+(P.version?' v'+esc(P.version):'')+'</small><h1>'+esc(P.title||nice(String(P.tool||'Report').replace(/^[A-Za-z]+-/,'')))+'</h1><div class="meta">'+esc(P.tenant||'')+(P.runBy?' \u00b7 '+esc(P.runBy):'')+(P.time?' \u00b7 '+esc(new Date(P.time).toLocaleString()):'')+'</div>'+(verdict?'<div class="verdict">'+esc(verdict)+'</div>':'')+'</div></div>';
+h+='<div class="bar"><button type="button" data-a="print">Print / PDF</button><button type="button" data-a="copy">Copy JSON</button><button type="button" data-a="dl">Download JSON</button><button type="button" data-a="open">Open all</button></div></div>';
+if(steps.length){h+='<div class="todo"><h2>'+W.todo+'</h2><p class="tsub">'+W.tsub+' <b class="tdc"></b></p><div class="tdp"><i></i></div>'+steps.map(function(s,i){var id='s'+i+'-'+String(s.t).slice(0,30);
+ return '<label class="ns'+(ticks[id]?' done':'')+'"><input type="checkbox" data-id="'+esc(id)+'"'+(ticks[id]?' checked':'')+'><span class="pr '+s.p.toLowerCase()+'">'+esc(W.p[s.p]||s.p)+'</span><span class="nb"><span class="nt">'+esc(s.t)+'</span>'+(s.w?'<div class="nw">'+esc(s.w)+'</div>':'')+
+ '<span class="how">'+(s.tool?'<a class="tool" href="'+esc(site)+(AR?'?lang=ar':'')+'#/tool/'+encodeURIComponent(String(s.tool).replace(/\.ps1$/i,''))+'" target="_blank" rel="noopener">'+W.run+': '+esc(s.tn||tname(s.tool))+' \u2197</a>':'')+
+ (s.portal?(s.url?'<a class="ui" href="'+esc(s.url)+'" target="_blank" rel="noopener">'+W.ui+': '+esc(s.portal)+' \u2197</a>':'<span>'+W.ui+': '+esc(s.portal)+'</span>'):'')+'</span></span></label>';}).join('')+'</div>';}
+if(kpis.length||scal.length)h+='<div class="kpis">'+kpis.slice(0,8).map(function(x){return '<div class="kpi"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>';}).join('')+scal.slice(0,4).map(function(k){return '<div class="kpi"><b>'+esc(data[k])+'</b><span>'+esc(nice(k))+'</span></div>';}).join('')+'</div>';
+h+='<div class="find"><input type="search" placeholder="Search everything in this report..." aria-label="Search the report"></div>';
+secs.forEach(function(s,si){
+ var a=s.a.filter(function(x){return x!=null;}),objs=!s.kv&&a.length&&a.every(function(x){return typeof x==='object'&&!Array.isArray(x);}),bad=0,warn=0;
+ if(objs)a.forEach(function(r){Object.keys(r).forEach(function(c){if(CHIP.test(c)){var l=level(r[c]);if(l==='c-ba')bad++;else if(l==='c-wa')warn++;}});});
+ h+='<details class="sec"'+(si<3||bad?' open':'')+'><summary>'+esc(s.t)+' <span class="n">'+a.length+'</span><span class="dots">'+(bad?'<span class="chip c-ba">'+bad+'</span>':'')+(warn?'<span class="chip c-wa">'+warn+'</span>':'')+'</span></summary>';
+ if(s.kv)h+='<div class="kv">'+s.a.map(function(k){var v=s.kv[k],l=/^(yes|no|true|false|on|off|enabled|blocked)$/i.test(String(v))?level(v):'';return '<div>'+esc(k)+'</div><div>'+(l?'<span class="chip '+l+'">'+esc(v)+'</span>':esc(v))+'</div>';}).join('')+'</div>';
+ else if(s.tx!=null)h+='<div class="empty" style="white-space:pre-wrap;color:inherit">'+esc(s.tx)+'</div>';
+ else if(!a.length)h+='<div class="empty">Nothing found.</div>';
+ else if(objs){var cols=[];a.forEach(function(r){Object.keys(r).forEach(function(c){if(cols.indexOf(c)<0&&c.charAt(0)!=='_'&&!HIDE.test(c))cols.push(c);});});
+  h+='<div class="tw"><table><thead><tr>'+cols.map(function(c,ci){return '<th data-c="'+ci+'">'+esc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+a.map(function(r){return '<tr>'+cols.map(function(c){var v=r[c];if(Array.isArray(v))v=v.join(', ');else if(v&&typeof v==='object')v=JSON.stringify(v);var l=CHIP.test(c)?level(v):'';return '<td>'+(CHIP.test(c)&&v!==''&&v!=null?'<span class="chip '+l+'">'+esc(v)+'</span>':esc(v))+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';}
+ else h+='<div class="kv">'+a.map(function(v,i){return '<div>'+(i+1)+'</div><div>'+esc(typeof v==='object'?JSON.stringify(v):v)+'</div>';}).join('')+'</div>';
+ h+='</details>';});
+h+='<div class="foot">Made with M365 Support Toolkit \u00b7 This page works offline and does not send your data anywhere.</div></div>';
+root.innerHTML=h;var R=root.querySelector('.tkr'),json=JSON.stringify(raw,null,2);
+function prog(){var bx=R.querySelectorAll('.todo input');if(!bx.length)return;var d=0;bx.forEach(function(b){if(b.checked)d++;});R.querySelector('.tdp i').style.width=(100*d/bx.length)+'%';R.querySelector('.tdc').textContent='('+d+' '+W.of+' '+bx.length+' '+W.done+')';}
+R.querySelectorAll('.todo input').forEach(function(b){b.addEventListener('change',function(){ticks[b.getAttribute('data-id')]=b.checked;b.closest('.ns').classList.toggle('done',b.checked);try{localStorage.setItem(key,JSON.stringify(ticks));}catch(e){}prog();});});prog();
+R.querySelector('.bar').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-a');
+ if(a==='print')window.print();
+ if(a==='open')R.querySelectorAll('details.sec').forEach(function(d){d.open=true;});
+ if(a==='dl'){var u=URL.createObjectURL(new Blob([json],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=(P.tool||'Report')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u);},3000);}
+ if(a==='copy'){var done=function(){b.textContent='Copied \u2713';setTimeout(function(){b.textContent='Copy JSON';},1800);};var fb=function(){var t=document.createElement('textarea');t.value=json;document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(x){}t.remove();};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(json).then(done,fb);else fb();}});
+var inp=R.querySelector('.find input');inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase();R.querySelectorAll('details.sec').forEach(function(d){var hit=0;d.querySelectorAll('tbody tr').forEach(function(r){var ok=!q||r.textContent.toLowerCase().indexOf(q)>-1;r.style.display=ok?'':'none';if(ok)hit++;});var all=d.textContent.toLowerCase().indexOf(q)>-1;d.style.display=(!q||hit||all)?'':'none';if(q&&(hit||all))d.open=true;});});
+R.querySelectorAll('th').forEach(function(th){th.addEventListener('click',function(){var tb=th.closest('table').tBodies[0],i=+th.getAttribute('data-c'),dir=th.getAttribute('data-d')==='1'?-1:1;th.setAttribute('data-d',dir===1?'1':'0');var rows=[].slice.call(tb.rows);rows.sort(function(x,y){var p=x.cells[i].textContent,q=y.cells[i].textContent,np=parseFloat(p),nq=parseFloat(q);return (!isNaN(np)&&!isNaN(nq)?np-nq:p.localeCompare(q))*dir;});rows.forEach(function(r){tb.appendChild(r);});});});
+};
+const T = {
+ en:{nav_home:"Home",nav_problems:"Problems",nav_tools:"All tools",nav_reports:"Report viewer",nav_help:"How it works",lang_btn:"عربي",
+  pill:"Free · Safe · Open code",h1:'Fix Microsoft 365 problems <span class="grad">step by step</span>.',
+  lead:"Pick your problem. You get what to do right now and the tools to run, in order. Every result tells you how to fix it.",
+  search_ph:"Describe the problem or paste an error code...",try:"Try:",ex:["phishing email","user can't sign in","AADSTS50126","email bounced 5.1.8","new phone","shared mailbox access"],
+  wiz_btn:"🧭 Not sure? Answer 2 questions",
+  sr_code:"Error code",sr_best:"Best match",sr_none:"Nothing matches yet. Try simpler words, or pick a problem below.",sr_prob:"Looks like:",open_steps:"Open the steps",
+  start_eyebrow:"Start here",start_title:"What do you need help with?",start_sub:"The most common problems. Each one has quick tips and a step-by-step plan.",steps_n:"{n} steps",all_problems:"All {n} problems →",
+  areas_eyebrow:"Browse tools",areas_title:"Tools by Microsoft 365 service",areas_sub:"Every tool lives in one main section.",tools_n:"{n} tools",
+  f1t:"Check only",f1d:"🟢 Check tools only read information. They never change anything.",f2t:"Safe fixes",f2d:"🟠 Fix tools show a preview, save a BACKUP and ask you to type a number first.",f3t:"Tells you what to do",f3d:"Every report ends with a fix plan: the tool to run, or where to click in the admin center.",f4t:"Try before you run",f4d:"Press ▶ See how it runs on any tool to watch a demo with sample data.",
+  home:"Home",all:"All",t_Check:"🟢 Check only",t_Fix:"🟠 Makes changes",readonly:"🟢 Check only",changes:"🟠 Makes changes",new:"New",
+  usewhen:"Use it when",learn_Check:"What you'll find out",learn_Fix:"What it does",role:"Role",time:"Time",updated:"Updated",version:"Version",scope:"Works on",report:"Report",
+  need:"You'll need",lic:"License",anyplan:"Any Microsoft 365 plan",
+  download:"Download",code:"View code",copylink:"Copy link",copied:"Link copied ✓",next:"Next step:",empty:"No tools here for this filter.",other_areas:"Other areas:",details:"Details",
+  sim_btn:"▶ See how it runs",add_b:"＋ Add to bundle",in_b:"✓ In bundle",
+  pr_title:"What's the problem?",pr_sub:"Pick your problem. You'll get quick tips and the tools to run, in order.",tips_title:"Do this right now",plan_title:"Step-by-step plan",plan_sub:"Run the tools in this order. Skip a step if it does not apply.",
+  share_steps:"🔗 Copy link to these steps",print_steps:"🖨 Print",step:"Step",other_tools:"Other tools that can help",
+  bun_t:"Download the whole plan in one file",bun_d:"One ZIP with all {n} tools and a Start menu that runs them in order.",bun_btn:"⬇ Download plan (ZIP)",
+  cart_n:"{n} selected",cart_dl:"⬇ Download ZIP",cart_clear:"Clear",zip_wait:"Preparing the ZIP...",zip_ok:"ZIP downloaded ✓ Extract it, then right-click Start.ps1 > Run with PowerShell.",zip_err:"Could not prepare the ZIP here. Open the site from its real address and try again.",
+  tl_title:"All tools",tl_sub:"Filter by section or type. Click a tool to see details, a demo and the download.",tl_ph:"Filter tools...",
+  rv_eyebrow:"Report viewer",rv_title:"Open any report in your browser",rv_sub:"Every tool saves a .json file with its report. Drop it here to get an interactive view with the fix plan: search, sort, print or save as PDF.",
+  rv_drop:"Drop a report file here",rv_or:".json file, or the .html web report",rv_pick:"Choose a file",rv_sample:"Show a sample",rv_err:"This file is not a toolkit report. Choose the .json file from the report folder.",rv_private:"🔒 The file is read on this PC only. Nothing is uploaded.",rv_close:"Close report",
+  hw_eyebrow:"How it works",hw_title:"Just 4 steps",hw_sub:"No coding and no setup. Every tool prepares PowerShell by itself and only closes when you press Enter.",
+  s1t:"Download",s1d:"Open the tool and click Download.",s2t:"Run",s2d:"Right-click the file and choose Run with PowerShell.",s3t:"Sign in",s3d:"First time only: type Y to install what is needed. Then sign in with an admin account.",s4t:"Follow the fix plan",s4d:"The report opens by itself and tells you what to do next. Saved in Desktop\\M365 Toolkit Reports.",
+  fx_title:"Fix tools are safe by design",fx_sub:"Every Fix tool follows the same safety steps:",
+  fx:[["Preview first","See exactly what will change. Nothing changes yet."],["Automatic backup","Current settings are saved to a BACKUP file first."],["Test on one","Apply to ONE first, check it, then continue."],["Type to confirm","You type the number (for example 37), not just Y."],["Colored warnings","Yellow = a change. Red = hard or impossible to undo."],["Safety stop","5 errors in a row and the tool stops and asks you."],["Change log","Who changed what and when, in Change log.csv."],["Undo","Run the tool again, choose Undo, and drag in the BACKUP file."]],
+  mu_title:"One user or hundreds",mu_sub:"Tools that work on users or mailboxes ask who you want to check:",mu:[["One","Type one email address."],["Several","Type addresses separated by commas."],["From a file","Drag a CSV, Excel or TXT file."],["A group","All members, including nested groups."],["Everyone","All users or mailboxes in the tenant."]],
+  faq_title:"Common questions",faq:[
+   ["I've never used PowerShell on this PC. Will it work?","Yes. The first run turns on TLS 1.2, allows scripts in that window only, and installs the official Microsoft modules for your Windows account only. No admin rights on the PC are needed."],
+   ["Windows says the file is blocked","Right-click the file > Properties > tick Unblock > OK. Plans downloaded as a ZIP unblock their own files when you run Start.ps1."],
+   ["Which admin role do I need?","Each tool shows its role. Global Reader is enough for most Check tools. Fix tools need a role that can make the change."],
+   ["Which license does my tenant need?","Most tools work with any Microsoft 365 plan. Sign-in history and Conditional Access need Entra ID P1 (in Microsoft 365 Business Premium, E3 and E5). Risky users needs Entra ID P2 (in E5). Link clicks need Defender for Office 365 Plan 2. The admin running the tool does not need a license, only the role."],
+   ["Where is the report saved?","In Desktop\\M365 Toolkit Reports, one folder per run: an Excel or CSV report, a web page, a .json file and an activity log. Fix tools also save a BACKUP and a Change log."],
+   ["Is the demo (See how it runs) real?","No. It plays inside this page with sample data from a made-up company (Contoso). It never connects to any tenant."],
+   ["Does any data leave my PC?","No. The tools talk only to Microsoft 365 with your own sign-in. Reports are saved on your PC, and the Report viewer reads files locally."],
+   ["How do I undo a Fix tool?","Run the same tool again, choose Undo, and drag in the file whose name starts with BACKUP. You will see a preview and must type the number to confirm."],
+   ["It says to close all PowerShell windows","An older module is open in another window. Close every PowerShell window and run the tool again."],
+   ["Some sections say Skipped","Those checks need a license such as Entra ID P1, or a permission the signed-in account does not have. Everything else still runs."]],
+  m_title:"Downloading",m_role:"Admin role",m_time:"Takes",m_fix:"⚠ This tool makes changes. It shows a preview, saves a BACKUP and asks you to type a number before any change.",
+  m_s1t:"Run it",m_s1d:"Open your Downloads folder, right-click the file and choose Run with PowerShell.",m_s2t:"Sign in",m_s2d:"First time only: type Y to install what is needed. Then sign in with an admin account.",m_s2lt:"No sign-in",m_s2l:"Run it on the PC that has the problem, signed in to Windows as that user. Then type the user's email address.",m_s3t:"Follow the fix plan",m_s3d:"The report opens by itself with a 'What to do now' list. Saved in Desktop\\M365 Toolkit Reports.",m_block:"Windows says the file is blocked? Right-click it > Properties > tick Unblock > OK.",m_copy:"📋 Copy the steps",m_ok:"Got it",m_copied:"Steps copied ✓",
+  sim_t:"Demo",sim_note:"<b>Demo with sample data.</b> Nothing connects to any tenant.",sim_next:"Next ▶",sim_auto:"⏵ Play",sim_pause:"⏸ Pause",sim_again:"↺ Again",sim_report:"📊 Open the sample report",sim_close:"Close",
+  sim_c:["The tool starts and prepares PowerShell by itself.","You sign in with an admin account.","It asks a few simple questions.","It checks everything and shows progress.","It shows exactly what will change. Nothing has changed yet.","You type the number to confirm, and it saves a BACKUP first.","It tells you what to do next, and saves the report."],
+  wz_t:"Find the right plan",wz_q1:"What is happening?",wz_q2:"Which one is closest?",wz_back:"← Back",
+  wz:[["📧","Something with email",[["📭","An email didn't arrive","mail"],["📤","Can't send outside / goes to spam","send"],["🎣","Suspicious or phishing email","phish"],["📦","Mailbox is full","full"],["🗝️","Shared mailbox or calendar access","access"],["🖥️","Outlook keeps asking for password","outlook"]]],
+      ["🔐","Sign-in or MFA",[["🔐","A user can't sign in","signin"],["📱","New phone or lost MFA","mfa"],["🔄","AD changes don't show in Microsoft 365","sync"]]],
+      ["🚨","A security worry",[["🚨","An account may be hacked","hack"],["🎣","A phishing email came in","phish"],["🩺","I want a full security check","health"]]],
+      ["👋","People and licenses",[["👋","An employee is leaving","leave"],["🎫","Licenses are missing or wasted","lic"]]],
+      ["📁","Teams, SharePoint or OneDrive",[["👥","Review Teams and sharing","collab"],["📦","Storage is full","full"]]],
+      ["🌐","Domain or DNS","dns"],["🩺","Check everything","health"]]},
+ ar:{nav_home:"الرئيسية",nav_problems:"المشاكل",nav_tools:"كل الأدوات",nav_reports:"عارض التقارير",nav_help:"إزاي بيشتغل",lang_btn:"English",
+  pill:"مجاني · آمن · الكود مفتوح",h1:'حل مشاكل Microsoft 365 <span class="grad">خطوة بخطوة</span>.',
+  lead:"اختار مشكلتك، وهتعرف تعمل إيه دلوقتي والأدوات اللي تشغّلها بالترتيب. وكل نتيجة بتقولك تحلها إزاي.",
+  search_ph:"اكتب المشكلة بكلامك أو الصق كود الـ Error...",try:"جرّب:",ex:["ميل مشبوه","اليوزر مش عارف يدخل","AADSTS50126","الميل رجع 5.1.8","موبايل جديد","صلاحيات شيرد"],
+  wiz_btn:"🧭 مش متأكد؟ جاوب على سؤالين",
+  sr_code:"كود الـ Error",sr_best:"الأنسب",sr_none:"مفيش نتيجة مناسبة. جرّب كلام أبسط، أو اختار مشكلة من تحت.",sr_prob:"شكلها:",open_steps:"افتح الخطوات",
+  start_eyebrow:"ابدأ من هنا",start_title:"محتاج مساعدة في إيه؟",start_sub:"أكتر المشاكل اللي بتحصل. كل واحدة فيها نصايح سريعة وخطة خطوة بخطوة.",steps_n:"{n} خطوات",all_problems:"كل المشاكل ({n}) ←",
+  areas_eyebrow:"تصفّح الأدوات",areas_title:"الأدوات حسب خدمة Microsoft 365",areas_sub:"كل أداة ليها مكان رئيسي واحد.",tools_n:"{n} أدوات",
+  f1t:"فحص بس",f1d:"🟢 أدوات الفحص بتقرا المعلومات بس، ومبتغيّرش أي حاجة.",f2t:"إصلاح آمن",f2d:"🟠 أدوات الإصلاح بتعرض Preview، وبتحفظ BACKUP، وبتطلب تكتب رقم الأول.",f3t:"بتقولك تعمل إيه",f3d:"كل تقرير في آخره خطة إصلاح: الأداة اللي تشغّلها، أو تدوس فين في الـ Admin center.",f4t:"جرّب قبل ما تشغّل",f4d:"دوس ▶ شوف هتشتغل إزاي على أي أداة، وهتشوف عرض تجريبي ببيانات تجريبية.",
+  home:"الرئيسية",all:"الكل",t_Check:"🟢 فحص بس",t_Fix:"🟠 بتغيّر حاجات",readonly:"🟢 فحص بس",changes:"🟠 بتغيّر حاجات",new:"جديد",
+  usewhen:"استخدمها لما",learn_Check:"هتعرف منها",learn_Fix:"بتعمل إيه",role:"الصلاحية",time:"الوقت",updated:"آخر تحديث",version:"النسخة",scope:"بتشتغل على",report:"التقرير",
+  need:"هتحتاج",lic:"اللايسنس",anyplan:"أي باقة Microsoft 365",
+  download:"تحميل",code:"شوف الكود",copylink:"انسخ اللينك",copied:"اتنسخ اللينك ✓",next:"الخطوة الجاية:",empty:"مفيش أدوات بالفلتر ده.",other_areas:"أقسام تانية:",details:"التفاصيل",
+  sim_btn:"▶ شوف هتشتغل إزاي",add_b:"＋ ضيفها للحزمة",in_b:"✓ في الحزمة",
+  pr_title:"مشكلتك إيه؟",pr_sub:"اختار مشكلتك، وهيظهرلك نصايح سريعة والأدوات اللي تشغّلها بالترتيب.",tips_title:"اعمل ده دلوقتي",plan_title:"الخطة خطوة بخطوة",plan_sub:"شغّل الأدوات بالترتيب ده، وعدّي أي خطوة مش محتاجها.",
+  share_steps:"🔗 انسخ لينك الخطوات دي",print_steps:"🖨 طباعة",step:"خطوة",other_tools:"أدوات تانية ممكن تساعد",
+  bun_t:"نزّل الخطة كلها في ملف واحد",bun_d:"ملف ZIP فيه الـ {n} أدوات، ومعاهم Start menu بيشغّلهم بالترتيب.",bun_btn:"⬇ نزّل الخطة (ZIP)",
+  cart_n:"{n} متختارة",cart_dl:"⬇ نزّل ZIP",cart_clear:"امسح",zip_wait:"بجهّز الـ ZIP...",zip_ok:"الـ ZIP نزل ✓ فكّه، وبعدين Right-click على Start.ps1 > Run with PowerShell.",zip_err:"مقدرتش أجهّز الـ ZIP هنا. افتح الموقع من عنوانه الحقيقي وجرّب تاني.",
+  tl_title:"كل الأدوات",tl_sub:"فلتر حسب القسم أو النوع. دوس على أي أداة تشوف التفاصيل والعرض التجريبي والتحميل.",tl_ph:"دوّر في الأدوات...",
+  rv_eyebrow:"عارض التقارير",rv_title:"افتح أي تقرير في المتصفح",rv_sub:"كل أداة بتحفظ ملف .json فيه التقرير. اسحبه هنا وهيظهرلك تقرير تفاعلي ومعاه خطة الإصلاح: بحث، وترتيب، وطباعة أو حفظ PDF.",
+  rv_drop:"اسحب ملف التقرير هنا",rv_or:"ملف .json، أو صفحة الـ .html بتاعة التقرير",rv_pick:"اختار ملف",rv_sample:"اعرض مثال",rv_err:"الملف ده مش تقرير من الأدوات. اختار ملف الـ .json من فولدر التقرير.",rv_private:"🔒 الملف بيتقري على الجهاز ده بس، ومفيش حاجة بتترفع.",rv_close:"اقفل التقرير",
+  hw_eyebrow:"إزاي بيشتغل",hw_title:"4 خطوات بس",hw_sub:"مش محتاج تكون مبرمج ولا تجهّز حاجة. كل أداة بتجهّز الـ PowerShell لوحدها، ومش بتقفل غير لما تدوس Enter.",
+  s1t:"حمّل",s1d:"افتح الأداة ودوس تحميل.",s2t:"شغّل",s2d:"اعمل Right-click على الملف واختار Run with PowerShell.",s3t:"Sign in",s3d:"أول مرة بس: اكتب Y علشان يسطّب اللي محتاجه، وبعدين ادخل بحساب Admin.",s4t:"امشي على خطة الإصلاح",s4d:"التقرير بيفتح لوحده وبيقولك تعمل إيه بعد كده. وبيتحفظ في Desktop\\M365 Toolkit Reports.",
+  fx_title:"أدوات الـ Fix معمولة علشان تبقى آمنة",fx_sub:"كل أداة Fix ماشية على نفس خطوات الأمان:",
+  fx:[["Preview الأول","تشوف بالظبط إيه اللي هيتغيّر، ولسه مفيش حاجة اتغيّرت."],["Backup لوحده","الإعدادات الحالية بتتحفظ في ملف BACKUP الأول."],["جرّب على واحد","طبّق على واحد الأول، واتأكد، وبعدين كمّل."],["اكتب الرقم للتأكيد","بتكتب العدد بنفسك (مثلًا 37)، مش مجرد Y."],["تحذيرات ملوّنة","الأصفر = تغيير. والأحمر = صعب أو مستحيل يترجع."],["وقفة أمان","لو حصل 5 Errors ورا بعض، الأداة بتقف وتسألك."],["Change log","مين غيّر إيه وإمتى، في Change log.csv."],["Undo","شغّل الأداة تاني، واختار Undo، واسحب ملف الـ BACKUP."]],
+  mu_title:"يوزر واحد أو المئات",mu_sub:"الأدوات اللي بتشتغل على يوزرز أو Mailboxes بتسألك عايز تعمل Check على مين:",mu:[["واحد","اكتب إيميل واحد."],["كذا واحد","اكتب الإيميلات وافصل بينهم بـ Comma."],["من ملف","اسحب ملف CSV أو Excel أو TXT."],["Group","كل الأعضاء، ومعاهم الـ Groups اللي جواها."],["الكل","كل اليوزرز أو الـ Mailboxes في الـ Tenant."]],
+  faq_title:"أسئلة شائعة",faq:[
+   ["عمري ما استخدمت PowerShell على الجهاز ده، هيشتغل؟","أيوه. أول مرة بيشغّل TLS 1.2، وبيسمح بالـ Scripts في الشباك ده بس، وبيسطّب الـ Modules الرسمية من Microsoft على حساب الـ Windows بتاعك بس. مش محتاج صلاحيات Admin على الجهاز."],
+   ["Windows بيقول إن الملف Blocked","اعمل Right-click على الملف > Properties > علّم على Unblock > OK. والخطط اللي بتنزل ZIP بتفك الحظر عن ملفاتها لوحدها لما تشغّل Start.ps1."],
+   ["محتاج صلاحية Admin إيه؟","كل أداة مكتوب عليها الصلاحية. Global Reader بيكفي لأغلب أدوات الـ Check، وأدوات الـ Fix محتاجة صلاحية تقدر تعمل التغيير."],
+   ["الـ Tenant محتاج أنهي لايسنس؟","أغلب الأدوات بتشتغل مع أي باقة Microsoft 365. سجل الدخول والـ Conditional Access محتاجين Entra ID P1 (موجود في Business Premium وE3 وE5). اليوزرز المعرضين للخطر محتاجة Entra ID P2 (موجود في E5). ضغطات اللينكات محتاجة Defender for Office 365 Plan 2. الأدمن اللي بيشغّل الأداة مش محتاج لايسنس، محتاج الصلاحية بس."],
+   ["التقرير بيتحفظ فين؟","في Desktop\\M365 Toolkit Reports، فولدر لكل مرة: تقرير Excel أو CSV، وصفحة Web، وملف .json، وActivity log. وأدوات الـ Fix بتحفظ كمان BACKUP وChange log."],
+   ["العرض التجريبي (شوف هتشتغل إزاي) حقيقي؟","لأ. بيشتغل جوه الصفحة دي ببيانات شركة وهمية (Contoso)، ومش بيتصل بأي Tenant خالص."],
+   ["هل في بيانات بتخرج من جهازي؟","لأ. الأدوات بتكلّم Microsoft 365 بس بالـ Sign in بتاعك. التقارير بتتحفظ على جهازك، وعارض التقارير بيقرا الملفات على الجهاز."],
+   ["أعمل Undo لأداة Fix إزاي؟","شغّل نفس الأداة تاني، واختار Undo، واسحب الملف اللي اسمه بيبدأ بـ BACKUP. هيعرضلك Preview، ولازم تكتب الرقم علشان تأكد."],
+   ["بيقولي اقفل كل شبابيك الـ PowerShell","في Module قديم مفتوح في شباك تاني. اقفل كل الشبابيك وشغّل الأداة تاني."],
+   ["في أجزاء مكتوب عليها Skipped","الفحوصات دي محتاجة لايسنس زي Entra ID P1، أو صلاحية مش موجودة عند الحساب. وباقي الفحوصات بتشتغل عادي."]],
+  m_title:"جاري التحميل",m_role:"الصلاحية",m_time:"بياخد",m_fix:"⚠ الأداة دي بتغيّر حاجات. بتعرض Preview، وبتحفظ BACKUP، وبتطلب تكتب رقم قبل أي تغيير.",
+  m_s1t:"شغّلها",m_s1d:"افتح فولدر Downloads، واعمل Right-click على الملف واختار Run with PowerShell.",m_s2t:"Sign in",m_s2d:"أول مرة بس: اكتب Y علشان يسطّب اللي محتاجه، وبعدين ادخل بحساب Admin.",m_s2lt:"من غير Sign in",m_s2l:"شغّلها على الجهاز اللي فيه المشكلة، واليوزر نفسه عامل Sign in على Windows، وبعدين اكتب إيميله.",m_s3t:"امشي على خطة الإصلاح",m_s3d:"التقرير بيفتح لوحده وفيه لستة «اعمل إيه دلوقتي؟». وبيتحفظ في Desktop\\M365 Toolkit Reports.",m_block:"Windows قال إن الملف Blocked؟ Right-click > Properties > علّم على Unblock > OK.",m_copy:"📋 انسخ الخطوات",m_ok:"تمام",m_copied:"اتنسخت الخطوات ✓",
+  sim_t:"عرض تجريبي",sim_note:"<b>عرض تجريبي ببيانات تجريبية.</b> مفيش اتصال بأي Tenant.",sim_next:"التالي ▶",sim_auto:"⏵ تشغيل",sim_pause:"⏸ إيقاف",sim_again:"↺ من الأول",sim_report:"📊 افتح التقرير التجريبي",sim_close:"اقفل",
+  sim_c:["الأداة بتبدأ وبتجهّز الـ PowerShell لوحدها.","بتعمل Sign in بحساب Admin.","بتسألك كام سؤال بسيط.","بتفحص كل حاجة وبتعرضلك هي فين.","بتعرضلك بالظبط إيه اللي هيتغيّر. لسه مفيش حاجة اتغيّرت.","بتكتب الرقم علشان تأكد، وبتحفظ BACKUP الأول.","بتقولك تعمل إيه بعد كده، وبتحفظ التقرير."],
+  wz_t:"لاقي الخطة المناسبة",wz_q1:"إيه اللي حاصل؟",wz_q2:"أنهي واحدة أقرب؟",wz_back:"→ رجوع",
+  wz:[["📧","حاجة في الإيميل",[["📭","ميل موصلش","mail"],["📤","مش بيبعت لبرّه / بيروح Spam","send"],["🎣","ميل مشبوه أو Phishing","phish"],["📦","الـ Mailbox مليان","full"],["🗝️","صلاحيات Shared mailbox أو Calendar","access"],["🖥️","Outlook بيفضل يطلب باسورد","outlook"]]],
+      ["🔐","الدخول أو الـ MFA",[["🔐","يوزر مش عارف يدخل","signin"],["📱","موبايل جديد أو الـ MFA ضاع","mfa"],["🔄","تغييرات الـ AD مش بتظهر","sync"]]],
+      ["🚨","قلقان على الأمان",[["🚨","أكونت ممكن يكون اتسرق","hack"],["🎣","جالنا ميل Phishing","phish"],["🩺","عايز فحص أمان شامل","health"]]],
+      ["👋","الموظفين واللايسنسز",[["👋","موظف ماشي","leave"],["🎫","لايسنسز ناقصة أو متضيّعة","lic"]]],
+      ["📁","Teams أو SharePoint أو OneDrive",[["👥","مراجعة Teams والمشاركة","collab"],["📦","المساحة مليانة","full"]]],
+      ["🌐","الدومين أو الـ DNS","dns"],["🩺","افحص كل حاجة","health"]]}
+};
 /* ---------------- app ---------------- */
 (function(){
 const $=id=>document.getElementById(id),root=document.documentElement,app=$("app");
@@ -506,106 +680,218 @@ const base=f=>f.replace(/\.ps1$/i,""),byFile=f=>SCRIPTS.find(s=>s.file===f),byBa
 const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 const repo="https://github.com/"+GITHUB_USER+"/"+REPO_NAME,params=new URLSearchParams(location.search);
 let lang=params.get("lang")||store.get("tk-lang")||((navigator.language||"").toLowerCase().startsWith("ar")?"ar":"en");if(lang!=="ar")lang="en";
-const L=()=>T[lang];let typeF="All",qText="",payload=null;
+const L=()=>T[lang];let typeF="All",qText="",payload=null,tlQ="",tlArea="all",tlType="All";
+let cart=[];try{cart=JSON.parse(store.get("tk-cart")||"[]").filter(f=>byFile(f));}catch(e){cart=[];}
 const MON={en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],ar:["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]};
 const fmtDate=d=>{const p=String(d||"").split("-");return p.length===3?(+p[2])+" "+MON[lang][(+p[1])-1]+" "+p[0]:"";};
 const LATIN=/[A-Za-z0-9][\w .:\-\\\/+%&@#=~'>]*[A-Za-z0-9%]|[A-Za-z0-9]/g;
-function isolate(el){if(!el||lang!=="ar")return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentNode;if(!p||p.closest(".tkr,code,bdi,script,style,input"))return NodeFilter.FILTER_REJECT;return /[A-Za-z0-9]/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+function isolate(el){if(!el||lang!=="ar")return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentNode;if(!p||p.closest(".tkr,code,bdi,script,style,input,.term,textarea"))return NodeFilter.FILTER_REJECT;return /[A-Za-z0-9]/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
  const ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(n=>{const t=n.nodeValue,fr=document.createDocumentFragment();let last=0,m;LATIN.lastIndex=0;while((m=LATIN.exec(t))){if(m.index>last)fr.appendChild(document.createTextNode(t.slice(last,m.index)));const b=document.createElement("bdi");b.dir="ltr";b.textContent=m[0];fr.appendChild(b);last=m.index+m[0].length;}if(last<t.length)fr.appendChild(document.createTextNode(t.slice(last)));n.parentNode.replaceChild(fr,n);});}
-let tt;function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2600);}
+let tt;function toast(msg,ms){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),ms||2600);}
 function copyText(text,msg){const done=()=>toast(msg),fb=()=>{const t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");done();}catch(e){prompt("Copy:",text);}t.remove();};if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(done,fb);else fb();}
 const pageUrl=h=>location.origin+location.pathname+(lang==="ar"?"?lang=ar":"")+h;
-const typeTag=s=>s.type==="Fix"?'<span class="tag ch">⚠ '+L().changes+'</span>':'<span class="tag ro">'+L().readonly+'</span>';
+const typeTag=s=>s.type==="Fix"?'<span class="tag ch">'+L().changes+'</span>':'<span class="tag ro">'+L().readonly+'</span>';
 const dlBtn=(s,cls)=>'<a class="btn primary '+(cls||"")+'" href="'+encodeURIComponent(s.file)+'" download="'+esc(s.file)+'" data-dl="'+esc(s.file)+'">⬇ '+L().download+'</a>';
-const probCard=(x,on)=>'<a class="pc'+(on?" on":"")+(x.hot&&!on?" hot":"")+'" href="#/problems/'+(on?"":x.id)+'"><span class="e" aria-hidden="true">'+x.icon+'</span><span><b>'+esc(x[lang])+'</b><small>'+L().steps_n.replace("{n}",(PLANS[x.id]||[]).length)+'</small></span></a>';
+const simBtn=(s,cls)=>'<button type="button" class="btn sim '+(cls||"")+'" data-sim="'+esc(s.file)+'">'+L().sim_btn+'</button>';
+const cartBtn=s=>{const on=cart.includes(s.file);return '<button type="button" class="btn'+(on?" inb":"")+'" data-cart="'+esc(s.file)+'">'+(on?L().in_b:L().add_b)+'</button>';};
+const licOf=s=>(LICS[s.file]||{})[lang]||L().anyplan;
+const needLine=s=>{const t=L();return '<div class="need"><span><b>'+t.need+':</b></span><span>🔑 '+esc(s.role)+'</span><span>🎫 '+esc(licOf(s))+'</span><span>⏱ '+esc(s.time[lang])+'</span></div>';};
+const probCard=(x,on,big)=>'<a class="pc'+(on?" on":"")+(big?" big":"")+'" href="#/problems/'+(on?"":x.id)+'"><span class="e" aria-hidden="true">'+x.icon+'</span><span><b>'+esc(x[lang])+'</b><small>'+L().steps_n.replace("{n}",(PLANS[x.id]||[]).length)+'</small></span></a>';
+const searchBox=()=>{const t=L();return '<div class="searchrow"><label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" dir="auto" autocomplete="off" placeholder="'+esc(t.search_ph)+'" value="'+esc(qText)+'"></label><button type="button" class="wizbtn" data-wiz="1">'+t.wiz_btn+'</button></div>'+
+ '<div class="examples"><span>'+t.try+'</span>'+t.ex.map(x=>'<button type="button" class="ex">'+esc(x)+'</button>').join("")+'</div><div class="sr" id="sr" aria-live="polite"></div>';};
 /* ----- pages ----- */
-function pageHome(){const t=L();
- return '<header class="hero"><div class="container"><span class="badge-top"><span class="dot"></span>'+t.pill+'</span><h1>'+t.h1+'</h1><p class="lead">'+t.lead+'</p>'+
- '<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" dir="auto" autocomplete="off" placeholder="'+esc(t.search_ph)+'" value="'+esc(qText)+'"></label>'+
- '<div class="examples"><span>'+t.try+'</span>'+t.ex.map(x=>'<button type="button" class="ex">'+esc(x)+'</button>').join("")+'</div><div class="sr" id="sr" aria-live="polite"></div></div></header>'+
- '<section id="start"><div class="container"><div class="head"><div class="eyebrow">'+t.start_eyebrow+'</div><h2>'+t.start_title+'</h2><p class="sub">'+t.start_sub+'</p></div><div class="probs">'+PROBLEMS.map(x=>probCard(x,false)).join("")+'</div></div></section>'+
- '<section id="areas"><div class="container"><div class="head"><div class="eyebrow">'+t.areas_eyebrow+'</div><h2>'+t.areas_title+'</h2><p class="sub">'+t.areas_sub+'</p></div><div class="areas">'+
- AREAS.map(a=>'<a class="area" href="#/area/'+a.id+'"><span class="ai" aria-hidden="true">'+a.icon+'</span><b>'+esc(a[lang])+'</b><p>'+esc(lang==="ar"?a.dar:a.den)+'</p><span class="cnt">'+t.tools_n.replace("{n}",SCRIPTS.filter(s=>s.cats.includes(a.id)).length)+' →</span></a>').join("")+'</div></div></section>'+
- '<section><div class="container"><div class="feats">'+[["🔍",t.f1t,t.f1d],["🛡️",t.f2t,t.f2d],["📊",t.f3t,t.f3d,"#/reports"]].map(f=>'<div class="feat"><span class="fi">'+f[0]+'</span><b>'+f[1]+'</b><p>'+f[2]+'</p>'+(f[3]?'<p style="margin-top:8px"><a class="next" href="'+f[3]+'">'+t.nav_reports+' →</a></p>':'')+'</div>').join("")+'</div></div></section>';}
+function pageHome(){const t=L(),hot=PROBLEMS.filter(p=>p.hot);
+ return '<header class="hero"><div class="container"><span class="badge-top"><span class="dot"></span>'+t.pill+'</span><h1>'+t.h1+'</h1><p class="lead">'+t.lead+'</p>'+searchBox()+'</div></header>'+
+ '<section id="start"><div class="container"><div class="head"><div><div class="eyebrow">'+t.start_eyebrow+'</div><h2>'+t.start_title+'</h2><p class="sub">'+t.start_sub+'</p></div><a class="btn" href="#/problems">'+t.all_problems.replace("{n}",PROBLEMS.length)+'</a></div><div class="probs">'+hot.map(x=>probCard(x,false,true)).join("")+'</div></div></section>'+
+ '<section id="areas"><div class="container"><div class="head"><div><div class="eyebrow">'+t.areas_eyebrow+'</div><h2>'+t.areas_title+'</h2><p class="sub">'+t.areas_sub+'</p></div><a class="btn" href="#/tools">'+t.nav_tools+' ('+SCRIPTS.length+') →</a></div><div class="areas">'+
+ AREAS.map(a=>'<a class="area" href="#/area/'+a.id+'"><span class="ai" aria-hidden="true">'+a.icon+'</span><b>'+esc(a[lang])+'</b><p>'+esc(lang==="ar"?a.dar:a.den)+'</p><span class="cnt">'+t.tools_n.replace("{n}",SCRIPTS.filter(s=>s.cats[0]===a.id).length)+' →</span></a>').join("")+'</div></div></section>'+
+ '<section><div class="container"><div class="feats">'+[["🟢",t.f1t,t.f1d],["🟠",t.f2t,t.f2d],["✅",t.f3t,t.f3d,"#/reports",t.nav_reports],["▶",t.f4t,t.f4d,"#/tools",t.nav_tools]].map(f=>'<div class="feat"><span class="fi">'+f[0]+'</span><b>'+f[1]+'</b><p>'+f[2]+'</p>'+(f[3]?'<p style="margin-top:8px"><a class="next" href="'+f[3]+'">'+f[4]+' →</a></p>':'')+'</div>').join("")+'</div></div></section>';}
 function toolItem(s,open){const t=L(),nx=s.next?byFile(s.next):null;
- return '<details class="tool'+(s.type==="Fix"?" fx":"")+'" id="t-'+base(s.file)+'"'+(open?" open":"")+'><summary><span class="ti" aria-hidden="true">'+s.icon+'</span><span class="tn"><b>'+esc(s.name[lang])+'</b><small>'+esc(s.use[lang])+'</small></span><span class="tags">'+(s.isNew?'<span class="tag new">'+t.new+'</span>':'')+typeTag(s)+'</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>'+
+ return '<details class="tool'+(s.type==="Fix"?" fx":" ckt")+'" id="t-'+base(s.file)+'"'+(open?" open":"")+'><summary><span class="ti" aria-hidden="true">'+s.icon+'</span><span class="tn"><b>'+esc(s.name[lang])+'</b><small>'+esc(s.use[lang])+'</small></span><span class="tags">'+(s.isNew?'<span class="tag new">'+t.new+'</span>':'')+typeTag(s)+'</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>'+
  '<div class="tb"><div class="tags">'+typeTag(s)+'<span class="tag">'+esc(SCOPES[s.scope][lang])+'</span><span class="tag">'+(s.report==="Excel"?"Excel":"Word")+'</span><span class="tag"><code>'+esc(s.file)+'</code></span></div>'+
+ needLine(s)+
  '<div><div class="lbl">💡 '+t.usewhen+'</div><p>'+esc(s.use[lang])+'</p></div>'+
  '<div><div class="lbl">'+(s.type==="Fix"?"🛠 "+t.learn_Fix:"🔍 "+t.learn_Check)+'</div><ul>'+s.learn[lang].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'+
  (s.warn?'<div class="warnline">⚠ '+esc(s.warn[lang])+'</div>':'')+
- '<div class="meta"><span>🔑 '+t.role+': '+esc(s.role)+'</span><span>⏱ '+esc(s.time[lang])+'</span><span>🕒 '+t.updated+': '+fmtDate(s.updated)+'</span><span>v'+esc(s.version)+'</span></div>'+
  (nx?'<a class="next" href="#/tool/'+base(nx.file)+'">➜ '+t.next+' '+esc(nx.name[lang])+'</a>':'')+
- '<div class="actions">'+dlBtn(s)+'<a class="btn" href="'+repo+'/blob/main/'+encodeURIComponent(s.file)+'" target="_blank" rel="noopener">'+t.code+'</a><button class="btn" type="button" data-link="'+base(s.file)+'">🔗 '+t.copylink+'</button></div></div></details>';}
-function pageArea(id,openFile){const t=L(),a=AREAS.find(x=>x.id===id)||AREAS[0];let list=SCRIPTS.filter(s=>s.cats.includes(a.id));
+ '<div class="actions">'+dlBtn(s)+simBtn(s)+cartBtn(s)+'<a class="btn" href="'+repo+'/blob/main/'+encodeURIComponent(s.file)+'" target="_blank" rel="noopener">'+t.code+'</a><button class="btn" type="button" data-link="'+base(s.file)+'">🔗 '+t.copylink+'</button></div>'+
+ '<div class="meta"><span>🕒 '+t.updated+': '+fmtDate(s.updated)+'</span><span>v'+esc(s.version)+'</span></div></div></details>';}
+function typeChips(list,cur,attr){const t=L();return ["All","Check","Fix"].map(x=>'<button type="button" class="chip'+(x==="Fix"?" fix":x==="Check"?" ro":"")+(cur===x?" active":"")+'" '+attr+'="'+x+'">'+(x==="All"?t.all:t["t_"+x])+' ('+(x==="All"?list.length:list.filter(s=>s.type===x).length)+')</button>').join("");}
+function pageArea(id,openFile){const t=L(),a=AREAS.find(x=>x.id===id)||AREAS[0];let list=SCRIPTS.filter(s=>s.cats[0]===a.id);
+ const also=SCRIPTS.filter(s=>s.cats[0]!==a.id&&s.cats.includes(a.id));
  list.sort((x,y)=>(x.type==="Fix")-(y.type==="Fix"));const shown=list.filter(s=>typeF==="All"||s.type===typeF);
- return '<div class="container"><div class="crumb"><a href="#/">'+t.home+'</a> › '+esc(a[lang])+'</div><div class="pagehead"><span class="ai" aria-hidden="true">'+a.icon+'</span><div><h2 style="margin:0">'+esc(a[lang])+'</h2><p class="sub">'+esc(lang==="ar"?a.dar:a.den)+'</p></div></div>'+
- '<div class="bar2"><div class="chips">'+["All","Check","Fix"].map(x=>'<button type="button" class="chip'+(x==="Fix"?" fix":"")+(typeF===x?" active":"")+'" data-type="'+x+'">'+(x==="All"?t.all:t["t_"+x])+' ('+(x==="All"?list.length:list.filter(s=>s.type===x).length)+')</button>').join("")+'</div></div>'+
+ return '<div class="container"><div class="crumb"><a href="#/">'+t.home+'</a> › <a href="#/tools">'+t.nav_tools+'</a> › '+esc(a[lang])+'</div><div class="pagehead"><span class="ai" aria-hidden="true">'+a.icon+'</span><div><h2 style="margin:0">'+esc(a[lang])+'</h2><p class="sub">'+esc(lang==="ar"?a.dar:a.den)+'</p></div></div>'+
+ '<div class="bar2"><div class="chips">'+typeChips(list,typeF,"data-type")+'</div></div>'+
  (shown.length?shown.map(s=>toolItem(s,s.file===openFile)).join(""):'<p class="sub">'+t.empty+'</p>')+
+ (also.length?'<div class="lbl" style="margin-top:18px">🧰 '+t.other_tools+'</div><div class="chain">'+also.map(s=>'<a class="sc'+(s.type==="Fix"?" fx":"")+'" href="#/tool/'+base(s.file)+'"><span aria-hidden="true">'+s.icon+'</span><span><b>'+esc(s.name[lang])+'</b><small>'+(s.type==="Fix"?t.changes:t.readonly)+' · '+esc(AREAS.find(x=>x.id===s.cats[0])[lang])+'</small></span></a>').join("")+'</div>':'')+
  '<div class="bar2" style="margin-top:22px"><div class="chips"><span class="sub" style="align-self:center">'+t.other_areas+'</span>'+AREAS.filter(x=>x.id!==a.id).map(x=>'<a class="chip" href="#/area/'+x.id+'">'+x.icon+' '+esc(x[lang])+'</a>').join("")+'</div></div></div>';}
-function pageProblems(pid){const t=L(),p=PROBLEMS.find(x=>x.id===pid);let h='<div class="container"><div class="crumb"><a href="#/">'+t.home+'</a> › '+t.nav_problems+(p?' › '+esc(p[lang]):'')+'</div>';
+function toolsList(){const t=L(),q=norm(tlQ);let list=SCRIPTS.filter(s=>(tlArea==="all"||s.cats[0]===tlArea)&&(!q||norm([s.name.en,s.name.ar,s.use.en,s.use.ar,s.kw,s.file].join(" ")).includes(q)));
+ const byType=list.filter(s=>tlType==="All"||s.type===tlType);let h='<div class="chips" style="margin-bottom:12px">'+typeChips(list,tlType,"data-tlt")+'</div>';
+ if(!byType.length)return h+'<p class="sub">'+t.empty+'</p>';
+ AREAS.forEach(a=>{const g=byType.filter(s=>s.cats[0]===a.id).sort((x,y)=>(x.type==="Fix")-(y.type==="Fix"));if(g.length)h+='<div class="lbl" style="margin:16px 0 8px">'+a.icon+' '+esc(a[lang])+' ('+g.length+')</div>'+g.map(s=>toolItem(s,false)).join("");});return h;}
+function pageTools(){const t=L();
+ return '<div class="container"><div class="crumb"><a href="#/">'+t.home+'</a> › '+t.nav_tools+'</div><div class="head"><div><h2>'+t.tl_title+' ('+SCRIPTS.length+')</h2><p class="sub">'+t.tl_sub+'</p></div></div>'+
+ '<label class="search" style="max-width:520px;margin-bottom:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tlq" type="search" dir="auto" autocomplete="off" placeholder="'+esc(t.tl_ph)+'" value="'+esc(tlQ)+'"></label>'+
+ '<div class="chips" style="margin-bottom:8px"><button type="button" class="chip'+(tlArea==="all"?" active":"")+'" data-tla="all">'+t.all+'</button>'+AREAS.map(a=>'<button type="button" class="chip'+(tlArea===a.id?" active":"")+'" data-tla="'+a.id+'">'+a.icon+' '+esc(a[lang])+'</button>').join("")+'</div>'+
+ '<div id="tlist">'+toolsList()+'</div></div>';}
+function pageProblems(pid){const t=L(),p=PROBLEMS.find(x=>x.id===pid);let h='<div class="container"><div class="crumb"><a href="#/">'+t.home+'</a> › <a href="#/problems">'+t.nav_problems+'</a>'+(p?' › '+esc(p[lang]):'')+'</div>';
  if(p){const plan=(PLANS[p.id]||[]).map(x=>[byFile(x[0]),x[1],x[2]]).filter(x=>x[0]),inPlan=plan.map(x=>x[0].file);
   const more=SCRIPTS.filter(s=>s.problems.includes(p.id)&&!inPlan.includes(s.file));
   h+='<div class="solve" id="solve"><div class="solvehead"><h2 style="margin:0">'+p.icon+' '+esc(p[lang])+'</h2><div class="actions"><button type="button" class="btn sm" id="shareSteps">'+t.share_steps+'</button><button type="button" class="btn sm" id="printSteps">'+t.print_steps+'</button></div></div>'+
   '<div class="lbl">⚡ '+t.tips_title+'</div><ol class="tips">'+p.tips[lang].map(x=>'<li><span>'+esc(x)+'</span></li>').join("")+'</ol>'+
   '<div class="lbl">🧭 '+t.plan_title+'</div><p class="sub" style="margin:0 0 10px;font-size:14px">'+t.plan_sub+'</p><ol class="plan">'+
-  plan.map((x,i)=>{const s=x[0];return '<li class="ps'+(s.type==="Fix"?" fx":"")+'"><span class="num">'+(i+1)+'</span><div class="tx"><b>'+s.icon+' '+esc(s.name[lang])+'</b><p>'+esc(lang==="ar"?x[2]:x[1])+'</p><div class="who">'+typeTag(s)+' · 🔑 '+esc(s.role)+' · ⏱ '+esc(s.time[lang])+'</div></div><div class="act">'+dlBtn(s,"sm")+'<a class="btn sm" href="#/tool/'+base(s.file)+'">'+t.details+'</a></div></li>';}).join("")+'</ol>'+
-  (more.length?'<div class="lbl" style="margin-top:16px">🧰 '+t.other_tools+'</div><div class="chain">'+more.map(s=>'<a class="sc'+(s.type==="Fix"?" fx":"")+'" href="#/tool/'+base(s.file)+'"><span aria-hidden="true">'+s.icon+'</span><span><b>'+esc(s.name[lang])+'</b><small>'+(s.type==="Fix"?"⚠ "+t.changes:t.readonly)+'</small></span></a>').join("")+'</div>':'')+'</div>';
-  h+='<div class="head" style="margin-top:28px"><h2>'+t.pr_title+'</h2></div>';}
- else h+='<div class="head"><h2>'+t.pr_title+'</h2><p class="sub">'+t.pr_sub+'</p></div>';
- return h+'<div class="probs">'+PROBLEMS.map(x=>probCard(x,x===p)).join("")+'</div></div>';}
-function pageReports(){const t=L();return '<div class="container"><div class="crumb"><a href="#/">'+t.home+'</a> › '+t.nav_reports+'</div><div class="head"><div class="eyebrow">'+t.rv_eyebrow+'</div><h2>'+t.rv_title+'</h2><p class="sub">'+t.rv_sub+'</p></div>'+
+  plan.map((x,i)=>{const s=x[0];return '<li class="ps'+(s.type==="Fix"?" fx":"")+'"><span class="num">'+(i+1)+'</span><div class="tx"><b>'+s.icon+' '+esc(s.name[lang])+'</b><p>'+esc(lang==="ar"?x[2]:x[1])+'</p><div class="who">'+typeTag(s)+' · 🔑 '+esc(s.role)+' · 🎫 '+esc(licOf(s))+' · ⏱ '+esc(s.time[lang])+'</div></div><div class="act">'+dlBtn(s,"sm")+simBtn(s,"sm")+'<a class="btn sm" href="#/tool/'+base(s.file)+'">'+t.details+'</a></div></li>';}).join("")+'</ol>'+
+  (plan.length>1?'<div class="bundle"><span style="font-size:26px">📦</span><div class="tx"><b>'+t.bun_t+'</b><p>'+t.bun_d.replace("{n}",plan.length)+'</p></div><button type="button" class="btn primary" id="planZip">'+t.bun_btn+'</button></div>':'')+
+  (more.length?'<div class="lbl" style="margin-top:16px">🧰 '+t.other_tools+'</div><div class="chain">'+more.map(s=>'<a class="sc'+(s.type==="Fix"?" fx":"")+'" href="#/tool/'+base(s.file)+'"><span aria-hidden="true">'+s.icon+'</span><span><b>'+esc(s.name[lang])+'</b><small>'+(s.type==="Fix"?t.changes:t.readonly)+'</small></span></a>').join("")+'</div>':'')+'</div>';
+  h+='<div class="head" style="margin-top:28px"><div><h2>'+t.pr_title+'</h2></div></div>';}
+ else h+='<div class="head"><div><h2>'+t.pr_title+'</h2><p class="sub">'+t.pr_sub+'</p></div><button type="button" class="btn" data-wiz="1">'+t.wiz_btn+'</button></div>';
+ return h+'<div class="probs">'+PROBLEMS.map(x=>probCard(x,x===p,false)).join("")+'</div></div>';}
+function pageReports(){const t=L();return '<div class="container"><div class="crumb"><a href="#/">'+t.home+'</a> › '+t.nav_reports+'</div><div class="head"><div><div class="eyebrow">'+t.rv_eyebrow+'</div><h2>'+t.rv_title+'</h2><p class="sub">'+t.rv_sub+'</p></div></div>'+
  '<div class="drop" id="drop"><div style="font-size:34px">📄</div><b>'+t.rv_drop+'</b><p>'+t.rv_or+'</p><div class="actions" style="justify-content:center"><label class="btn primary">'+t.rv_pick+'<input type="file" id="file" accept=".json,.html,.htm" hidden></label><button type="button" class="btn" id="sample">'+t.rv_sample+'</button></div><div class="err" id="err">'+t.rv_err+'</div><div class="private">'+t.rv_private+'</div></div><div id="view"></div></div>';}
 function pageHelp(){const t=L(),grid=(arr,cls)=>'<div class="'+cls+'">'+arr.map((x,i)=>'<div class="opt"><b class="k">'+(i+1)+'</b><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p></div>').join("")+'</div>';
- return '<div class="container"><div class="crumb"><a href="#/">'+t.home+'</a> › '+t.nav_help+'</div><section><div class="head"><div class="eyebrow">'+t.hw_eyebrow+'</div><h2>'+t.hw_title+'</h2><p class="sub">'+t.hw_sub+'</p></div>'+grid([[t.s1t,t.s1d],[t.s2t,t.s2d],[t.s3t,t.s3d],[t.s4t,t.s4d]],"steps")+'</section>'+
- '<section><div class="head"><h2>'+t.fx_title+'</h2><p class="sub">'+t.fx_sub+'</p></div>'+grid(t.fx,"fixgrid")+'</section>'+
- '<section><div class="head"><h2>'+t.mu_title+'</h2><p class="sub">'+t.mu_sub+'</p></div>'+grid(t.mu,"opts")+'</section>'+
- '<section id="faq"><div class="head"><h2>'+t.faq_title+'</h2></div><div class="faq">'+t.faq.map(x=>'<details><summary>'+esc(x[0])+'</summary><p>'+esc(x[1])+'</p></details>').join("")+'</div></section></div>';}
+ return '<div class="container"><div class="crumb"><a href="#/">'+t.home+'</a> › '+t.nav_help+'</div><section><div class="head"><div><div class="eyebrow">'+t.hw_eyebrow+'</div><h2>'+t.hw_title+'</h2><p class="sub">'+t.hw_sub+'</p></div></div>'+grid([[t.s1t,t.s1d],[t.s2t,t.s2d],[t.s3t,t.s3d],[t.s4t,t.s4d]],"steps")+'</section>'+
+ '<section><div class="head"><div><h2>'+t.fx_title+'</h2><p class="sub">'+t.fx_sub+'</p></div></div>'+grid(t.fx,"fixgrid")+'</section>'+
+ '<section><div class="head"><div><h2>'+t.mu_title+'</h2><p class="sub">'+t.mu_sub+'</p></div></div>'+grid(t.mu,"opts")+'</section>'+
+ '<section id="faq"><div class="head"><div><h2>'+t.faq_title+'</h2></div></div><div class="faq">'+t.faq.map(x=>'<details><summary>'+esc(x[0])+'</summary><p>'+esc(x[1])+'</p></details>').join("")+'</div></section></div>';}
 /* ----- search box ----- */
 function renderSR(){const box=$("sr");if(!box)return;const t=L(),r=smartSearch(qText);if(!r){box.classList.remove("on");box.innerHTML="";return;}let h="";
  if(r.code){const s=byFile(r.code.file);h+='<div class="ans"><span style="font-size:22px">🧾</span><div class="tx"><b>'+t.sr_code+': <code>'+esc(r.code.code)+'</code></b><p>'+esc(r.code[lang])+'</p></div><a class="btn sm" href="#/tool/'+base(s.file)+'">'+s.icon+' '+esc(s.name[lang])+' →</a></div>';}
  if(r.problem)h+='<div class="ans" style="background:var(--surface2);border-color:var(--border)"><span style="font-size:22px">'+r.problem.icon+'</span><div class="tx"><b>'+t.sr_prob+' '+esc(r.problem[lang])+'</b></div><a class="btn sm" href="#/problems/'+r.problem.id+'">'+t.open_steps+' →</a></div>';
  const top=r.results.slice(0,5);if(top.length)h+=top.map((x,i)=>'<a class="hit" href="#/tool/'+base(x.s.file)+'"><span class="ic" aria-hidden="true">'+x.s.icon+'</span><span class="tx"><b>'+esc(x.s.name[lang])+'</b>'+(i===0?'<span class="best">'+t.sr_best+'</span>':'')+'<p>'+esc(x.s.use[lang])+'</p></span>'+typeTag(x.s)+'</a>').join("");
  else if(!r.code)h+='<p class="sub">'+t.sr_none+'</p>';box.innerHTML=h;box.classList.add("on");isolate(box);}
+/* ----- sample report built from the demo data (same format the tools save) ----- */
+const LV={P1:"Problem",P2:"Warning",P3:"Info"};
+function simReport(s){const d=SIM[s.file]||{f:[]},f=d.f||[],c={P1:0,P2:0,P3:0};f.forEach(x=>c[x[0]]++);
+ const rows=f.map(x=>{const tl=x[3]?byFile(x[3]):null,pt=x[4]?PORTALS[x[4]]:null;return {priority:x[0],Level:LV[x[0]],Check:lang==="ar"?x[2]:x[1],Fix:tl?tl.name[lang]:(pt?pt[lang]:""),FixTool:x[3]||"",FixToolName:tl?tl.name[lang]:"",FixPortal:pt?pt[lang]:"",FixUrl:pt?pt.url:""};});
+ const r={tool:base(s.file),version:s.version,title:s.name[lang],tenant:"Contoso Ltd (sample)",runBy:"admin@contoso.com",time:new Date().toISOString(),
+  summary:"Problems: "+c.P1+"  Warnings: "+c.P2+"  Info: "+c.P3+"\nVerdict: "+(c.P1?(lang==="ar"?"فيه حاجات عاجلة. ابدأ بلستة «اعمل إيه دلوقتي؟».":"Urgent items found. Start with the 'What to do now' list."):(f.length?(lang==="ar"?"مفيش حاجة عاجلة. فيه تحسينات.":"Nothing urgent. Some improvements."):(lang==="ar"?"خلصت من غير مشاكل.":"Done with no problems."))),data:{Findings:rows}};
+ if(s.file==="Investigate-PhishingCampaign.ps1")r.data.Authentication=[{Source:"Quarantine",Sender:"budapest@phish-example.hu",SPF:"fail",DKIM:"none",DMARC:"fail",CompAuth:"fail"}];
+ return r;}
 /* ----- report viewer ----- */
 function parseReport(text){text=String(text||"").replace(/^\uFEFF/,"").trim();let j=null;
  if(text.charAt(0)==="{"){try{j=JSON.parse(text);}catch(e){}}else{const d=new DOMParser().parseFromString(text,"text/html"),n=d.getElementById("tkdata")||d.getElementById("jsonData")||d.getElementById("js");if(n){try{j=JSON.parse(n.textContent);}catch(e){}}}
  return j&&typeof j==="object"&&(j.tool||j.data||j.report)?j:null;}
+const tkOpts=()=>({dark:root.getAttribute("data-theme")==="dark",lang:lang,site:location.origin+location.pathname,toolName:f=>{const s=byFile(f)||byBase(f);return s?s.name[lang]:"";}});
 function showReport(p){payload=p;const v=$("view");if(!v)return;v.innerHTML='<div class="actions" style="justify-content:flex-end;margin-bottom:10px"><button type="button" class="btn sm" id="rclose">✕ '+L().rv_close+'</button></div><div id="rr"></div>';
- window.TKRender($("rr"),p,{dark:root.getAttribute("data-theme")==="dark"});$("rclose").onclick=()=>{payload=null;v.innerHTML="";};v.scrollIntoView({behavior:"smooth",block:"start"});}
-const SAMPLE={tool:"Investigate-PhishingCampaign",version:"1.0",title:"Phishing email investigation",tenant:"Contoso Ltd",runBy:"admin@contoso.com",time:"2026-12-21T10:30:00",summary:"Emails: 7  Delivered: 2  Quarantined: 5  Opened: 0\nVerdict: Delivered emails still need removal. No opens found.",
- data:{Findings:[{Level:"Problem",Area:"Delivery",Check:"Delivered to mailboxes",Found:"2: sara@contoso.com, omar@contoso.com",Fix:"Remove them with the Remove phishing emails tool, then check these users with the Hacked account check."},{Level:"Warning",Area:"Blocking",Check:"Not blocked: 203.0.113.10",Found:"Connection filter IP block list",Fix:"Add the IP in Microsoft Defender > Policies > Anti-spam > Connection filter policy."},{Level:"Info",Area:"Delivery",Check:"In quarantine",Found:"5",Fix:"Do not release them."},{Level:"OK",Area:"Users",Check:"Delivered emails that were opened",Found:"No evidence in the audit log",Fix:"Audit can miss some opens. Still ask the users."}],Authentication:[{Source:"Quarantine",Sender:"bad@example.org",SPF:"fail",DKIM:"none",DMARC:"fail",CompAuth:"fail"}]}};
-/* ----- download guide ----- */
+ window.TKRender($("rr"),p,tkOpts());$("rclose").onclick=()=>{payload=null;v.innerHTML="";};v.scrollIntoView({behavior:"smooth",block:"start"});}
+/* ----- modals ----- */
+let simStop=null;
+function openModal(html){const ov=$("ov");ov.innerHTML=html;ov.classList.add("on");isolate(ov);const x=ov.querySelector("[data-close]");if(x)x.focus();ov.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeModal);}
+function closeModal(){if(simStop)simStop();simStop=null;$("ov").classList.remove("on");$("ov").innerHTML="";}
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on"))closeModal();if(e.key==="/"&&$("q")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$("q").focus();}});
+const xBtn='<button type="button" class="x" data-close="1" aria-label="Close">✕</button>';
+/* download guide */
 function stepsText(s){const t=L();return [s.name[lang]+" ("+s.file+")","1. "+t.m_s1d,"2. "+(s.local?t.m_s2l:t.m_s2d+(s.role?" ("+t.m_role+": "+s.role+")":"")),"3. "+t.m_s3d,t.m_block,"",pageUrl("#/tool/"+base(s.file))].join("\n");}
-function guide(file){const s=byFile(file);if(!s)return;const t=L(),fx=s.type==="Fix",ov=$("ov");
- ov.innerHTML='<div class="m"><div class="mh'+(fx?" fx":"")+'"><small>'+t.m_title+'</small><h3>'+esc(s.file)+'</h3><div class="pb"><i></i></div></div><div class="mb"><div class="mmeta"><span>🔑 '+t.m_role+': <b>'+esc(s.role)+'</b></span><span>⏱ '+t.m_time+': '+esc(s.time[lang])+'</span></div>'+(fx?'<div class="note fx">'+t.m_fix+'</div>':'')+
+function guide(file){const s=byFile(file);if(!s)return;const t=L(),fx=s.type==="Fix";
+ openModal('<div class="m"><div class="mh'+(fx?" fx":"")+'">'+xBtn+'<small>'+t.m_title+'</small><h3 style="font-family:Consolas,monospace;direction:ltr;text-align:start">'+esc(s.file)+'</h3><div class="pb"><i></i></div></div><div class="mb"><div class="mmeta"><span>🔑 '+t.m_role+': <b>'+esc(s.role)+'</b></span><span>🎫 '+esc(licOf(s))+'</span><span>⏱ '+t.m_time+': '+esc(s.time[lang])+'</span></div>'+(fx?'<div class="note fx">'+t.m_fix+'</div>':'')+
  '<div class="st"><span class="n">1</span><div><b>'+t.m_s1t+'</b><p>'+t.m_s1d+'</p><div class="ctx" aria-hidden="true"><div>Open</div><div class="hl">Run with PowerShell</div><div>Edit</div><div>Properties</div></div></div></div>'+
  '<div class="st"><span class="n">2</span><div><b>'+(s.local?t.m_s2lt:t.m_s2t)+'</b><p>'+(s.local?t.m_s2l:t.m_s2d)+'</p></div></div><div class="st"><span class="n">3</span><div><b>'+t.m_s3t+'</b><p>'+t.m_s3d+'</p></div></div><div class="note">'+t.m_block+'</div></div>'+
- '<div class="mf"><button type="button" class="btn" id="mcopy">'+t.m_copy+'</button><button type="button" class="btn primary" id="mok">'+t.m_ok+'</button></div></div>';
- ov.classList.add("on");isolate(ov);$("mok").focus();$("mok").onclick=closeGuide;$("mcopy").onclick=()=>copyText(stepsText(s),t.m_copied);}
-function closeGuide(){$("ov").classList.remove("on");$("ov").innerHTML="";}
-$("ov").addEventListener("click",e=>{if(e.target.id==="ov")closeGuide();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on"))closeGuide();if(e.key==="/"&&$("q")&&document.activeElement.tagName!=="INPUT"){e.preventDefault();$("q").focus();}});
+ '<div class="mf"><button type="button" class="btn sim" id="msim">'+t.sim_btn+'</button><button type="button" class="btn" id="mcopy">'+t.m_copy+'</button><button type="button" class="btn primary" data-close="1">'+t.m_ok+'</button></div></div>');
+ $("mcopy").onclick=()=>copyText(stepsText(s),t.m_copied);$("msim").onclick=()=>simulate(s.file);}
+/* ----- simulation ----- */
+function simFrames(s){const d=SIM[s.file]||{in:[],f:[]},fx=s.type==="Fix",noSign=s.local||/No sign-in/i.test(s.role),F=[],ln=(t,c,type)=>({t,c:c||"",type:!!type});
+ const now=new Date(),stamp=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")+"_1430";
+ F.push({cap:0,l:[ln("PS C:\\Users\\admin\\Downloads> ","d"),ln(".\\"+s.file,"w",1),ln(""),ln("  M365 Support Toolkit","r"),ln("  "+s.name.en+"   v"+s.version,"w"),ln("  ------------------------------------------------","d"),ln("  [OK] TLS 1.2 is on","g"),ln("  [OK] Scripts allowed in this window only","g"),ln("  [OK] Microsoft modules are ready","g")]});
+ if(!noSign)F.push({cap:1,l:[ln(""),ln("  Opening the Microsoft sign-in window...","c"),ln("  Signing in as admin@contoso.com ...","d"),ln("  [OK] Signed in: admin@contoso.com (Contoso Ltd)","g"),ln("  Role check: "+s.role,"d")]});
+ if((d.in||[]).length){const l=[ln("")];d.in.forEach(q=>{l.push(ln("  "+q[0]+": ","y"));l.push(ln(q[1]||"(Enter)","in",1));});F.push({cap:2,l});}
+ const cl=[ln(""),ln("  Checking...","c")];s.learn.en.forEach((x,i)=>{cl.push(ln("  ["+(i+1)+"/"+s.learn.en.length+"] "+x.replace(/\.$/,""),"d"));cl.push(ln("        done","g"));});
+ if(!fx||!(d.pv||[]).length){(d.f||[]).forEach(x=>cl.push(ln("  "+(x[0]==="P1"?"[!] PROBLEM  ":x[0]==="P2"?"[!] WARNING  ":"[i] INFO     ")+x[1],x[0]==="P1"?"r":x[0]==="P2"?"y":"c")));}
+ F.push({cap:3,l:cl});
+ if(fx&&(d.pv||[]).length){const n=d.pv.length;F.push({cap:4,l:[ln(""),ln("  PREVIEW - "+n+" change"+(n>1?"s":"")+". Nothing has changed yet.","y"),ln("  ------------------------------------------------","d"),...d.pv.map(x=>ln("  "+x,"w")),ln("  ------------------------------------------------","d")]});
+  F.push({cap:5,l:[ln(""),ln("  [OK] BACKUP saved: BACKUP_"+base(s.file)+"_"+stamp+".csv","g"),ln("  Try on ONE first? (Y/N): ","y"),ln("Y","in",1),ln("  [OK] 1 of "+n+" done. Check it, then continue.","g"),ln("  Type "+n+" to apply the rest (anything else stops): ","y"),ln(String(n),"in",1),ln("  [OK] "+n+" of "+n+" done. 0 errors.","g"),ln("  [OK] Change log saved: Change log.csv","g")]});}
+ const nl=[ln(""),ln("  ================================================","d"),ln("  WHAT TO DO NOW","w"),ln("  ================================================","d")];
+ if((d.f||[]).length)d.f.forEach((x,i)=>{const tl=x[3]?byFile(x[3]):null,pt=x[4]?PORTALS[x[4]]:null;nl.push(ln("  "+(i+1)+". ["+(x[0]==="P1"?"URGENT":x[0]==="P2"?"IMPORTANT":"IMPROVE")+"] "+x[1],x[0]==="P1"?"r":x[0]==="P2"?"y":"c"));
+  if(tl)nl.push(ln("     -> Run: "+tl.name.en+"  ("+tl.file+")","g"));if(pt)nl.push(ln("     -> Admin center: "+pt.en,"c"));if(!tl&&!pt)nl.push(ln("     -> Steps are in the report","d"));});
+ else nl.push(ln("  Nothing else to do.","g"));
+ nl.push(ln(""),ln("  Report saved: Desktop\\M365 Toolkit Reports\\"+base(s.file)+"_"+stamp,"d"),ln("  The report opened in your browser.","g"),ln(""),ln("  Press Enter to close...","w"));
+ F.push({cap:6,l:nl});return F;}
+function simulate(file){const s=byFile(file);if(!s)return;const t=L(),F=simFrames(s);
+ openModal('<div class="m wide"><div class="mh simh">'+xBtn+'<small>'+t.sim_t+' · '+(s.type==="Fix"?t.changes:t.readonly)+'</small><h3>'+s.icon+' '+esc(s.name[lang])+'</h3></div><div class="mb"><div class="simnote">🧪 '+t.sim_note+'</div><div class="simcap" id="scap"></div><div class="term" id="term"><span class="ttl">Windows PowerShell</span></div>'+
+ '<div class="simbar"><div class="simprog"><i id="sprog"></i></div><div class="actions"><button type="button" class="btn sm" id="sauto">'+t.sim_pause+'</button><button type="button" class="btn sm" id="snext">'+t.sim_next+'</button><button type="button" class="btn sm" id="sagain">'+t.sim_again+'</button><button type="button" class="btn sm primary" id="srep" disabled>'+t.sim_report+'</button></div></div></div></div>');
+ const term=$("term"),cap=$("scap");let fi=-1,busy=false,auto=true,timers=[],finishNow=null;
+ const clear=()=>{timers.forEach(clearTimeout);timers=[];};simStop=()=>{clear();auto=false;};
+ const later=(fn,ms)=>{timers.push(setTimeout(fn,ms));};
+ function cursor(){let c=term.querySelector(".cur");if(c)c.remove();c=document.createElement("span");c.className="cur";term.appendChild(c);term.scrollTop=term.scrollHeight;}
+ function add(l,full){const sp=document.createElement("span");if(l.c)sp.className=l.c;term.insertBefore(sp,term.querySelector(".cur"));
+  if(l.type&&!full){let i=0;const step=()=>{sp.textContent=l.t.slice(0,++i);term.scrollTop=term.scrollHeight;if(i<l.t.length)later(step,28);else{if(!/^ *$/.test(l.t))term.insertBefore(document.createTextNode("\n"),term.querySelector(".cur"));next();}};let next=()=>{};return {go:n=>{next=n;step();}};}
+  sp.textContent=l.t;const ends=!(l.c==="y"&&/: $/.test(l.t))&&!/> $/.test(l.t);if(ends)term.insertBefore(document.createTextNode("\n"),term.querySelector(".cur"));term.scrollTop=term.scrollHeight;return null;}
+ function play(i){if(i>=F.length)return;fi=i;busy=true;const fr=F[i];cap.textContent=t.sim_c[fr.cap];$("sprog").style.width=(100*(i+1)/F.length)+"%";let k=0;
+  finishNow=()=>{clear();for(;k<fr.l.length;k++)add(fr.l[k],true);done();};
+  const done=()=>{busy=false;finishNow=null;if(fi===F.length-1){$("srep").disabled=false;$("sauto").disabled=true;$("snext").disabled=true;}else if(auto)later(()=>play(fi+1),1300);};
+  const run=()=>{if(k>=fr.l.length){done();return;}const l=fr.l[k++];const r=add(l,false);if(r)r.go(()=>later(run,250));else later(run,l.t?140:60);};run();}
+ cursor();play(0);
+ $("snext").onclick=()=>{if(busy&&finishNow){finishNow();return;}clear();play(fi+1);};
+ $("sauto").onclick=()=>{auto=!auto;$("sauto").textContent=auto?t.sim_pause:t.sim_auto;if(auto&&!busy)play(fi+1);};
+ $("sagain").onclick=()=>{clear();term.innerHTML='<span class="ttl">Windows PowerShell</span>';cursor();auto=true;$("sauto").textContent=t.sim_pause;$("sauto").disabled=false;$("snext").disabled=false;$("srep").disabled=true;play(0);};
+ $("srep").onclick=()=>{const rep=simReport(s);closeModal();openModal('<div class="m wide"><div class="mh simh">'+xBtn+'<small>'+t.sim_t+'</small><h3>📊 '+esc(s.name[lang])+'</h3></div><div class="mb"><div class="simnote">🧪 '+t.sim_note+'</div><div id="srr"></div></div></div>');window.TKRender($("srr"),rep,tkOpts());};}
+/* ----- wizard ----- */
+function wizard(step,pick){const t=L();let body,dots='<div class="wsteps" style="margin-top:12px"><i class="on"></i><i'+(step===2?' class="on"':'')+'></i></div>';
+ if(step!==2)body='<div class="lbl">'+t.wz_q1+'</div><div class="wq">'+t.wz.map((o,i)=>'<button type="button" class="wo" data-w1="'+i+'"><span class="e">'+o[0]+'</span><b>'+esc(o[1])+'</b></button>').join("")+'</div>';
+ else{const o=t.wz[pick];body='<div class="lbl">'+t.wz_q2+'</div><div class="wq">'+o[2].map(x=>'<a class="wo" href="#/problems/'+x[2]+'" data-close="1"><span class="e">'+x[0]+'</span><b>'+esc(x[1])+'</b></a>').join("")+'</div><div><button type="button" class="btn sm" id="wback">'+t.wz_back+'</button></div>';}
+ openModal('<div class="m"><div class="mh">'+xBtn+'<small>🧭</small><h3>'+t.wz_t+'</h3>'+dots+'</div><div class="mb">'+body+'</div></div>');
+ $("ov").querySelectorAll("[data-w1]").forEach(b=>b.onclick=()=>{const o=t.wz[+b.dataset.w1];if(typeof o[2]==="string"){closeModal();location.hash="#/problems/"+o[2];}else wizard(2,+b.dataset.w1);});
+ const bk=$("wback");if(bk)bk.onclick=()=>wizard(1);}
+/* ----- bundle (ZIP made in the browser, no upload) ----- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+function makeZip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+ files.forEach(f=>{const name=enc.encode(f.name),data=f.data,crc=crc32(data),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),name,data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length;});
+ const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:"application/zip"});}
+const psq=s=>String(s).replace(/'/g,"''");
+function startPs1(title,list){return ["# M365 Support Toolkit - Start menu","# Right-click this file > Run with PowerShell. It runs the tools in this folder, one at a time.","$ErrorActionPreference = 'Continue'","$here = Split-Path -Parent $MyInvocation.MyCommand.Path",
+ "# Files from a downloaded ZIP are marked as 'from the internet'. Unblock the tools in this folder only.","Get-ChildItem -Path $here -Filter *.ps1 | Unblock-File -ErrorAction SilentlyContinue","$tools = @(",
+ list.map(s=>"  @{ File = '"+psq(s.file)+"'; Name = '"+psq(s.name.en)+"'; Fix = $"+(s.type==="Fix"?"true":"false")+" }").join(",\r\n"),")","$done = @{}","while ($true) {","  Clear-Host","  Write-Host ''",
+ "  Write-Host '  M365 Support Toolkit' -ForegroundColor Red","  Write-Host '  "+psq(title)+"' -ForegroundColor White","  Write-Host '  ----------------------------------------------------------' -ForegroundColor DarkGray",
+ "  for ($i = 0; $i -lt $tools.Count; $i++) {","    $t = $tools[$i]","    $kind = if ($t.Fix) { 'makes changes' } else { 'check only' }","    $color = if ($t.Fix) { 'Yellow' } else { 'Green' }","    $mark = if ($done[$i]) { '[done]' } else { '' }",
+ "    Write-Host ('  [{0}] {1,-40} {2,-14} {3}' -f ($i + 1), $t.Name, $kind, $mark) -ForegroundColor $color","  }","  Write-Host '  [Q] Exit' -ForegroundColor DarkGray","  Write-Host ''","  $c = Read-Host '  Type a number and press Enter'","  if ($c -match '^\\s*[Qq]') { break }",
+ "  $n = 0","  if ([int]::TryParse($c, [ref]$n) -and $n -ge 1 -and $n -le $tools.Count) {","    $p = Join-Path $here $tools[$n - 1].File","    if (Test-Path -LiteralPath $p) {","      & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $p","      $done[$n - 1] = $true",
+ "    } else {","      Write-Host ('  File not found: ' + $p) -ForegroundColor Red","      Start-Sleep -Seconds 2","    }","  }","}","Write-Host ''","Read-Host '  Press Enter to close'"].join("\r\n");}
+function readme(title,list){return ["M365 Support Toolkit - "+title,"","1. Extract this ZIP (right-click > Extract All).","2. Right-click Start.ps1 > Run with PowerShell.","3. Type the number of a tool and press Enter. Run them in order.","4. Each tool saves its report in Desktop\\M365 Toolkit Reports and tells you what to do next.","","Tools in this pack:",...list.map((s,i)=>"  "+(i+1)+". "+s.name.en+" ("+s.file+") - "+(s.type==="Fix"?"makes changes, asks before any change":"check only"))," ","Help: "+location.origin+location.pathname+"#/help"].join("\r\n");}
+async function downloadBundle(title,list,fname){const t=L();toast(t.zip_wait,8000);
+ try{const enc=new TextEncoder(),bom=new Uint8Array([0xEF,0xBB,0xBF]),files=[];
+  for(const s of list){const r=await fetch(encodeURIComponent(s.file),{cache:"no-store"});if(!r.ok)throw new Error(s.file);files.push({name:s.file,data:new Uint8Array(await r.arrayBuffer())});}
+  const st=enc.encode(startPs1(title,list)),sb=new Uint8Array(bom.length+st.length);sb.set(bom);sb.set(st,bom.length);
+  files.unshift({name:"Start.ps1",data:sb},{name:"README.txt",data:enc.encode(readme(title,list))});
+  const u=URL.createObjectURL(makeZip(files)),a=document.createElement("a");a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(t.zip_ok,6000);}
+ catch(e){toast(t.zip_err,5000);}}
+function renderCart(){const c=$("cart"),t=L();if(!cart.length){c.classList.remove("on");c.innerHTML="";return;}
+ c.innerHTML='<span>📦 '+t.cart_n.replace("{n}",cart.length)+'</span><button type="button" class="btn sm primary" id="cdl">'+t.cart_dl+'</button><button type="button" class="btn sm ghost" id="cclr">'+t.cart_clear+'</button>';c.classList.add("on");
+ $("cdl").onclick=()=>downloadBundle("Selected tools",cart.map(byFile),"M365-Toolkit-Selected.zip");$("cclr").onclick=()=>{cart=[];store.set("tk-cart","[]");renderCart();document.querySelectorAll("[data-cart]").forEach(b=>{b.classList.remove("inb");b.textContent=L().add_b;});};}
 /* ----- router ----- */
 function route(){const h=location.hash.replace(/^#\/?/,"").split("/"),pg=h[0]||"home",arg=decodeURIComponent(h[1]||"");let html,nav=pg;
- if(pg==="area")html=pageArea(arg);
- else if(pg==="tool"){const s=byBase(arg);if(s){typeF="All";html=pageArea(s.cats[0],s.file);}else html=pageHome();nav="home";}
+ if(pg==="area"){html=pageArea(arg);nav="tools";}
+ else if(pg==="tool"){const s=byBase(arg);if(s){typeF="All";html=pageArea(s.cats[0],s.file);}else html=pageHome();nav="tools";}
+ else if(pg==="tools")html=pageTools();
  else if(pg==="problems")html=pageProblems(arg);else if(pg==="reports")html=pageReports();else if(pg==="help")html=pageHelp();else{html=pageHome();nav="home";}
- if(pg==="area")nav="home";
  app.innerHTML=html;document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("on",a.dataset.nav===nav));
- wire(pg,arg);isolate(app);
+ wire(app,pg,arg);isolate(app);renderCart();
  if(pg==="tool"){const el=$("t-"+base((byBase(arg)||{file:""}).file));if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),60);}
- else if(pg==="problems"&&arg&&!wire.keep){window.scrollTo(0,0);}
  else if(!wire.keep)window.scrollTo(0,0);wire.keep=false;}
-function wire(pg,arg){
- app.querySelectorAll("[data-dl]").forEach(a=>a.addEventListener("click",()=>guide(a.dataset.dl)));
- app.querySelectorAll("[data-link]").forEach(b=>b.addEventListener("click",()=>copyText(pageUrl("#/tool/"+b.dataset.link),L().copied)));
- app.querySelectorAll("[data-type]").forEach(b=>b.addEventListener("click",()=>{typeF=b.dataset.type;wire.keep=true;const y=window.scrollY;route();window.scrollTo(0,y);}));
+function wireTools(el){
+ el.querySelectorAll("[data-dl]").forEach(a=>a.addEventListener("click",()=>guide(a.dataset.dl)));
+ el.querySelectorAll("[data-sim]").forEach(b=>b.addEventListener("click",()=>simulate(b.dataset.sim)));
+ el.querySelectorAll("[data-cart]").forEach(b=>b.addEventListener("click",()=>{const f=b.dataset.cart,i=cart.indexOf(f);if(i>-1)cart.splice(i,1);else cart.push(f);store.set("tk-cart",JSON.stringify(cart));
+  document.querySelectorAll('[data-cart="'+f+'"]').forEach(x=>{const on=cart.includes(f);x.classList.toggle("inb",on);x.textContent=on?L().in_b:L().add_b;});renderCart();}));
+ el.querySelectorAll("[data-link]").forEach(b=>b.addEventListener("click",()=>copyText(pageUrl("#/tool/"+b.dataset.link),L().copied)));}
+function wire(el,pg,arg){wireTools(el);
+ el.querySelectorAll("[data-wiz]").forEach(b=>b.addEventListener("click",()=>wizard(1)));
+ el.querySelectorAll("[data-type]").forEach(b=>b.addEventListener("click",()=>{typeF=b.dataset.type;wire.keep=true;const y=window.scrollY;route();window.scrollTo(0,y);}));
  const sh=$("shareSteps");if(sh)sh.addEventListener("click",()=>copyText(pageUrl("#/problems/"+arg),L().copied));
  const pr=$("printSteps");if(pr)pr.addEventListener("click",()=>window.print());
+ const pz=$("planZip");if(pz)pz.addEventListener("click",()=>{const p=PROBLEMS.find(x=>x.id===arg),list=(PLANS[arg]||[]).map(x=>byFile(x[0])).filter(Boolean);downloadBundle("Plan: "+p.en,list,"M365-Toolkit-Plan-"+arg+".zip");});
+ if(pg==="tools"){const q=$("tlq"),redraw=()=>{const l=$("tlist");l.innerHTML=toolsList();wireTools(l);l.querySelectorAll("[data-tlt]").forEach(b=>b.addEventListener("click",()=>{tlType=b.dataset.tlt;redraw();}));isolate(l);};
+  q.addEventListener("input",()=>{tlQ=q.value;redraw();});el.querySelectorAll("[data-tla]").forEach(b=>b.addEventListener("click",()=>{tlArea=b.dataset.tla;el.querySelectorAll("[data-tla]").forEach(x=>x.classList.toggle("active",x===b));redraw();}));
+  el.querySelectorAll("[data-tlt]").forEach(b=>b.addEventListener("click",()=>{tlType=b.dataset.tlt;redraw();}));}
  const q=$("q");if(q){q.addEventListener("input",()=>{qText=q.value;renderSR();});q.addEventListener("keydown",e=>{if(e.key==="Enter"){const r=smartSearch(q.value);if(r&&r.problem)location.hash="#/problems/"+r.problem.id;else if(r&&r.results[0])location.hash="#/tool/"+base(r.results[0].s.file);}if(e.key==="Escape"){q.value="";qText="";renderSR();}});
-  app.querySelectorAll(".ex").forEach(b=>b.addEventListener("click",()=>{q.value=b.textContent;qText=q.value;renderSR();q.focus();}));if(qText)renderSR();}
+  el.querySelectorAll(".ex").forEach(b=>b.addEventListener("click",()=>{q.value=b.textContent;qText=q.value;renderSR();q.focus();}));if(qText)renderSR();}
  if(pg==="reports"){const f=$("file"),d=$("drop"),read=file=>{const r=new FileReader();r.onload=()=>{const p=parseReport(r.result);$("err").classList.toggle("on",!p);if(p)showReport(p);};r.readAsText(file);};
-  f.addEventListener("change",()=>{if(f.files[0])read(f.files[0]);f.value="";});$("sample").addEventListener("click",()=>showReport(SAMPLE));
+  f.addEventListener("change",()=>{if(f.files[0])read(f.files[0]);f.value="";});$("sample").addEventListener("click",()=>showReport(simReport(byFile("Investigate-PhishingCampaign.ps1"))));
   ["dragenter","dragover"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add("over");}));["dragleave","drop"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove("over");}));
   d.addEventListener("drop",e=>{const file=e.dataTransfer.files[0];if(file)read(file);});if(payload)showReport(payload);}}
 function applyLang(){root.lang=lang;root.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-t]").forEach(el=>el.textContent=L()[el.dataset.t]);$("langBtn").textContent=L().lang_btn;
