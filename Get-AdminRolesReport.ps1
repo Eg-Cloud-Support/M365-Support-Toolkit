@@ -1,6 +1,6 @@
 ﻿<#
   M365 Support Toolkit - Admin roles review
-  File   : Get-AdminRolesReport.ps1   Version 1.0
+  File   : Get-AdminRolesReport.ps1   Version 1.1
   What   : Lists every admin role holder with MFA and last sign-in, and flags too many Global Administrators, admins without MFA, guests and blocked accounts with roles. Read-only.
   Role   : Global Reader
   How    : Right-click the file > Run with PowerShell. The window stays open until you press Enter.
@@ -306,6 +306,285 @@ function Complete-Toolkit {
     Read-Host '  Press Enter to close' | Out-Null
 }
 
+# ===== M365TK-PATCH-B1 (v1.1): Word report, Excel, protected activity log =====
+# Added by Patch-Toolkit-B1. Functions below replace the older versions above.
+$Script:TkEvents  = New-Object System.Collections.ArrayList
+$Script:TkPrev    = ('0' * 64)
+$Script:TkSealed  = $false
+$Script:TkSession = [guid]::NewGuid().ToString()
+$Script:TkApps    = @{}
+function Get-TkSha([string]$s) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try { return (-join ($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($s)) | ForEach-Object { $_.ToString('x2') })) }
+    finally { $sha.Dispose() }
+}
+function Add-TkEvent([string]$Type, [string]$Text, [string]$Answer = '') {
+    if ($Script:TkSealed) { return }
+    $n = $Script:TkEvents.Count + 1
+    $t = (Get-Date).ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz")
+    $h = Get-TkSha ($Script:TkPrev + '|' + $n + '|' + $t + '|' + $Type + '|' + $Text + '|' + $Answer)
+    [void]$Script:TkEvents.Add([ordered]@{ n = $n; time = $t; type = $Type; text = $Text; answer = $Answer; prev = $Script:TkPrev; hash = $h })
+    $Script:TkPrev = $h
+}
+function Save-TkLog([bool]$Seal = $false) {
+    if (-not $Script:ReportDir) { return }
+    try {
+        $o = [ordered]@{
+            format      = 'M365 Support Toolkit activity log v1'
+            tool        = $Script:Tool.Name
+            version     = $Script:Tool.Version
+            session     = $Script:TkSession
+            computer    = $env:COMPUTERNAME
+            windowsUser = ('{0}\{1}' -f $env:USERDOMAIN, $env:USERNAME)
+            tenant      = $Script:Tenant
+            runBy       = $Script:RunBy
+            hashMethod  = 'SHA-256 chain. hash = SHA256(prev|n|time|type|text|answer). seal = SHA256(SEAL|session|eventCount|lastHash)'
+            sealed      = $Seal
+            eventCount  = $Script:TkEvents.Count
+            lastHash    = $Script:TkPrev
+            seal        = $(if ($Seal) { Get-TkSha ('SEAL|' + $Script:TkSession + '|' + $Script:TkEvents.Count + '|' + $Script:TkPrev) } else { '' })
+            events      = @($Script:TkEvents)
+        }
+        [System.IO.File]::WriteAllText((Join-Path $Script:ReportDir 'Activity log.json'), ($o | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
+    } catch {}
+}
+function Add-ToolkitLog([string]$Text) {
+    if ($Script:LogFile) { try { Add-Content -LiteralPath $Script:LogFile -Value ('{0:HH:mm:ss}  {1}' -f (Get-Date), $Text) -Encoding UTF8 } catch {} }
+    Add-TkEvent 'Event' $Text
+}
+function Read-Host {
+    param([Parameter(Position = 0)][object]$Prompt, [switch]$AsSecureString)
+    $p = if ($null -ne $Prompt) { [string]$Prompt } else { '' }
+    if ($AsSecureString) {
+        if ($p) { $s = Microsoft.PowerShell.Utility\Read-Host -Prompt $p -AsSecureString } else { $s = Microsoft.PowerShell.Utility\Read-Host -AsSecureString }
+        Add-TkEvent 'Input' $p.Trim() '(hidden)'; Save-TkLog
+        return $s
+    }
+    if ($p) { $a = Microsoft.PowerShell.Utility\Read-Host -Prompt $p } else { $a = Microsoft.PowerShell.Utility\Read-Host }
+    $shown = if ("$a" -eq '') { '(Enter)' } else { "$a" }
+    if ($Script:LogFile) { try { Add-Content -LiteralPath $Script:LogFile -Value ('{0:HH:mm:ss}  INPUT  {1} -> {2}' -f (Get-Date), $p.Trim(), $shown) -Encoding UTF8 } catch {} }
+    Add-TkEvent 'Input' $p.Trim() $shown
+    Save-TkLog
+    return $a
+}
+function Get-AppName([string]$Id) {
+    switch ($Id) { 'All' { return 'All apps' } 'None' { return 'None' } 'Office365' { return 'Office 365' } 'MicrosoftAdminPortals' { return 'Microsoft admin portals' } }
+    if ($Id -notmatch '^[0-9a-fA-F-]{36}$') { return $Id }
+    if ($Script:TkApps.ContainsKey($Id)) { return $Script:TkApps[$Id] }
+    $name = $Id
+    try {
+        $f = [uri]::EscapeDataString(("appId eq '{0}'" -f $Id))
+        $r = Invoke-MgGraphRequest -Method GET -Uri ('v1.0/servicePrincipals?$filter=' + $f + '&$select=displayName') -OutputType PSObject
+        $sp = @($r.value) | Select-Object -First 1
+        if ($sp -and $sp.displayName) { $name = "$($sp.displayName)" }
+    } catch {}
+    $Script:TkApps[$Id] = $name
+    return $name
+}
+function ConvertTo-TkXml([string]$s) {
+    if ($null -eq $s) { return '' }
+    $s = [regex]::Replace($s, '[\x00-\x08\x0B\x0C\x0E-\x1F]', '')
+    return [System.Security.SecurityElement]::Escape($s)
+}
+function Get-TkRun([string]$Text, [bool]$Bold = $false, [string]$Color = '', [int]$Size = 0) {
+    $rpr = ''
+    if ($Bold -or $Color -or $Size) {
+        $rpr = '<w:rPr>'
+        if ($Bold) { $rpr += '<w:b/>' }
+        if ($Color) { $rpr += '<w:color w:val="' + $Color + '"/>' }
+        if ($Size) { $rpr += '<w:sz w:val="' + $Size + '"/><w:szCs w:val="' + $Size + '"/>' }
+        $rpr += '</w:rPr>'
+    }
+    $parts = @(([string]$Text) -split "`r?`n" | ForEach-Object { '<w:r>' + $rpr + '<w:t xml:space="preserve">' + (ConvertTo-TkXml $_) + '</w:t></w:r>' })
+    return ($parts -join '<w:r><w:br/></w:r>')
+}
+function Get-TkPara([string]$Text, [bool]$Bold = $false, [string]$Color = '', [int]$Size = 0, [int]$Before = 0) {
+    $ppr = if ($Before) { '<w:pPr><w:spacing w:before="' + $Before + '"/></w:pPr>' } else { '' }
+    return '<w:p>' + $ppr + (Get-TkRun $Text $Bold $Color $Size) + '</w:p>'
+}
+function Get-TkNice([string]$k) { return ([regex]::Replace($k, '([a-z])([A-Z])', '$1 $2')) }
+function Get-TkCols($Rows) {
+    $cols = New-Object System.Collections.Generic.List[string]
+    foreach ($r in @($Rows | Select-Object -First 50)) {
+        if ($null -eq $r) { continue }
+        if ($r -is [System.Collections.IDictionary]) { $names = @($r.Keys) }
+        elseif ($r -is [string] -or $r.GetType().IsValueType) { $names = @('Value') }
+        else { $names = @($r.PSObject.Properties | ForEach-Object { $_.Name }) }
+        foreach ($nm in $names) { if (-not $cols.Contains("$nm") -and -not "$nm".StartsWith('_')) { $cols.Add("$nm") } }
+    }
+    return ,$cols.ToArray()
+}
+function Get-TkCell($Row, [string]$Col) {
+    if ($null -eq $Row) { return '' }
+    if ($Row -is [string] -or $Row.GetType().IsValueType) { return "$Row" }
+    if ($Row -is [System.Collections.IDictionary]) { $v = $Row[$Col] } else { $v = $Row.$Col }
+    if ($null -eq $v) { return '' }
+    if ($v -is [System.Collections.IEnumerable] -and $v -isnot [string]) { return ((@($v) | ForEach-Object { "$_" }) -join ', ') }
+    return "$v"
+}
+function Get-TkTable($Rows, [int]$Max = 500) {
+    $rows = @($Rows | Where-Object { $null -ne $_ })
+    $cols = Get-TkCols $rows
+    if (-not $cols.Count -or -not $rows.Count) { return (Get-TkPara 'Nothing found.' $false '5B6478') }
+    $b = '<w:top w:val="single" w:sz="4" w:space="0" w:color="D0D5DD"/><w:left w:val="single" w:sz="4" w:space="0" w:color="D0D5DD"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="D0D5DD"/><w:right w:val="single" w:sz="4" w:space="0" w:color="D0D5DD"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="D0D5DD"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="D0D5DD"/>'
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.Append('<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>' + $b + '</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>')
+    foreach ($c in $cols) { [void]$sb.Append('<w:gridCol/>') }
+    [void]$sb.Append('</w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>')
+    foreach ($c in $cols) { [void]$sb.Append('<w:tc><w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="1F2937"/></w:tcPr><w:p>' + (Get-TkRun (Get-TkNice $c) $true 'FFFFFF' 18) + '</w:p></w:tc>') }
+    [void]$sb.Append('</w:tr>')
+    $i = 0
+    foreach ($r in $rows) {
+        $i++; if ($i -gt $Max) { break }
+        [void]$sb.Append('<w:tr><w:trPr><w:cantSplit/></w:trPr>')
+        foreach ($c in $cols) {
+            $v = Get-TkCell $r $c
+            $fill = ''
+            if ($c -match '^(Level|Status|Risk|Result|MFA|SPF|DKIM|DMARC)$') {
+                if ($v -match '^(Problem|Critical|High|Failed|Missing|No\b|Off\b|Blocked)') { $fill = 'FDE2E2' }
+                elseif ($v -match '^(Warning|Medium|Skipped|Unknown|p=none)') { $fill = 'FDF0D8' }
+                elseif ($v -match '^(OK|Healthy|Low|Done|Yes\b|On\b|Enabled)') { $fill = 'DCFCE7' }
+                elseif ($v -match '^Info') { $fill = 'DBEAFE' }
+            }
+            $tcpr = if ($fill) { '<w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="' + $fill + '"/></w:tcPr>' } else { '' }
+            [void]$sb.Append('<w:tc>' + $tcpr + '<w:p>' + (Get-TkRun $v $false '' 18) + '</w:p></w:tc>')
+        }
+        [void]$sb.Append('</w:tr>')
+    }
+    [void]$sb.Append('</w:tbl>')
+    if ($rows.Count -gt $Max) { [void]$sb.Append((Get-TkPara ('Showing the first {0} of {1} rows. All rows are in Report.xlsx and Report.json.' -f $Max, $rows.Count) $false '5B6478' 18)) }
+    return $sb.ToString()
+}
+function Save-TkWord([string]$Title, [string]$Summary, [hashtable]$All) {
+    Add-Type -AssemblyName System.IO.Compression -ErrorAction SilentlyContinue
+    Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
+    $red = 'E60000'; $grey = '5B6478'
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.Append((Get-TkPara 'M365 Support Toolkit' $true $red 20))
+    [void]$sb.Append((Get-TkPara $Title $true '111827' 40))
+    [void]$sb.Append((Get-TkPara ('Tenant: {0}    Run by: {1}    Date: {2}' -f $Script:Tenant, $Script:RunBy, (Get-Date).ToString('yyyy-MM-dd HH:mm')) $false $grey 18))
+    [void]$sb.Append((Get-TkPara ('Tool: {0}  v{1}    Computer: {2}    Session: {3}' -f $Script:Tool.Name, $Script:Tool.Version, $env:COMPUTERNAME, $Script:TkSession) $false $grey 18))
+    [void]$sb.Append((Get-TkPara 'Summary' $true $red 28 240))
+    [void]$sb.Append((Get-TkPara $Summary))
+    $find = @(); if ($All.ContainsKey('Findings')) { $find = @($All['Findings']) }
+    $todo = @($find | Where-Object { "$($_.Level)" -in 'Problem', 'Warning' -and "$($_.Fix)" })
+    [void]$sb.Append((Get-TkPara 'What to do now' $true $red 28 240))
+    if ($todo.Count) {
+        $k = 0
+        foreach ($t in $todo) {
+            $k++
+            $who = if ($t.PSObject.Properties['Sender'] -and $t.Sender) { ' (' + $t.Sender + ')' } else { '' }
+            [void]$sb.Append((Get-TkPara ('{0}. [{1}] {2}{3}: {4}' -f $k, $t.Level, $t.Check, $who, $t.Found) $true $(if ("$($t.Level)" -eq 'Problem') { 'B91C1C' } else { 'B45309' }) 0 120))
+            [void]$sb.Append((Get-TkPara ('How to fix: ' + $t.Fix)))
+        }
+    } else { [void]$sb.Append((Get-TkPara 'Nothing urgent was found.' $false '15803D')) }
+    $keys = @($All.Keys | Where-Object { $_ -eq 'Findings' }) + @($All.Keys | Where-Object { $_ -ne 'Findings' } | Sort-Object)
+    foreach ($key in $keys) {
+        $rows = @($All[$key] | Where-Object { $null -ne $_ })
+        [void]$sb.Append((Get-TkPara ('{0} ({1})' -f (Get-TkNice $key), $rows.Count) $true $red 26 240))
+        [void]$sb.Append((Get-TkTable $rows))
+    }
+    [void]$sb.Append((Get-TkPara 'About this report' $true $red 26 240))
+    [void]$sb.Append((Get-TkPara ($Script:Tool.Intro + ' The same results are in Report.xlsx, Report.json and Report.html. Every step and every answer typed during the run is in Activity log.json (protected with a SHA-256 chain).') $false $grey 18))
+    [void]$sb.Append((Get-TkPara 'Made with M365 Support Toolkit - Designed by Khaled Wefky' $false $grey 16))
+    $ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+    $doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ' + $ns + '><w:body>' + $sb.ToString() + '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>'
+    $parts = [ordered]@{
+        '[Content_Types].xml' = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'
+        '_rels/.rels' = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'
+        'word/_rels/document.xml.rels' = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'
+        'word/styles.xml' = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Segoe UI" w:hAnsi="Segoe UI" w:eastAsia="Segoe UI" w:cs="Segoe UI"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>'
+        'word/document.xml' = $doc
+    }
+    $path = Join-Path $Script:ReportDir 'Report.docx'
+    if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+    $fs = [System.IO.File]::Open($path, [System.IO.FileMode]::Create)
+    try {
+        $zip = New-Object System.IO.Compression.ZipArchive($fs, [System.IO.Compression.ZipArchiveMode]::Create)
+        try {
+            foreach ($e in $parts.GetEnumerator()) {
+                $entry = $zip.CreateEntry($e.Key)
+                $w = New-Object System.IO.StreamWriter($entry.Open(), (New-Object System.Text.UTF8Encoding($false)))
+                try { $w.Write($e.Value) } finally { $w.Dispose() }
+            }
+        } finally { $zip.Dispose() }
+    } finally { $fs.Dispose() }
+}
+function Save-TkExcel([hashtable]$All) {
+    $keys = @($All.Keys | Where-Object { $_ -eq 'Findings' -and @($All[$_]).Count }) + @($All.Keys | Where-Object { $_ -ne 'Findings' -and @($All[$_]).Count } | Sort-Object)
+    if (-not $keys.Count) { return }
+    if (-not (Get-Module -ListAvailable -Name ImportExcel)) {
+        Write-Inf 'The Excel report needs the free ImportExcel module. It is installed for your Windows account only.'
+        if (Read-YesNo 'Install it now?' $true) {
+            try {
+                $nuget = Get-PackageProvider -ListAvailable -Name NuGet -ErrorAction SilentlyContinue | Where-Object { $_.Version -ge [version]'2.8.5.201' }
+                if (-not $nuget) { Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force | Out-Null }
+            } catch {}
+            try { Install-Module -Name ImportExcel -Scope CurrentUser -Force -AllowClobber -ErrorAction Stop; Write-Ok 'ImportExcel installed' }
+            catch { Write-Wrn "ImportExcel could not be installed ($($_.Exception.Message))." }
+        }
+    }
+    if (Get-Module -ListAvailable -Name ImportExcel) {
+        try {
+            Import-Module ImportExcel -ErrorAction Stop
+            $x = Join-Path $Script:ReportDir 'Report.xlsx'
+            if (Test-Path -LiteralPath $x) { Remove-Item -LiteralPath $x -Force }
+            foreach ($k in $keys) {
+                $ws = $k.Substring(0, [Math]::Min(31, $k.Length))
+                @($All[$k]) | Export-Excel -Path $x -WorksheetName $ws -AutoSize -FreezeTopRow -BoldTopRow -TableStyle Medium2 -TableName ('T' + ($k -replace '[^A-Za-z0-9]', ''))
+            }
+            Write-Ok 'Excel report saved: Report.xlsx'
+            return
+        } catch { Write-Wrn "Excel could not be created ($($_.Exception.Message)). CSV files are saved instead." }
+    }
+    foreach ($k in $keys) { @($All[$k]) | Export-Csv -LiteralPath (Join-Path $Script:ReportDir "$k.csv") -NoTypeInformation -Encoding UTF8 }
+    Write-Ok 'CSV files saved (they open in Excel)'
+}
+function Save-ToolkitReport {
+    param([string]$Title, [string]$Summary, $Data, [hashtable]$Tables = @{})
+    $payload = [ordered]@{ tool = $Script:Tool.Name; version = $Script:Tool.Version; title = $Title; tenant = $Script:Tenant; runBy = $Script:RunBy; time = (Get-Date).ToString('s'); session = $Script:TkSession; activityLog = 'Activity log.json'; summary = $Summary; data = $Data }
+    $json = $payload | ConvertTo-Json -Depth 8
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText((Join-Path $Script:ReportDir 'Report.json'), $json, $utf8)
+    $html = $Script:HtmlTemplate.Replace('__TITLE__', [System.Net.WebUtility]::HtmlEncode($Title)).Replace('__JSON__', $json.Replace('</', '<\/'))
+    [System.IO.File]::WriteAllText((Join-Path $Script:ReportDir 'Report.html'), $html, $utf8)
+    Write-Ok 'Web report saved: Report.html (works offline)'
+    $all = @{}
+    foreach ($k in @($Tables.Keys)) { $all["$k"] = @($Tables[$k]) }
+    if ($Data -is [System.Collections.IDictionary]) {
+        foreach ($k in @($Data.Keys)) {
+            if ($all.ContainsKey("$k")) { continue }
+            $v = $Data[$k]
+            if ($v -is [System.Collections.IDictionary]) { $all["$k"] = @($v.Keys | ForEach-Object { [pscustomobject]@{ Setting = "$_"; Value = "$($v[$_])" } }) }
+            elseif ($v -is [array] -and @($v).Count) { $all["$k"] = @($v) }
+        }
+    }
+    Save-TkExcel $all
+    try { Save-TkWord -Title $Title -Summary $Summary -All $all; Write-Ok 'Word report saved: Report.docx' }
+    catch { Write-Wrn "The Word report could not be created ($($_.Exception.Message))." }
+    Add-TkEvent 'Event' 'Reports saved: Report.docx, Report.xlsx, Report.json, Report.html'
+    Save-TkLog
+}
+function Complete-Toolkit {
+    Add-TkEvent 'Event' 'Session ended'
+    Save-TkLog
+    if ($Script:ReportDir -and (Test-Path -LiteralPath $Script:ReportDir)) {
+        Write-Host ''
+        Write-Host "  Report folder: $Script:ReportDir" -ForegroundColor Cyan
+        foreach ($nm in 'Report.docx', 'Report.xlsx', 'Report.html', 'Report.json', 'Activity log.json') {
+            if (Test-Path -LiteralPath (Join-Path $Script:ReportDir $nm)) { Write-Host "    - $nm" -ForegroundColor Gray }
+        }
+        $h = Join-Path $Script:ReportDir 'Report.html'
+        if (Test-Path -LiteralPath $h) { try { Start-Process -FilePath $h } catch {} }
+    }
+    try { if (Get-Module -Name Microsoft.Graph.Authentication) { Disconnect-MgGraph -ErrorAction SilentlyContinue | Out-Null } } catch {}
+    try { if (Get-Module -Name ExchangeOnlineManagement) { Disconnect-ExchangeOnline -Confirm:$false -ErrorAction SilentlyContinue | Out-Null } } catch {}
+    Write-Host ''
+    Read-Host '  Press Enter to close' | Out-Null
+    Save-TkLog $true
+    $Script:TkSealed = $true
+}
+# ===== end of M365TK-PATCH-B1 =====
 $Script:HtmlTemplate = @'
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>__TITLE__</title>
 <style>body{margin:0;padding:20px;background:#f7f8fb}@media (prefers-color-scheme:dark){body{background:#0b0f19}}.wrap{max-width:1180px;margin:0 auto}
@@ -392,7 +671,7 @@ TKRender(document.getElementById('root'),JSON.parse(document.getElementById('tkd
 #endregion =================================================================
 
 
-$Script:Tool = @{ Name = 'Get-AdminRolesReport'; Version = '1.0'; Title = 'Admin roles review'; Intro = 'Lists every admin, their roles, MFA and last sign-in, and flags risky setups. Read-only.' }
+$Script:Tool = @{ Name = 'Get-AdminRolesReport'; Version = '1.1'; Title = 'Admin roles review'; Intro = 'Lists every admin, their roles, MFA and last sign-in, and flags risky setups. Read-only.' }
 
 function Main {
     Initialize-Toolkit -Modules @('Microsoft.Graph.Authentication')
