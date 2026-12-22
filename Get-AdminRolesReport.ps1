@@ -313,6 +313,15 @@ $Script:TkPrev    = ('0' * 64)
 $Script:TkSealed  = $false
 $Script:TkSession = [guid]::NewGuid().ToString()
 $Script:TkApps    = @{}
+function Get-GraphAll([string]$Uri) {
+    # Fixed in v1.1: sends every item down the pipeline one by one.
+    # The old version sent the whole list as ONE item, so "Get-GraphAll ... | ForEach-Object" saw everything as one row.
+    while ($Uri) {
+        $r = Invoke-MgGraphRequest -Method GET -Uri $Uri -OutputType PSObject
+        if ($r.value) { foreach ($v in @($r.value)) { $v } }
+        $Uri = $r.'@odata.nextLink'
+    }
+}
 function Get-TkSha([string]$s) {
     $sha = [System.Security.Cryptography.SHA256]::Create()
     try { return (-join ($sha.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($s)) | ForEach-Object { $_.ToString('x2') })) }
