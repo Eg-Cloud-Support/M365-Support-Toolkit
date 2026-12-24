@@ -1,12 +1,12 @@
 /* M365 Support Toolkit — shared logic for every page
-   File: assets/app.js   Version: 1.0.0-preview
+   File: assets/app.js   Version: 1.1.0-preview
    Header, footer, language, theme, search, and the home page. */
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.0.0-preview";
+  var APP_VERSION = "1.1.0-preview";
   // Pages that exist right now. Links to other pages show "still being built".
-  var READY_PAGES = ["index.html"];
+  var READY_PAGES = ["index.html", "tool.html"];
   var LANGS = ["en", "ar", "eg"];
 
   var I18N = window.M365TK_I18N || {};
@@ -49,6 +49,7 @@
     undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
     play: '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
     file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+    clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'
   };
   function icon(name, cls) {
@@ -118,8 +119,8 @@
     { href: "downloads.html", key: "nav_downloads" }
   ];
   function currentPage() {
-    var f = location.pathname.split("/").pop();
-    return f || "index.html";
+    var f = location.pathname.split("/").pop() || "index.html";
+    return f === "tool.html" ? "tools.html" : f;   // a tool page belongs under "All tools"
   }
 
   function renderHeader() {
@@ -203,13 +204,14 @@
     toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
   }
   function isReady(href) {
-    if (!href || href.charAt(0) === "#" || /^(https?:|mailto:)/i.test(href)) return true;
+    // Anything with a scheme (https:, mailto:, blob: for downloads ...) is not one of our pages
+    if (!href || href.charAt(0) === "#" || /^[a-z][a-z0-9+.-]*:/i.test(href)) return true;
     var file = href.split("?")[0].split("#")[0] || "index.html";
     return READY_PAGES.indexOf(file) > -1;
   }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href]");
-    if (!a) return;
+    if (!a || a.hasAttribute("download")) return;
     if (!isReady(a.getAttribute("href"))) { e.preventDefault(); toast(t("soon_toast")); }
   });
 
@@ -432,7 +434,9 @@
     applyStaticTexts();
     renderHeader();
     renderFooter();
-    if (document.body.getAttribute("data-page") === "home") renderHome();
+    var page = document.body.getAttribute("data-page");
+    if (page === "home") renderHome();
+    else if (typeof window.M365TK.renderPage === "function") window.M365TK.renderPage();
   }
 
   /* ---------- Start ---------- */
@@ -454,8 +458,15 @@
     renderAll();
   }
 
-  // Exposed for testing only
-  window.M365TK = { version: APP_VERSION, search: search, t: t, setLang: setLang };
+  // Shared helpers for page scripts (e.g. assets/tool.js) and for testing
+  window.M365TK = {
+    version: APP_VERSION, DATA: DATA, search: search, t: t, setLang: setLang,
+    lang: function () { return state.lang; },
+    icon: icon, esc: esc, pick: pick, toast: toast, store: store,
+    scriptById: scriptById, catName: catName, catHref: catHref, toolHref: toolHref,
+    renderPage: null   // a page script sets this; it runs on start and after every language change
+  };
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  // Wait until all page scripts (loaded with defer) are ready, then start
+  if (document.readyState === "complete") init(); else document.addEventListener("DOMContentLoaded", init);
 })();
