@@ -1,6 +1,9 @@
 /* M365 Support Toolkit — site data (categories, problems, scripts)
-   File: data/catalog.js   Version: 1.1.0-preview
-   To add a script later: add one entry to "scripts" below. No HTML changes needed. */
+   File: data/catalog.js   Version: 1.2.0-preview
+   To add a script later: add one entry to "scripts" below. No HTML changes needed.
+   targets = who/what a script can work on (every script should support as many as make sense):
+     "one" one item · "many" several typed in · "file" from a CSV / Excel / TXT file (T = ready template)
+     "group" members of a group · "dl" members of a distribution list · "all" everything in the tenant */
 window.M365TK_DATA = {
   config: {
     // true while the new site is in preview: empty categories / problems show "Coming soon".
@@ -47,16 +50,16 @@ window.M365TK_DATA = {
      keywords are used by the search box (all 3 languages are always searched). */
   problems: [
     { id: "user-everything", icon: "user", tools: ["Get-UserInfo"], category: "users",
-      title: { en: "I need everything about one user", ar: "أحتاج كل المعلومات عن مستخدم", eg: "عايز أعرف كل حاجة عن يوزر" },
-      desc: { en: "Account, licenses, groups, mailbox, devices and sign-ins in one report.", ar: "الحساب والتراخيص والمجموعات وصندوق البريد والأجهزة وعمليات الدخول في تقرير واحد.", eg: "الحساب واللايسنسز والجروبات والـ Mailbox والأجهزة والـ Sign-ins في تقرير واحد." },
-      keywords: { en: ["everything about a user", "user details", "user info", "user report", "full user report"], ar: ["كل المعلومات عن مستخدم", "تفاصيل المستخدم", "تقرير مستخدم"], eg: ["كل حاجة عن يوزر", "بيانات اليوزر", "تفاصيل يوزر", "تقرير عن يوزر"] } },
+      title: { en: "I need everything about one user or more", ar: "أحتاج كل المعلومات عن مستخدم أو أكثر", eg: "عايز أعرف كل حاجة عن يوزر أو أكتر" },
+      desc: { en: "One user, a list, an Excel file, a group or a distribution list: account, licenses, mailbox, devices and sign-ins in one report.", ar: "مستخدم واحد، أو قائمة، أو ملف Excel، أو مجموعة، أو Distribution list: الحساب والتراخيص وصندوق البريد والأجهزة وعمليات الدخول في تقرير واحد.", eg: "يوزر واحد، أو لستة، أو ملف Excel، أو Group، أو DL: الحساب واللايسنسز والـ Mailbox والأجهزة والـ Sign-ins في تقرير واحد." },
+      keywords: { en: ["everything about a user", "user details", "user info", "user report", "full user report", "several users", "list of users", "users from excel", "csv", "group members", "distribution list members", "dl members"], ar: ["كل المعلومات عن مستخدم", "تفاصيل المستخدم", "تقرير مستخدم", "عدة مستخدمين", "مستخدمين من ملف Excel", "أعضاء مجموعة", "أعضاء Distribution list"], eg: ["كل حاجة عن يوزر", "بيانات اليوزر", "تفاصيل يوزر", "تقرير عن يوزر", "كذا يوزر", "يوزرز من شيت اكسيل", "اعضاء جروب", "اعضاء dl"] } },
     { id: "cant-sign-in", icon: "login", tools: ["Get-UserInfo"], category: "users",
       title: { en: "A user can't sign in", ar: "مستخدم لا يستطيع تسجيل الدخول", eg: "يوزر مش عارف يعمل Sign in" },
       desc: { en: "See account status, MFA methods and recent sign-in failures.", ar: "اعرف حالة الحساب، وطرق MFA، وآخر محاولات الدخول الفاشلة.", eg: "اعرف حالة الحساب، والـ MFA، وآخر مرات الدخول اللي فشلت." },
       keywords: { en: ["can't sign in", "cannot login", "login failed", "sign-in error", "blocked account", "mfa problem", "locked out"], ar: ["لا يستطيع تسجيل الدخول", "فشل تسجيل الدخول", "الحساب مقفل", "مشكلة MFA"], eg: ["مش عارف يدخل", "مش عارف يسجل دخول", "الدخول بيفشل", "الحساب مقفول", "مشكلة في ال mfa"] } },
     { id: "mailbox-access", icon: "lock", tools: ["Get-UserInfo"], category: "email",
       title: { en: "Who can access a mailbox?", ar: "من يملك صلاحية على صندوق بريد؟", eg: "مين عنده صلاحية على Mailbox؟" },
-      desc: { en: "Full Access, Send As, forwarding and inbox rules for one user.", ar: "صلاحيات Full Access وSend As وإعادة التوجيه وقواعد البريد لمستخدم واحد.", eg: "الـ Full Access والـ Send As والـ Forwarding والـ Inbox rules ليوزر واحد." },
+      desc: { en: "Full Access, Send As, forwarding and inbox rules for one user or many.", ar: "صلاحيات Full Access وSend As وإعادة التوجيه وقواعد البريد لمستخدم واحد أو أكثر.", eg: "الـ Full Access والـ Send As والـ Forwarding والـ Inbox rules ليوزر واحد أو أكتر." },
       keywords: { en: ["mailbox permissions", "who has access", "full access", "send as", "forwarding", "inbox rules", "emails forwarded"], ar: ["صلاحيات صندوق البريد", "من لديه صلاحية", "إعادة توجيه البريد", "قواعد البريد"], eg: ["مين عنده صلاحية على الميل", "الميل بيتحول", "فورورد", "رولز الميل", "صلاحيات الميل بوكس"] } },
     { id: "mail-not-delivered", icon: "send", tools: [], category: "email",
       title: { en: "Emails are not delivered", ar: "الرسائل لا تصل", eg: "الإيميلات مش بتوصل" },
@@ -86,24 +89,26 @@ window.M365TK_DATA = {
   scripts: [
     { id: "Get-UserInfo", file: "Get-UserInfo.ps1", type: "check", category: "users",
       status: "planned", version: null, updated: null,
+      role: "Global Reader",
+      targets: ["one", "many", "file", "group", "dl", "all"],
       name: { en: "Get user info", ar: "معلومات المستخدم", eg: "معلومات اليوزر" },
-      summary: { en: "Collects everything Microsoft 365 knows about one user into one clear report.", ar: "يجمع كل ما يعرفه Microsoft 365 عن مستخدم واحد في تقرير واحد واضح.", eg: "بيجمع كل حاجة Microsoft 365 عارفها عن يوزر واحد في تقرير واحد واضح." },
-      keywords: { en: ["user info", "user details", "account", "profile", "sign-in logs", "last sign-in", "mfa", "licenses", "groups", "admin roles", "devices", "mailbox size", "mailbox permissions", "forwarding", "inbox rules", "out of office", "onedrive", "message trace"], ar: ["معلومات المستخدم", "آخر تسجيل دخول", "المجموعات", "الأجهزة", "حجم صندوق البريد", "الصلاحيات"], eg: ["معلومات يوزر", "اخر مرة دخل", "الجروبات بتاعته", "الاجهزة بتاعته", "مساحة الميل", "اللايسنس بتاعه"] },
+      summary: { en: "Collects everything Microsoft 365 knows about one user, or many at once, into one clear report.", ar: "يجمع كل ما يعرفه Microsoft 365 عن مستخدم واحد، أو عدة مستخدمين مرة واحدة، في تقرير واحد واضح.", eg: "بيجمع كل حاجة Microsoft 365 عارفها عن يوزر واحد، أو كذا يوزر مرة واحدة، في تقرير واحد واضح." },
+      keywords: { en: ["user info", "user details", "account", "profile", "sign-in logs", "last sign-in", "mfa", "licenses", "groups", "admin roles", "devices", "mailbox size", "mailbox permissions", "forwarding", "inbox rules", "out of office", "onedrive", "message trace", "several users", "excel", "csv", "group members", "distribution list"], ar: ["معلومات المستخدم", "آخر تسجيل دخول", "المجموعات", "الأجهزة", "حجم صندوق البريد", "الصلاحيات", "عدة مستخدمين", "ملف Excel"], eg: ["معلومات يوزر", "اخر مرة دخل", "الجروبات بتاعته", "الاجهزة بتاعته", "مساحة الميل", "اللايسنس بتاعه", "كذا يوزر", "شيت اكسيل", "اعضاء جروب"] },
 
       what: {
-        en: "You type one user's email. The tool reads everything Microsoft 365 knows about that user: account, sign-ins, security, licenses, groups, devices, mailbox and more. Then it puts it all in one report that starts with what needs your attention.",
-        ar: "تكتب البريد الإلكتروني لمستخدم واحد، فتقرأ الأداة كل ما يعرفه Microsoft 365 عنه: الحساب، وعمليات الدخول، والأمان، والتراخيص، والمجموعات، والأجهزة، وصندوق البريد وغير ذلك. ثم تجمع كل هذا في تقرير واحد يبدأ بما يحتاج إلى انتباهك.",
-        eg: "بتكتب إيميل يوزر واحد، والأداة بتقرا كل حاجة Microsoft 365 عارفها عنه: الحساب، والـ Sign-ins، والأمان، واللايسنسز، والجروبات، والأجهزة، والـ Mailbox وحاجات تانية. وبعدين بتحط ده كله في تقرير واحد بيبدأ بالحاجات اللي محتاج تاخد بالك منها."
+        en: "You choose who to check: one user, several users, a list in an Excel or CSV file, the members of a group or distribution list, or everyone. The tool reads everything Microsoft 365 knows about each of them: account, sign-ins, security, licenses, groups, devices, mailbox and more. Then it puts it all in one report that starts with what needs your attention.",
+        ar: "تختار من تريد فحصه: مستخدم واحد، أو عدة مستخدمين، أو قائمة في ملف Excel أو CSV، أو أعضاء مجموعة أو Distribution list، أو الجميع. فتقرأ الأداة كل ما يعرفه Microsoft 365 عن كل واحد منهم: الحساب، وعمليات الدخول، والأمان، والتراخيص، والمجموعات، والأجهزة، وصندوق البريد وغير ذلك. ثم تجمع كل هذا في تقرير واحد يبدأ بما يحتاج إلى انتباهك.",
+        eg: "بتختار عايز تفحص مين: يوزر واحد، أو كذا يوزر، أو لستة في ملف Excel أو CSV، أو أعضاء Group أو DL، أو الكل. والأداة بتقرا كل حاجة Microsoft 365 عارفها عن كل واحد فيهم: الحساب، والـ Sign-ins، والأمان، واللايسنسز، والجروبات، والأجهزة، والـ Mailbox وحاجات تانية. وبعدين بتحط ده كله في تقرير واحد بيبدأ بالحاجات اللي محتاج تاخد بالك منها."
       },
       when: {
-        en: ["A user can't sign in and you need to know why.", "You need a full picture of one user before a change, an audit or a support case.", "You suspect someone else can read the user's email, or email is being forwarded.", "An employee is leaving and you want a record of everything first."],
-        ar: ["مستخدم لا يستطيع تسجيل الدخول وتريد معرفة السبب.", "تحتاج صورة كاملة عن مستخدم قبل تغيير، أو مراجعة، أو حالة دعم.", "تشك أن شخصًا آخر يقرأ بريد المستخدم، أو أن البريد تتم إعادة توجيهه.", "موظف سيغادر وتريد سجلًا بكل شيء أولًا."],
-        eg: ["يوزر مش عارف يعمل Sign in وعايز تعرف ليه.", "محتاج صورة كاملة عن يوزر قبل تغيير، أو مراجعة، أو Case دعم.", "شاكك إن حد تاني بيقرا إيميل اليوزر، أو إن الإيميل بيتحوّل لمكان تاني.", "موظف هيمشي وعايز تسجّل كل حاجة عنه الأول."]
+        en: ["A user can't sign in and you need to know why.", "You need a full picture of one user, a team or a department before a change, an audit or a support case.", "You suspect someone else can read the user's email, or email is being forwarded.", "An employee is leaving and you want a record of everything first."],
+        ar: ["مستخدم لا يستطيع تسجيل الدخول وتريد معرفة السبب.", "تحتاج صورة كاملة عن مستخدم أو فريق أو قسم قبل تغيير، أو مراجعة، أو حالة دعم.", "تشك أن شخصًا آخر يقرأ بريد المستخدم، أو أن البريد تتم إعادة توجيهه.", "موظف سيغادر وتريد سجلًا بكل شيء أولًا."],
+        eg: ["يوزر مش عارف يعمل Sign in وعايز تعرف ليه.", "محتاج صورة كاملة عن يوزر أو تيم أو قسم قبل تغيير، أو مراجعة، أو Case دعم.", "شاكك إن حد تاني بيقرا إيميل اليوزر، أو إن الإيميل بيتحوّل لمكان تاني.", "موظف هيمشي وعايز تسجّل كل حاجة عنه الأول."]
       },
       asks: {
-        en: ["The first time only: may it install the needed modules for your account? (Y/N)", "Sign in with your admin account (Microsoft sign-in window).", "Which user? Type the email or UPN.", "Quick or Full? Quick = the essentials. Full = everything (takes longer)."],
-        ar: ["في المرة الأولى فقط: هل تسمح بتثبيت الوحدات المطلوبة لحسابك؟ (Y/N)", "سجّل الدخول بحساب Admin (نافذة تسجيل الدخول من Microsoft).", "أي مستخدم؟ اكتب البريد الإلكتروني أو الـ UPN.", "Quick أم Full؟ Quick = الأساسيات. Full = كل شيء (يستغرق وقتًا أطول)."],
-        eg: ["أول مرة بس: تسمح يسطّب الـ Modules المطلوبة لحسابك؟ (Y/N)", "اعمل Sign in بحساب الـ Admin (شاشة الدخول بتاعة Microsoft).", "أنهي يوزر؟ اكتب الإيميل أو الـ UPN.", "Quick ولا Full؟ Quick = الأساسيات. Full = كل حاجة (بياخد وقت أطول)."]
+        en: ["The first time only: may it install the needed modules for your account? (Y/N)", "Sign in with your admin account (Microsoft sign-in window).", "Who? One user, several, a file (CSV / Excel / TXT), a group, a distribution list, or all users.", "Quick or Full? Quick = the essentials. Full = everything (takes longer)."],
+        ar: ["في المرة الأولى فقط: هل تسمح بتثبيت الوحدات المطلوبة لحسابك؟ (Y/N)", "سجّل الدخول بحساب Admin (نافذة تسجيل الدخول من Microsoft).", "من؟ مستخدم واحد، أو عدة مستخدمين، أو ملف (CSV / Excel / TXT)، أو مجموعة، أو Distribution list، أو كل المستخدمين.", "Quick أم Full؟ Quick = الأساسيات. Full = كل شيء (يستغرق وقتًا أطول)."],
+        eg: ["أول مرة بس: تسمح يسطّب الـ Modules المطلوبة لحسابك؟ (Y/N)", "اعمل Sign in بحساب الـ Admin (شاشة الدخول بتاعة Microsoft).", "مين؟ يوزر واحد، أو كذا يوزر، أو ملف (CSV / Excel / TXT)، أو Group، أو DL، أو كل اليوزرز.", "Quick ولا Full؟ Quick = الأساسيات. Full = كل حاجة (بياخد وقت أطول)."]
       },
       notes: {
         en: ["Read-only: it never changes anything in your tenant.", "Parts that need a license you don't have are marked Skipped with the reason. The rest still runs.", "The window stays open until you press Enter, even if something fails."],
@@ -202,46 +207,54 @@ window.M365TK_DATA = {
         ["ok",   "  ✓ Signed in to Contoso Ltd (contoso.onmicrosoft.com)"],
         ["ok",   "  ✓ Welcome, Admin User (admin@contoso.com)"],
         ["blank", ""],
-        ["ask",  "  Which user? Type the email or UPN: ", "sara.ali@contoso.com"],
-        ["ok",   "  ✓ Found: Sara Ali · Sales Manager"],
+        ["ask",  "  Who do you want to check?\n    1 = One user\n    2 = Several users (type them)\n    3 = From a file (CSV, Excel or TXT)\n    4 = Members of a group\n    5 = Members of a distribution list\n    6 = All users\n  Choose (Enter = 1): ", "3"],
+        ["blank", ""],
+        ["dim",  "  Drag the file into this window and press Enter. No file yet? Type T for a ready template."],
+        ["ask",  "  File: ", "T"],
+        ["ok",   "  ✓ Template saved and opened in Excel: Desktop\\M365 Toolkit Reports\\Users template.csv"],
+        ["dim",  "  Fill in the emails, save the file, then drag it here."],
+        ["ask",  "  File: ", "\"C:\\Users\\Admin\\Desktop\\Sales team.xlsx\""],
+        ["ok",   "  ✓ Found the column \"Email\" · 25 rows"],
+        ["ok",   "  ✓ 24 users found"],
+        ["warn", "  ! 1 row skipped: \"ahmed@contoso\" is not a user in this tenant (listed in the report)"],
         ["blank", ""],
         ["ask",  "  1 = Quick (the essentials)   2 = Full (everything)   (Enter = 1): ", "2"],
         ["blank", ""],
-        ["step", "[3/4] Reading (nothing is changed)"],
-        ["ok",   "  ✓ Profile and account status"],
-        ["ok",   "  ✓ Licenses: Microsoft 365 Business Premium"],
-        ["ok",   "  ✓ Groups and Teams: 14"],
-        ["ok",   "  ✓ MFA: 2 methods registered"],
-        ["warn", "  ! Sign-ins: 3 failed sign-ins in the last 7 days"],
+        ["step", "[3/4] Reading 24 users (nothing is changed)"],
+        ["ok",   "  ✓  1/24  sara.ali@contoso.com"],
+        ["ok",   "  ✓  2/24  omar.hassan@contoso.com"],
+        ["ok",   "  ✓  3/24  mona.adel@contoso.com"],
+        ["dim",  "  ..."],
+        ["ok",   "  ✓ 24/24  youssef.nabil@contoso.com"],
+        ["blank", ""],
+        ["high", "  ! Forwarding to an outside address: 2 users"],
+        ["warn", "  ! MFA not set up: 3 users"],
+        ["warn", "  ! Failed sign-ins in the last 7 days: 5 users"],
         ["skip", "  - Risk: Skipped (needs Entra ID P2)"],
-        ["ok",   "  ✓ Mailbox: 38.2 GB of 50 GB"],
-        ["high", "  ! Forwarding: email is forwarded to an outside address"],
-        ["ok",   "  ✓ Inbox rules: 4 (1 hidden)"],
-        ["ok",   "  ✓ Devices: 3"],
-        ["ok",   "  ✓ Message trace: 412 emails in 10 days"],
+        ["ok",   "  ✓ Licenses, groups, mailboxes and devices: read for all 24 users"],
         ["blank", ""],
         ["step", "[4/4] Saving reports"],
         ["dim",  "  Desktop\\M365 Toolkit Reports\\Get-UserInfo 2026-12-24 1530\\"],
         ["ok",   "  ✓ Report.docx   ✓ Report.xlsx   ✓ Report.json   ✓ Report.html"],
         ["ok",   "  ✓ Activity log.json   ✓ Activity log fingerprint.txt"],
         ["blank", ""],
-        ["result", "  Result: 1 item needs attention, 1 to check. Open Report.docx → \"What to do now\"."],
+        ["result", "  Result: 2 users need attention, 8 to check. Open Report.docx → \"What to do now\"."],
         ["blank", ""],
         ["dim",  "  Press Enter to close this window..."]
       ],
       sample: [
         { sev: "high",
-          text: { en: "Email is forwarded to an outside address.", ar: "تتم إعادة توجيه البريد إلى عنوان خارجي.", eg: "الإيميل بيتحوّل لعنوان برا الشركة." },
-          next: { en: "Ask the user if they set this up. If not, remove the forwarding and treat the account as possibly hacked.", ar: "اسأل المستخدم هل أعدّ ذلك بنفسه. إن لم يكن، أزل إعادة التوجيه وتعامل مع الحساب على أنه قد يكون مخترقًا.", eg: "اسأل اليوزر هو اللي عامله ولا لأ. لو مش هو، شيل الـ Forwarding واتعامل مع الحساب على إنه ممكن يكون اتهكر." } },
+          text: { en: "2 users forward their email to an outside address.", ar: "مستخدمان يعيدان توجيه بريدهما إلى عنوان خارجي.", eg: "2 يوزرز بيحوّلوا الإيميل بتاعهم لعنوان برا الشركة." },
+          next: { en: "See who in the Summary sheet of Report.xlsx. Ask each user if they set it up. If not, remove the forwarding and treat the account as possibly hacked.", ar: "اعرف من هما في ورقة Summary في Report.xlsx. اسأل كل مستخدم هل أعدّ ذلك بنفسه. إن لم يكن، أزل إعادة التوجيه وتعامل مع الحساب على أنه قد يكون مخترقًا.", eg: "شوف مين في Sheet الـ Summary في Report.xlsx. اسأل كل يوزر هو اللي عامله ولا لأ. لو مش هو، شيل الـ Forwarding واتعامل مع الحساب على إنه ممكن يكون اتهكر." } },
         { sev: "warn",
-          text: { en: "3 failed sign-ins in the last 7 days.", ar: "3 محاولات دخول فاشلة في آخر 7 أيام.", eg: "3 مرات دخول فاشلة آخر 7 أيام." },
-          next: { en: "Check the reason and location in the Sign-ins table.", ar: "راجع السبب والمكان في جدول عمليات الدخول.", eg: "شوف السبب والمكان في جدول الـ Sign-ins." } },
+          text: { en: "3 users have no MFA set up.", ar: "3 مستخدمين لم يُعدّوا MFA.", eg: "3 يوزرز مش عاملين MFA." },
+          next: { en: "Ask them to set up MFA, or turn it on for them.", ar: "اطلب منهم إعداد MFA، أو فعّله لهم.", eg: "اطلب منهم يعملوا MFA، أو فعّله لهم." } },
+        { sev: "warn",
+          text: { en: "5 users had failed sign-ins in the last 7 days.", ar: "5 مستخدمين لديهم محاولات دخول فاشلة في آخر 7 أيام.", eg: "5 يوزرز عندهم دخول فاشل آخر 7 أيام." },
+          next: { en: "Check the reason and location in the Sign-ins sheet.", ar: "راجع السبب والمكان في ورقة Sign-ins.", eg: "شوف السبب والمكان في Sheet الـ Sign-ins." } },
         { sev: "info",
           text: { en: "Risk was skipped: needs Entra ID P2.", ar: "تم تخطّي المخاطر: يحتاج إلى Entra ID P2.", eg: "الـ Risk اتعمله Skip: محتاج Entra ID P2." },
-          next: { en: "Nothing to do. This is shown so you know what was not checked.", ar: "لا شيء مطلوب. يظهر هذا لتعرف ما الذي لم يُفحص.", eg: "مفيش حاجة مطلوبة. ده ظاهر عشان تعرف إيه اللي ماتفحصش." } },
-        { sev: "ok",
-          text: { en: "MFA is set up with 2 methods.", ar: "MFA مُعدّ بطريقتين.", eg: "الـ MFA متظبط بطريقتين." },
-          next: { en: "Nothing to do.", ar: "لا شيء مطلوب.", eg: "مفيش حاجة مطلوبة." } }
+          next: { en: "Nothing to do. This is shown so you know what was not checked.", ar: "لا شيء مطلوب. يظهر هذا لتعرف ما الذي لم يُفحص.", eg: "مفيش حاجة مطلوبة. ده ظاهر عشان تعرف إيه اللي ماتفحصش." } }
       ]
     }
   ]

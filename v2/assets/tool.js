@@ -1,5 +1,5 @@
 /* M365 Support Toolkit — tool page (tool.html?id=ScriptName)
-   File: assets/tool.js   Version: 1.1.0-preview
+   File: assets/tool.js   Version: 1.2.0-preview
    Tabs, actions (download / copy / share / select), "Last updated", and the simulation. */
 (function () {
   "use strict";
@@ -110,9 +110,23 @@
     return "<" + tag + ' class="' + (cls || "list") + '">' + items.map(function (x) { return "<li>" + escF(x) + "</li>"; }).join("") + "</" + tag + ">";
   }
 
+  // "Works on": one / several / file / group / DL / all
+  var TARGET_ICONS = { one: "user", many: "users", file: "file", group: "users", dl: "mail", all: "globe" };
+  function targetsHtml(s) {
+    var tg = s.targets || [];
+    if (!tg.length) return "";
+    var chips = tg.map(function (k) { return '<li class="target">' + icon(TARGET_ICONS[k] || "check") + "<span>" + esc(t("tg_" + k)) + "</span></li>"; }).join("");
+    var notes = "";
+    if (tg.indexOf("file") > -1) notes += "<li>" + esc(t("tg_file_note")) + "</li>";
+    if (tg.length > 1) notes += "<li>" + esc(t("tg_many_note")) + "</li>";
+    return '<section class="targets-box"><h3>' + esc(t("tg_title")) + '</h3><p class="muted small">' + esc(t("tg_intro")) + "</p>" +
+      '<ul class="targets">' + chips + "</ul>" + (notes ? '<ul class="list targets-notes">' + notes + "</ul>" : "") + "</section>";
+  }
+
   function panelOverview(s) {
     return '<div class="stack">' +
       "<section><h3>" + esc(t("ov_what")) + "</h3><p class=\"lead\">" + esc(pick(s.what)) + "</p></section>" +
+      targetsHtml(s) +
       "<section><h3>" + esc(t("ov_when")) + "</h3>" + listHtml(pickList(s.when), false, "list list-check") + "</section>" +
       "<section><h3>" + esc(t("ov_asks")) + "</h3>" + listHtml(pickList(s.asks), true, "list list-num") + "</section>" +
       '<section class="note note-ok">' + icon("eye") + "<div><h3>" + esc(t("ov_notes")) + "</h3>" + listHtml(pickList(s.notes)) + "</div></section>" +

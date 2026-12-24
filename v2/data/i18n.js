@@ -1,5 +1,5 @@
 /* M365 Support Toolkit — site texts in 3 languages
-   File: data/i18n.js   Version: 1.1.0-preview
+   File: data/i18n.js   Version: 1.2.0-preview
    en = English · ar = Arabic (MSA) · eg = Egyptian Arabic
    Every key must exist in all 3 languages with the same meaning. */
 window.M365TK_I18N = {
@@ -120,6 +120,21 @@ window.M365TK_I18N = {
     sc4: "When the Microsoft sign-in window opens, sign in with an admin account.",
     sc5: "Answer the questions on screen.",
     sc6: "Your reports are saved in: Desktop\\M365 Toolkit Reports",
+    // ---- Who a tool works on (every tool page) ----
+    tg_title: "Works on", tg_intro: "You choose when you run it:",
+    tg_one: "One", tg_many: "Several (type them)", tg_file: "A file (CSV, Excel, TXT)", tg_group: "Members of a group", tg_dl: "Members of a distribution list", tg_all: "All",
+    tg_file_note: "No file yet? Type T and the tool saves a ready template and opens it in Excel. Fill it in, save it, and drag the file into the window. It finds the right column (UPN, Email or Mail) by itself.",
+    tg_many_note: "With more than one, the report starts with a summary table (one row each), then the details of each one.",
+    tg_short: "Works on many at once",
+    // ---- All tools page ----
+    tools_title: "All tools", tools_sub: "Every tool in one place. Filter by what you need, and pick several to download together.",
+    f_search_ph: "Filter tools…", f_search_label: "Filter tools", f_cat: "Category", f_all: "All", f_type: "Type",
+    f_type_check: "Check (read-only)", f_type_fix: "Fix (makes changes)", f_role: "Permission", f_role_any: "Any permission",
+    f_many: "Works on many at once", f_clear: "Clear filters", f_shown: "Showing {shown} of {total}",
+    empty_t: "No tools match", empty_d: "Try other words, or clear the filters.", empty_cat: "No tools in this category yet. They are coming soon.",
+    card_select: "Select", card_open: "Open", card_not_ready: "Not ready to download yet",
+    sel_count: "{n} selected", sel_format: "Format", sel_download: "Download ZIP", sel_clear: "Clear",
+    sel_soon: "Downloading several tools together comes with the Downloads page (next phase).",
     noscript: "This site needs JavaScript. Please turn it on in your browser."
   },
 
@@ -240,6 +255,21 @@ window.M365TK_I18N = {
     sc4: "عندما تظهر نافذة تسجيل الدخول من Microsoft، سجّل الدخول بحساب Admin.",
     sc5: "أجب عن الأسئلة التي تظهر على الشاشة.",
     sc6: "تُحفظ التقارير في: Desktop\\M365 Toolkit Reports",
+    // ---- Who a tool works on (every tool page) ----
+    tg_title: "تعمل على", tg_intro: "تختار عند التشغيل:",
+    tg_one: "عنصر واحد", tg_many: "عدة عناصر (تكتبها)", tg_file: "ملف (CSV أو Excel أو TXT)", tg_group: "أعضاء مجموعة", tg_dl: "أعضاء Distribution list", tg_all: "الكل",
+    tg_file_note: "ليس لديك ملف؟ اكتب T، فتحفظ الأداة نموذجًا جاهزًا وتفتحه في Excel. املأه واحفظه، ثم اسحب الملف إلى النافذة. وتتعرّف الأداة على العمود الصحيح (UPN أو Email أو Mail) بنفسها.",
+    tg_many_note: "عند اختيار أكثر من عنصر، يبدأ التقرير بجدول ملخّص (صف لكل عنصر)، ثم تفاصيل كل واحد.",
+    tg_short: "تعمل على عدة عناصر مرة واحدة",
+    // ---- All tools page ----
+    tools_title: "كل الأدوات", tools_sub: "كل الأدوات في مكان واحد. صفِّ بما تحتاجه، واختر أكثر من أداة لتنزيلها معًا.",
+    f_search_ph: "ابحث في الأدوات…", f_search_label: "ابحث في الأدوات", f_cat: "القسم", f_all: "الكل", f_type: "النوع",
+    f_type_check: "فحص (قراءة فقط)", f_type_fix: "إصلاح (يُجري تغييرات)", f_role: "الصلاحية", f_role_any: "أي صلاحية",
+    f_many: "تعمل على عدة عناصر مرة واحدة", f_clear: "مسح الفلاتر", f_shown: "يُعرض {shown} من {total}",
+    empty_t: "لا توجد أدوات مطابقة", empty_d: "جرّب كلمات أخرى، أو امسح الفلاتر.", empty_cat: "لا توجد أدوات في هذا القسم حتى الآن. ستتوفر قريبًا.",
+    card_select: "اختيار", card_open: "افتح", card_not_ready: "غير جاهزة للتنزيل بعد",
+    sel_count: "تم اختيار {n}", sel_format: "الصيغة", sel_download: "تنزيل ZIP", sel_clear: "مسح",
+    sel_soon: "تنزيل عدة أدوات معًا سيتوفر مع صفحة التنزيلات (المرحلة القادمة).",
     noscript: "هذا الموقع يحتاج إلى JavaScript. من فضلك فعّله في المتصفح."
   },
 
@@ -360,6 +390,21 @@ window.M365TK_I18N = {
     sc4: "لما شاشة الدخول بتاعة Microsoft تظهر، اعمل Sign in بحساب Admin.",
     sc5: "جاوب على الأسئلة اللي هتظهر على الشاشة.",
     sc6: "التقارير بتتحفظ في: Desktop\\M365 Toolkit Reports",
+    // ---- Who a tool works on (every tool page) ----
+    tg_title: "بتشتغل على", tg_intro: "بتختار وإنت بتشغّلها:",
+    tg_one: "واحد", tg_many: "كذا واحد (تكتبهم)", tg_file: "ملف (CSV أو Excel أو TXT)", tg_group: "أعضاء Group", tg_dl: "أعضاء Distribution list", tg_all: "الكل",
+    tg_file_note: "مش معاك ملف؟ اكتب T، والأداة هتحفظ Template جاهز وتفتحهولك في Excel. املاه واحفظه، واسحب الملف جوه الشباك. والأداة بتعرف العمود الصح (UPN أو Email أو Mail) لوحدها.",
+    tg_many_note: "لو اخترت أكتر من واحد، التقرير بيبدأ بجدول ملخّص (صف لكل واحد)، وبعدين تفاصيل كل واحد.",
+    tg_short: "بتشتغل على كذا واحد مرة واحدة",
+    // ---- All tools page ----
+    tools_title: "كل الأدوات", tools_sub: "كل الأدوات في مكان واحد. فلتر على اللي محتاجه، واختار كذا أداة تنزّلهم مع بعض.",
+    f_search_ph: "دوّر في الأدوات…", f_search_label: "دوّر في الأدوات", f_cat: "القسم", f_all: "الكل", f_type: "النوع",
+    f_type_check: "فحص (قراية بس)", f_type_fix: "تصليح (بيغيّر حاجات)", f_role: "الصلاحية", f_role_any: "أي صلاحية",
+    f_many: "بتشتغل على كذا واحد مرة واحدة", f_clear: "امسح الفلاتر", f_shown: "ظاهر {shown} من {total}",
+    empty_t: "مفيش أدوات مناسبة", empty_d: "جرّب كلام تاني، أو امسح الفلاتر.", empty_cat: "مفيش أدوات في القسم ده لسه. جاية قريب.",
+    card_select: "اختار", card_open: "افتح", card_not_ready: "لسه مش جاهزة للتنزيل",
+    sel_count: "اخترت {n}", sel_format: "الصيغة", sel_download: "نزّل ZIP", sel_clear: "امسح",
+    sel_soon: "تنزيل كذا أداة مع بعض هيبقى مع صفحة التنزيلات (المرحلة الجاية).",
     noscript: "الموقع ده محتاج JavaScript. من فضلك شغّله في المتصفح."
   }
 };

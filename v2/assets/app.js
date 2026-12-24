@@ -1,12 +1,12 @@
 /* M365 Support Toolkit — shared logic for every page
-   File: assets/app.js   Version: 1.1.0-preview
+   File: assets/app.js   Version: 1.2.0-preview
    Header, footer, language, theme, search, and the home page. */
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.1.0-preview";
+  var APP_VERSION = "1.2.0-preview";
   // Pages that exist right now. Links to other pages show "still being built".
-  var READY_PAGES = ["index.html", "tool.html"];
+  var READY_PAGES = ["index.html", "tool.html", "tools.html"];
   var LANGS = ["en", "ar", "eg"];
 
   var I18N = window.M365TK_I18N || {};
@@ -464,6 +464,7 @@
     lang: function () { return state.lang; },
     icon: icon, esc: esc, pick: pick, toast: toast, store: store,
     scriptById: scriptById, catName: catName, catHref: catHref, toolHref: toolHref,
+    scriptsIn: scriptsIn, countTools: countTools, norm: norm,
     renderPage: null   // a page script sets this; it runs on start and after every language change
   };
 
