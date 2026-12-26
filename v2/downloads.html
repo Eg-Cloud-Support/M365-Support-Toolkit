@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- M365 Support Toolkit — Downloads page (all ready tools, or my selection, as one ZIP)
+     File: downloads.html   Version: 1.3.0-preview -->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M365 Support Toolkit</title>
+  <meta name="description" content="Download several Microsoft 365 support tools at once in one ZIP, with a Start menu.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E60000'/%3E%3Cpath d='M9 21l6-5-6-5M17 23h7' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    /* Set language + theme before the page paints (no flash) */
+    (function () {
+      try {
+        var L = ["en", "ar", "eg"], p = new URLSearchParams(location.search).get("lang"), s = localStorage.getItem("m365tk-lang");
+        var l = L.indexOf(p) > -1 ? p : (L.indexOf(s) > -1 ? s : ((navigator.language || "").toLowerCase().indexOf("ar") === 0 ? "ar" : "en"));
+        document.documentElement.dir = l === "en" ? "ltr" : "rtl";
+        document.documentElement.lang = l === "en" ? "en" : (l === "eg" ? "ar-EG" : "ar");
+        var th = localStorage.getItem("m365tk-theme");
+        if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="data/i18n.js"></script>
+  <script defer src="data/catalog.js"></script>
+  <script defer src="assets/app.js"></script>
+  <script defer src="assets/zip.js"></script>
+  <script defer src="assets/downloads.js"></script>
+</head>
+<body data-page="downloads">
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <noscript><div class="noscript">This site needs JavaScript. Please turn it on in your browser.</div></noscript>
+
+  <header id="site-header" class="site-header"></header>
+
+  <main id="main">
+    <div id="dl-root" class="dl-page"></div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
