@@ -8,8 +8,8 @@
   var DATA = K.DATA, CFG = DATA.config || {};
   var t = K.t, esc = K.esc, pick = K.pick, icon = K.icon, toast = K.toast;
 
-  var TABS = ["overview", "collects", "sim", "run", "outputs", "req"];
-  var TAB_KEYS = { overview: "tab_overview", collects: "tab_collects", sim: "tab_sim", run: "tab_run", outputs: "tab_outputs", req: "tab_req" };
+  var TABS = ["overview", "collects", "sim", "run", "outputs", "req", "gui"];
+  var TAB_KEYS = { overview: "tab_overview", collects: "tab_collects", sim: "tab_sim", run: "tab_run", outputs: "tab_outputs", req: "tab_req", gui: "tab_gui" };
   var ui = { tab: null, runFormat: "ps1" };
   var sim = { idx: 0, phase: 0, playing: false, timer: null, started: false };
   var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -396,7 +396,7 @@
       : '<span class="badge badge-read">' + icon("eye") + esc(t("badge_read")) + "</span>";
     var version = s.version ? '<span class="ltr">v' + esc(s.version) + "</span>" : esc(t("version_planned"));
 
-    var panels = { overview: panelOverview(s), collects: panelCollects(s), sim: panelSim(), run: panelRun(s), outputs: panelOutputs(s), req: panelReq(s) };
+    var panels = { overview: panelOverview(s), collects: panelCollects(s), sim: panelSim(), run: panelRun(s), outputs: panelOutputs(s), req: panelReq(s), gui: panelGui(s) };
 
     root.innerHTML =
       '<div class="container">' +

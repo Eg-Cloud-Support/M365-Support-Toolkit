@@ -72,7 +72,7 @@ window.M365TK_I18N = {
     soon_toast: "This page is still being built.",
     // ---- Tool page ----
     crumb_home: "Home",
-    tab_overview: "Overview", tab_collects: "What it collects", tab_sim: "Simulation", tab_run: "How to run", tab_outputs: "Outputs", tab_req: "Requirements",
+    tab_overview: "Overview", tab_collects: "What it collects", tab_sim: "Simulation", tab_run: "How to run", tab_outputs: "Outputs", tab_req: "Requirements", tab_gui: "GUI Alternative",
     last_updated: "Last updated", version_label: "Version", version_planned: "Being prepared",
     planned_title: "This tool is being prepared",
     planned_desc: "You can see exactly what it will do and watch the simulation. Downloads open as soon as it is ready.",
@@ -242,7 +242,7 @@ window.M365TK_I18N = {
     soon_toast: "هذه الصفحة ما زالت قيد الإنشاء.",
     // ---- Tool page ----
     crumb_home: "الرئيسية",
-    tab_overview: "نظرة عامة", tab_collects: "ما الذي تجمعه", tab_sim: "محاكاة", tab_run: "طريقة التشغيل", tab_outputs: "الملفات الناتجة", tab_req: "المتطلبات",
+    tab_overview: "نظرة عامة", tab_collects: "ما الذي تجمعه", tab_sim: "محاكاة", tab_run: "طريقة التشغيل", tab_outputs: "الملفات الناتجة", tab_req: "المتطلبات", tab_gui: "حل من Admin Center",
     last_updated: "آخر تحديث", version_label: "الإصدار", version_planned: "قيد الإعداد",
     planned_title: "هذه الأداة قيد الإعداد",
     planned_desc: "يمكنك أن تعرف بالضبط ما الذي ستفعله، وأن تشاهد المحاكاة. سيتاح التنزيل فور جاهزيتها.",
@@ -412,7 +412,7 @@ window.M365TK_I18N = {
     soon_toast: "الصفحة دي لسه بتتعمل.",
     // ---- Tool page ----
     crumb_home: "الرئيسية",
-    tab_overview: "نظرة عامة", tab_collects: "بتجيب إيه", tab_sim: "Simulation", tab_run: "إزاي تشغّلها", tab_outputs: "الملفات اللي بتطلع", tab_req: "محتاجة إيه",
+    tab_overview: "نظرة عامة", tab_collects: "بتجيب إيه", tab_sim: "Simulation", tab_run: "إزاي تشغّلها", tab_outputs: "الملفات اللي بتطلع", tab_req: "محتاجة إيه", tab_gui: "حل من Admin Center",
     last_updated: "آخر تحديث", version_label: "النسخة", version_planned: "بتتجهّز",
     planned_title: "الأداة دي بتتجهّز",
     planned_desc: "تقدر تعرف هي هتعمل إيه بالظبط، وتتفرج على الـ Simulation. التنزيل هيتفتح أول ما تجهز.",
