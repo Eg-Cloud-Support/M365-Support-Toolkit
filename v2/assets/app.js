@@ -1,10 +1,10 @@
 /* M365 Support Toolkit — shared logic for every page
-   File: assets/app.js   Version: 1.4.0-preview
+   File: assets/app.js   Version: 1.4.1-preview
    Header, footer, language, theme, search, and the home page. */
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.4.0-preview";
+  var APP_VERSION = "1.4.1-preview";
   // Pages that exist right now. Links to other pages show "still being built".
   var READY_PAGES = ["index.html", "tool.html", "tools.html", "downloads.html", "report-viewer.html"];
   var LANGS = ["en", "ar", "eg"];
