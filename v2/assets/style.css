@@ -558,3 +558,23 @@ a.card:hover .card-go .icon { transform: translateX(3px); }
 
 /* Microsoft Fluent System Icons on cards; original line icon is offline fallback */
 .fluent-card-icon{width:24px;height:24px;object-fit:contain;display:block}.fluent-fallback{display:block}.fluent-fallback .icon{width:24px;height:24px}
+
+/* Fresh-eye navigation and colored service differentiation */
+.fresh-start{max-width:1160px;margin:26px auto 16px;padding:22px;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.fresh-intro h2{margin:0 0 6px;font-size:1.4rem}.fresh-intro p{margin:0 0 18px;color:var(--muted)}
+.fresh-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fresh-option{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--border);border-radius:16px;color:var(--text);text-decoration:none;background:var(--surface-2);transition:transform .15s,border-color .15s}
+.fresh-option:hover{transform:translateY(-3px);border-color:var(--brand);text-decoration:none}.fresh-option strong{font-size:1.12rem}.fresh-option small{color:var(--muted)}.fresh-symbol{font-size:28px;line-height:1.2}
+.fresh-issue{border-top:5px solid #0877c9}.fresh-tools{border-top:5px solid #7952b3}.fresh-report{border-top:5px solid #15936d}
+.fresh-en{display:none}:root[lang="en"] .fresh-en{display:block}:root[lang="en"] .fresh-ar{display:none}
+:root[lang="en"] .fresh-options{direction:ltr}
+#problem-grid .card:nth-child(4n+1) .card-icon,#category-grid .card:nth-child(4n+1) .card-icon{background:#e7f1ff;color:#1464ba}
+#problem-grid .card:nth-child(4n+2) .card-icon,#category-grid .card:nth-child(4n+2) .card-icon{background:#e8f6ee;color:#137b4b}
+#problem-grid .card:nth-child(4n+3) .card-icon,#category-grid .card:nth-child(4n+3) .card-icon{background:#f4eaff;color:#7444b4}
+#problem-grid .card:nth-child(4n+4) .card-icon,#category-grid .card:nth-child(4n+4) .card-icon{background:#fff1dc;color:#a45c00}
+#problem-grid .card-icon img,#category-grid .card-icon img{filter:none}
+#problem-grid .card,#category-grid .card{border-top:3px solid #c9d8e8}
+#problem-grid .card:nth-child(4n+2),#category-grid .card:nth-child(4n+2){border-top-color:#52ad7c}
+#problem-grid .card:nth-child(4n+3),#category-grid .card:nth-child(4n+3){border-top-color:#9c7bd4}
+#problem-grid .card:nth-child(4n+4),#category-grid .card:nth-child(4n+4){border-top-color:#e7ad48}
+@media(max-width:720px){.fresh-options{grid-template-columns:1fr}.fresh-start{margin:16px 12px;padding:16px}}

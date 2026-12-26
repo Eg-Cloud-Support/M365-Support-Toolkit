@@ -1,0 +1,7 @@
+1. Open v2/index.html?lang=eg. Verify three Start Here choices.
+2. Click I have an issue: scroll to problem cards.
+3. Click Find a tool: opens tools.html.
+4. Click I have a report: opens report-viewer.html.
+5. Switch EN/Arabic and verify headings.
+6. Check card colors on desktop/mobile.
+Note: Fluent UI icons are official system icons, not product logos.
