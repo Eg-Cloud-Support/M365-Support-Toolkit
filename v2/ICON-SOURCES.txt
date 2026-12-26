@@ -1,0 +1,2 @@
+Microsoft Fluent UI System Icons, official repository: https://github.com/microsoft/fluentui-system-icons
+License: MIT; copyright Microsoft. Icons load from the official GitHub raw files. Original SVG line icons are fallback if offline. These are Fluent system icons, not Microsoft 365 app logos. Microsoft app/product logos are subject to separate brand permissions.

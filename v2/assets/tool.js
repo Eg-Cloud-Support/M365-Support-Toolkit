@@ -405,7 +405,7 @@
           '<span aria-current="page">' + esc(pick(s.name)) + "</span></nav>" +
 
         '<header class="tool-head">' +
-          '<span class="tool-icon">' + icon("terminal") + "</span>" +
+          '<span class="tool-icon">' + (K.cardIcon?K.cardIcon("file"):icon("file")) + "</span>" +
           '<div class="tool-head-text">' +
             '<div class="tool-title-row"><h1>' + esc(pick(s.name)) + "</h1>" + badge + "</div>" +
             '<p class="tool-meta"><span class="ltr mono">' + esc(s.file) + "</span><span>" + esc(t("version_label")) + ": " + version + "</span>" +

@@ -177,7 +177,7 @@
     var version = s.version ? '<span class="ltr">v' + esc(s.version) + "</span>" : '<span class="chip chip-planned">' + esc(t("version_planned")) + "</span>";
     var many = (s.targets || []).length > 1 ? '<span class="chip chip-many">' + icon("users") + esc(t("tg_short")) + "</span>" : "";
     return '<article class="tcard' + (sel ? " is-selected" : "") + '">' +
-      '<div class="tcard-top"><span class="card-icon">' + icon("terminal") + "</span>" +
+      '<div class="tcard-top"><span class="card-icon">' + (K.cardIcon?K.cardIcon("file"):icon("file")) + "</span>" +
         '<div class="tcard-title"><h3><a class="stretch" href="' + esc(K.toolHref(s.id)) + '">' + esc(pick(s.name)) + "</a></h3>" + badge + "</div></div>" +
       "<p>" + esc(pick(s.summary)) + "</p>" +
       '<div class="tcard-meta"><span class="mono ltr">' + esc(s.file) + "</span>" + version + many + "</div>" +

@@ -1,0 +1,8 @@
+Final UI candidate 1.5.0-preview
+1. Verify English / عربي switch and RTL.
+2. Verify card icons on home, all tools, and tool page. They load from Microsoft Fluent repository; check offline fallback.
+3. Verify no TEST ME / جرّب دلوقتي banner.
+4. Upload External Sharing Report.json, analyze, expand solution, copy steps.
+5. Verify matching Activity log integrity.
+6. Check phone and desktop, dark mode, navigation, search, simulation, downloads.
+7. No PowerShell scripts modified.

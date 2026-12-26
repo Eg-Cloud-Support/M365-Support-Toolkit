@@ -1,10 +1,10 @@
 /* M365 Support Toolkit — shared logic for every page
-   File: assets/app.js   Version: 1.4.5-preview
+   File: assets/app.js   Version: 1.5.0-preview
    Header, footer, language, theme, search, and the home page. */
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.4.5-preview";
+  var APP_VERSION = "1.5.0-preview";
   // Pages that exist right now. Links to other pages show "still being built".
   var READY_PAGES = ["index.html", "tool.html", "tools.html", "downloads.html", "report-viewer.html"];
   var LANGS = ["en", "eg"];
@@ -52,7 +52,14 @@
     clipboard: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'
   };
-  function icon(name, cls) {
+  function cardIcon(name) {
+      var map = {"activity": ["Pulse", "pulse"], "user": ["Person", "person"], "userx": ["Person Delete", "person_delete"], "users": ["People", "people"], "mail": ["Mail", "mail"], "key": ["Key", "key"], "shield": ["Shield", "shield"], "message": ["Chat", "chat"], "globe": ["Globe", "globe"], "login": ["Person Arrow Right", "person_arrow_right"], "lock": ["Lock Closed", "lock_closed"], "send": ["Send", "send"], "alert": ["Warning", "warning"], "eye": ["Eye", "eye"], "wrench": ["Wrench", "wrench"], "file": ["Document", "document"], "play": ["Play Circle", "play_circle"]};
+      var item = map[name];
+      if (!item) return icon(name);
+      var url = "https://raw.githubusercontent.com/microsoft/fluentui-system-icons/main/assets/" + encodeURIComponent(item[0]) + "/SVG/ic_fluent_" + item[1] + "_24_regular.svg";
+      return '<img class="fluent-card-icon" src="' + url + '" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">' + '<span class="fluent-fallback" hidden>' + icon(name) + '</span>';
+    }
+    function icon(name, cls) {
     return '<svg class="icon' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || "") + "</svg>";
   }
 
@@ -371,12 +378,12 @@
         if (!tools.length && !preview) return "";
         if (!tools.length) {
           return '<div class="card is-soon" aria-disabled="true">' +
-            '<span class="card-icon">' + icon(p.icon) + "</span>" +
+            '<span class="card-icon">' + cardIcon(p.icon) + "</span>" +
             "<h3>" + esc(pick(p.title)) + "</h3><p>" + esc(pick(p.desc)) + "</p>" +
             '<div class="card-foot"><span class="chip chip-soon">' + esc(t("soon")) + "</span></div></div>";
         }
         return '<a class="card" href="' + esc(toolHref(tools[0].id)) + '">' +
-          '<span class="card-icon">' + icon(p.icon) + "</span>" +
+          '<span class="card-icon">' + cardIcon(p.icon) + "</span>" +
           "<h3>" + esc(pick(p.title)) + "</h3><p>" + esc(pick(p.desc)) + "</p>" +
           '<div class="card-foot"><span class="card-go">' + esc(pick(tools[0].name)) + icon("arrow", "flip") + "</span></div></a>";
       }).join("");
@@ -388,7 +395,7 @@
       cg.innerHTML = DATA.categories.map(function (c) {
         var n = scriptsIn(c.id).length;
         if (!n && !preview) return "";
-        var inner = '<span class="card-icon">' + icon(c.icon) + "</span>" +
+        var inner = '<span class="card-icon">' + cardIcon(c.icon) + "</span>" +
           "<h3>" + esc(pick(c.name)) + "</h3><p>" + esc(pick(c.desc)) + "</p>" +
           '<div class="card-foot">' + (n ? '<span class="chip chip-count">' + esc(countTools(n)) + '</span><span class="card-go">' + esc(t("view_tools")) + icon("arrow", "flip") + "</span>"
                                            : '<span class="chip chip-soon">' + esc(t("soon")) + "</span>") + "</div>";
@@ -462,7 +469,7 @@
   window.M365TK = {
     version: APP_VERSION, DATA: DATA, search: search, t: t, setLang: setLang,
     lang: function () { return state.lang; },
-    icon: icon, esc: esc, pick: pick, toast: toast, store: store,
+    icon: icon, cardIcon: cardIcon, esc: esc, pick: pick, toast: toast, store: store,
     scriptById: scriptById, catName: catName, catHref: catHref, toolHref: toolHref,
     scriptsIn: scriptsIn, countTools: countTools, norm: norm,
     renderPage: null   // a page script sets this; it runs on start and after every language change

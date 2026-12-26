@@ -555,3 +555,6 @@ a.card:hover .card-go .icon { transform: translateX(3px); }
 :root[dir=rtl] .rv-finding li,:root[dir=rtl] .smart54 li{text-align:right;unicode-bidi:plaintext}
 .smart54 .smart-copy{margin-top:12px}.rv-link{margin-inline:8px}
 @media(max-width:420px){.rv-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.smart-banner{align-items:flex-start}.rv-finding,.smart54{padding:12px}}
+
+/* Microsoft Fluent System Icons on cards; original line icon is offline fallback */
+.fluent-card-icon{width:24px;height:24px;object-fit:contain;display:block}.fluent-fallback{display:block}.fluent-fallback .icon{width:24px;height:24px}
