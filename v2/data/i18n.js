@@ -344,7 +344,7 @@ window.M365TK_I18N = {
   },
 
   eg: {
-    lang_label: "مصري",
+    lang_label: "عربي",
     site_name: "M365 Support Toolkit",
     skip: "روح للمحتوى",
     menu: "القايمة",

@@ -1,10 +1,10 @@
 /* M365 Support Toolkit — shared logic for every page
-   File: assets/app.js   Version: 1.4.4-preview
+   File: assets/app.js   Version: 1.4.5-preview
    Header, footer, language, theme, search, and the home page. */
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.4.4-preview";
+  var APP_VERSION = "1.4.5-preview";
   // Pages that exist right now. Links to other pages show "still being built".
   var READY_PAGES = ["index.html", "tool.html", "tools.html", "downloads.html", "report-viewer.html"];
   var LANGS = ["en", "eg"];
@@ -132,7 +132,7 @@
     }).join("");
     var langBtns = LANGS.map(function (l) {
       return '<button type="button" data-lang="' + l + '" aria-pressed="' + (l === state.lang) + '"' + (l === "en" ? ' lang="en"' : ' lang="ar"') + ">" +
-        esc(l === "en" ? "EN" : (l === "ar" ? "عربي" : "مصري")) + "</button>";
+        esc(l === "en" ? "EN" : (l === "ar" ? "عربي" : "عربي")) + "</button>";
     }).join("");
     var themeIcon = state.theme === "light" ? "sun" : (state.theme === "dark" ? "moon" : "monitor");
     var themeLabel = t("theme_" + state.theme);

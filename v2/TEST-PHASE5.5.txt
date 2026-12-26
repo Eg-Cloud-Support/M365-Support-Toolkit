@@ -1,0 +1,10 @@
+Phase 5.5 checklist
+1. Open v2/report-viewer.html?lang=eg
+2. Confirm language buttons: EN and عربي (no مصري).
+3. Load External Sharing Report.json and Analyze JSON.
+4. Open a supported finding solution.
+5. Click انسخ خطوات الحل; paste in Notepad.
+6. Check RTL on phone and desktop.
+7. Switch English, then عربي.
+8. Load matching Activity log and verify integrity state.
+No PowerShell scripts changed.
