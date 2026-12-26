@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- M365 Support Toolkit — All tools page (filters: tools.html?cat=users&type=check&q=...)
-     File: tools.html   Version: 1.4.2-preview -->
+     File: tools.html   Version: 1.4.3-preview -->
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
@@ -13,8 +13,8 @@
     /* Set language + theme before the page paints (no flash) */
     (function () {
       try {
-        var L = ["en", "ar", "eg"], p = new URLSearchParams(location.search).get("lang"), s = localStorage.getItem("m365tk-lang");
-        var l = L.indexOf(p) > -1 ? p : (L.indexOf(s) > -1 ? s : ((navigator.language || "").toLowerCase().indexOf("ar") === 0 ? "ar" : "en"));
+        var L = ["en", "eg"], p = new URLSearchParams(location.search).get("lang"), s = localStorage.getItem("m365tk-lang");
+        var l = p === "ar" ? "eg" : (L.indexOf(p) > -1 ? p : (s === "ar" ? "eg" : (L.indexOf(s) > -1 ? s : ((navigator.language || "").toLowerCase().indexOf("ar") === 0 ? "eg" : "en"))));
         document.documentElement.dir = l === "en" ? "ltr" : "rtl";
         document.documentElement.lang = l === "en" ? "en" : (l === "eg" ? "ar-EG" : "ar");
         var th = localStorage.getItem("m365tk-theme");
@@ -22,12 +22,12 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="assets/style.css">
-  <script defer src="data/i18n.js"></script>
-  <script defer src="data/catalog.js"></script>
-  <script defer src="assets/app.js"></script>
-  <script defer src="assets/zip.js"></script>
-  <script defer src="assets/tools.js"></script>
+  <link rel="stylesheet" href="assets/style.css?v=143">
+  <script defer src="data/i18n.js?v=143"></script>
+  <script defer src="data/catalog.js?v=143"></script>
+  <script defer src="assets/app.js?v=143"></script>
+  <script defer src="assets/zip.js?v=143"></script>
+  <script defer src="assets/tools.js?v=143"></script>
 </head>
 <body data-page="tools">
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>

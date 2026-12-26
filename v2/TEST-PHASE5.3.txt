@@ -1,0 +1,9 @@
+Phase 5.3 test checklist
+1. Open v2/report-viewer.html?lang=eg
+2. Use sample report or Report.json from External Sharing.
+3. Open View Solution for each of four supported findings.
+4. Copy GUI steps into Notepad; check Egyptian text.
+5. Switch to English and back.
+6. Load matching Activity log.json; check integrity.
+7. Check mobile RTL.
+NOTE: no PowerShell scripts modified.
