@@ -546,12 +546,5 @@ a.card:hover .card-go .icon { transform: translateX(3px); }
 /* Phase 5.2: compact, expandable findings */
 .rv-solution{margin-top:12px;border-top:1px solid var(--border);padding-top:12px}.rv-solution>summary{cursor:pointer;color:var(--brand-text);font-weight:700;padding:8px 0;list-style-position:inside}.rv-solution>summary:focus-visible{outline:3px solid var(--ring)}.rv-finding{margin:10px 0}.rv-finding[data-sev=info],.rv-finding[data-sev=healthy]{background:var(--surface-2)}
 
-/* Phase 5.3: Egyptian RTL and safe English fragments */
-.rv{min-width:0}.rv-finding,.rv-method,.rv-solution{min-width:0;overflow-wrap:anywhere;text-align:start}
-.rv-finding h3,.rv-finding p,.rv-method p,.rv-method li{unicode-bidi:plaintext;text-align:start}
-.rv-method ol{padding-inline-start:1.8rem;margin-block:12px}.rv-method li{padding-inline-start:5px;line-height:1.85}
-.rv-method bdi{unicode-bidi:isolate}.rv-link{margin-inline-end:12px;margin-inline-start:0}
-.rv-actions{direction:inherit}.rv-test-badge{display:inline-block;background:#e5f1ff;color:#0756a0;border:1px solid #a4cbf6;padding:6px 12px;border-radius:999px;font-weight:700;margin-bottom:12px}
-.rv-test-help{background:var(--surface);border:1px solid var(--border);padding:12px 16px;border-radius:12px;margin-bottom:18px}.rv-test-help summary{cursor:pointer;font-weight:700}.rv-test-help ol{padding-inline-start:22px}
-:root[dir=rtl] .rv pre{direction:ltr;text-align:left;unicode-bidi:isolate}:root[dir=rtl] .rv-summary-card{text-align:right}
-@media(max-width:600px){.rv-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.rv-box,.rv-finding{padding:14px}.rv-link{display:inline-flex}}
+/* Smart troubleshooting */
+.smart-banner{padding:14px 18px;background:var(--surface);border:2px solid #4b91df;border-radius:12px;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.smart-banner p{width:100%;color:var(--muted)}.smart54{border:1px solid var(--border);border-radius:10px;padding:16px;margin:14px 0;background:var(--surface-2);text-align:start;overflow-wrap:anywhere}.smart54 section{margin-bottom:12px}.smart54 h4{font-size:1rem;margin:12px 0 4px}.smart54 p{line-height:1.8}.smart54 ol{padding-inline-start:25px}.smart54 li{margin-bottom:8px;unicode-bidi:plaintext}.smart-badge{display:inline-block;background:#dfeeff;color:#134e8e;border-radius:20px;padding:4px 10px;font-weight:700;font-size:.82rem}.rv-finding{text-align:start}.rv-method{unicode-bidi:plaintext}.rv-method ol{padding-inline-start:25px}:root[dir=rtl] .rv pre{direction:ltr;text-align:left}

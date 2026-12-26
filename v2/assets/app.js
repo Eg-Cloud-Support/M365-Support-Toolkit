@@ -1,10 +1,10 @@
 /* M365 Support Toolkit — shared logic for every page
-   File: assets/app.js   Version: 1.4.3-preview
+   File: assets/app.js   Version: 1.4.4-preview
    Header, footer, language, theme, search, and the home page. */
 (function () {
   "use strict";
 
-  var APP_VERSION = "1.4.3-preview";
+  var APP_VERSION = "1.4.4-preview";
   // Pages that exist right now. Links to other pages show "still being built".
   var READY_PAGES = ["index.html", "tool.html", "tools.html", "downloads.html", "report-viewer.html"];
   var LANGS = ["en", "eg"];
@@ -61,11 +61,9 @@
 
   function detectLang() {
     var p = new URLSearchParams(location.search).get("lang");
-    if (p === "ar") return "eg";
-      if (p && LANGS.indexOf(p) > -1) return p;
+    if (p === "ar") return "eg"; if (p && LANGS.indexOf(p) > -1) return p;
     var s = store("m365tk-lang");
-    if (s === "ar") return "eg";
-      if (s && LANGS.indexOf(s) > -1) return s;
+    if (s === "ar") return "eg"; if (s && LANGS.indexOf(s) > -1) return s;
     return (navigator.language || "").toLowerCase().indexOf("ar") === 0 ? "eg" : "en";
   }
 
@@ -81,7 +79,7 @@
   // "3 tools" with correct plural in every language
   function countTools(n) {
     if (state.lang === "en") return n === 1 ? "1 tool" : n + " tools";
-    var two = "أداتين";
+    var two = state.lang === "ar" ? "أداتان" : "أداتين";
     if (n === 1) return "أداة واحدة";
     if (n === 2) return two;
     if (n >= 3 && n <= 10) return n + " أدوات";
