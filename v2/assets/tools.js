@@ -1,5 +1,5 @@
 /* M365 Support Toolkit — All tools page (tools.html)
-   File: assets/tools.js   Version: 1.2.0-preview
+   File: assets/tools.js   Version: 1.3.0-preview
    Filters (search, category, type, permission, works-on-many), cards, selection bar.
    Filters live in the address bar (?cat=users&type=check&q=...) so a link opens the same view. */
 (function () {
@@ -32,7 +32,7 @@
   }
   function anyFilter() { return !!(f.q || f.cat || f.type || f.role || f.many); }
 
-  /* ---------- Selection (shared with the tool page and, later, the Downloads page) ---------- */
+  /* ---------- Selection (shared with the tool page and the Downloads page) ---------- */
   function getSel() {
     var a; try { a = JSON.parse(K.store("m365tk-selection") || "[]"); } catch (e) { a = []; }
     return a.filter(function (id) { var s = K.scriptById(id); return s && isReady(s); });
@@ -140,7 +140,19 @@
       K.store("m365tk-format", b.getAttribute("data-fmt"));
       document.querySelectorAll("#sel-format [data-fmt]").forEach(function (x) { x.setAttribute("aria-checked", String(x === b)); });
     });
-    $("#sel-dl").addEventListener("click", function () { toast(t("sel_soon")); });
+    $("#sel-dl").addEventListener("click", function () {
+      var btn = this, Z = window.M365ZIP;
+      if (!Z || btn.disabled) return;
+      btn.disabled = true;
+      Z.downloadTools(getSel(), getFormat(), function (i, n) { $("#sel-count").textContent = t("zip_loading", { i: i, n: n }); }, "selection")
+        .then(function (r) {
+          toast(r.failed.length ? t("zip_partial", { ok: r.added.length, n: r.added.length + r.failed.length }).replace(/[:：]\s*$/, ".") : t("zip_done", { n: r.added.length }));
+        }, function (e) {
+          var c = e && e.code;
+          toast(t(c === "failed" ? "zip_failed" : c === "busy" ? "zip_busy" : "zip_none"));
+        })
+        .then(function () { btn.disabled = false; updateSelbar(); });
+    });
     $("#sel-clear").addEventListener("click", function () { setSel([]); update(); });
     $("#results").addEventListener("change", function (e) {
       var cb = e.target.closest('input[data-sel]'); if (!cb) return;
